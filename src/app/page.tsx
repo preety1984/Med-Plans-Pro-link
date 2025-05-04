@@ -4,17 +4,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { CheckCircle, Clock, ShieldCheck, DollarSign, Cloud, Target, Clock10, Users, HeartHandshake, UserCheck, Zap, ThumbsUp } from 'lucide-react';
 
-const whyChooseUsFeatures = [
-  { icon: Cloud, title: 'Cloud-Based', description: 'Access anytime, anywhere, on any device.' },
-  { icon: Target, title: 'Accurate', description: 'Automated calculations reduce errors.' },
-  { icon: Clock10, title: 'Always Updated', description: 'Stay compliant with automatic updates.' },
-  { icon: UserCheck, title: 'Self-Service', description: 'Easy access for employees and managers.' },
-  { icon: Zap, title: 'Time-Saving', description: 'Less paperwork, more efficiency.' },
-  { icon: ThumbsUp, title: 'User-Friendly', description: 'Simple and intuitive design.' },
-  { icon: Users, title: 'Flexible', description: 'Plans that grow with your needs.' },
-  { icon: HeartHandshake, title: 'Peace of Mind', description: 'Reliable coverage for you and your family.' },
-];
-
 export default function Home() {
   return (
     <>
@@ -23,8 +12,8 @@ export default function Home() {
          <div className="absolute inset-0 opacity-10">
            {/* Optional: Add subtle background pattern or texture */}
          </div>
-        <div className="container mx-auto px-4 text-center relative z-10">
-          <h1 className="text-4xl md:text-6xl font-bold mb-4 text-primary-foreground mix-blend-multiply">Your Health, Our Priority</h1>
+        <div className="container mx-auto px-4 text-center relative z-10 ">
+          <h1 className="text-4xl md:text-6xl font-bold mb-4 text-foreground">Your Health, Our Priority</h1>
           <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
             Comprehensive medical insurance solutions for you and your family. Protecting What Matters Most.
           </p>
@@ -83,52 +72,6 @@ export default function Home() {
              <Button className="mt-8" asChild>
               <Link href="/plans">View Our Plans</Link>
             </Button>
-          </div>
-        </div>
-      </section>
-
-      {/* Why Choose Us Section */}
-      <section id="why-choose-us" className="py-16 md:py-24 bg-muted/40">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">Why Choose Us</h2>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              MediCare Finder provides reliable, accessible, and user-friendly insurance solutions tailored to your needs.
-            </p>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            {whyChooseUsFeatures.map((feature, index) => (
-              <Card key={index} className="text-center hover:shadow-lg transition-shadow duration-300">
-                <CardHeader>
-                  <div className="flex justify-center mb-4">
-                    <feature.icon className="h-10 w-10 text-primary" />
-                  </div>
-                  <CardTitle>{feature.title}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <CardDescription>{feature.description}</CardDescription>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-
-       {/* Call to Action Section */}
-       <section className="py-16 md:py-24 bg-primary text-primary-foreground">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">Ready to Secure Your Health?</h2>
-          <p className="text-lg md:text-xl opacity-90 mb-8 max-w-2xl mx-auto">
-            Get started with MediCare Finder today. Explore our plans or contact us for personalized assistance.
-          </p>
-          <div className="flex justify-center gap-4">
-             <Button size="lg" variant="secondary" asChild>
-                <Link href="/plans">See Insurance Plans</Link>
-             </Button>
-             <Button size="lg" variant="outline" className="border-primary-foreground text-primary-foreground hover:bg-primary-foreground/10" asChild>
-                <Link href="/contact">Request Information</Link>
-             </Button>
           </div>
         </div>
       </section>
