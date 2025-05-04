@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Menu, Hospital } from 'lucide-react';
+import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
+import { DialogTitle } from '@radix-ui/react-dialog';
 
 const navLinks = [
   { href: '/', label: 'Home' },
@@ -46,7 +48,12 @@ export default function Header() {
             </Button>
           </SheetTrigger>
           <SheetContent side="left" className="pr-0">
+             {/* Add a visually hidden title for accessibility */}
+              <DialogTitle asChild>
+                <VisuallyHidden>Mobile Navigation Menu</VisuallyHidden>
+              </DialogTitle>
              <SheetHeader className="mb-6">
+                 {/* SheetTitle does not support asChild, wrap Link inside */}
                  <SheetTitle>
                      <Link href="/" className="flex items-center space-x-2">
                          <Hospital className="h-6 w-6 text-primary" />

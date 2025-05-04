@@ -11,27 +11,24 @@ export default function Home() {
       {/* Hero Section */}
       <section
         className="relative py-20 md:py-32 bg-cover bg-center"
-        style={{ backgroundImage: "url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSS0Fm5R_q7jW1V8f9y5Z3k0N1B5Z2Y9Z3Q&s')" }}
+        style={{ backgroundImage: "url('https://picsum.photos/1200/800?random=1')" }} // Changed background image
+        data-ai-hint="medical healthcare background"
       >
          {/* Darker overlay for better text contrast */}
-         <div className="absolute inset-0 bg-black/50 mix-blend-multiply"></div>
+         <div className="absolute inset-0 bg-black/60 mix-blend-multiply"></div> {/* Increased overlay darkness */}
          {/* Gradient overlay */}
-         <div className="absolute inset-0 bg-gradient-to-b from-primary/20 via-background/50 to-background/80 opacity-80"></div>
+         <div className="absolute inset-0 bg-gradient-to-b from-primary/30 via-background/60 to-background/90 opacity-90"></div> {/* Adjusted gradient */}
 
         <div className="container mx-auto px-4 text-center relative z-10 ">
-          <h1 className="text-4xl md:text-6xl font-bold mb-4 text-white"> {/* Changed text to white for contrast */}
+          <h1 className="text-4xl md:text-6xl font-bold mb-4 text-foreground"> {/* Changed text to foreground (black in light mode) */}
              Your Health, Our Priority
           </h1>
-          <p className="text-lg md:text-xl text-gray-200 mb-8 max-w-2xl mx-auto"> {/* Changed text to light gray */}
+          <p className="text-lg md:text-xl text-gray-200 mb-8 max-w-2xl mx-auto"> {/* Kept text light gray for contrast against darker bg */}
             Comprehensive medical insurance solutions for you and your family. Protecting What Matters Most.
           </p>
           <div className="flex justify-center gap-4">
-            <Button size="lg" asChild>
-              <Link href="/plans">Explore Plans</Link>
-            </Button>
-            <Button size="lg" variant="outline" className="bg-white/10 text-white border-white/50 hover:bg-white/20" asChild> {/* Adjusted outline button style */}
-              <Link href="/contact">Contact Us</Link>
-            </Button>
+            <Button size="lg" asChild><Link href="/plans">Explore Plans</Link></Button>
+            <Button size="lg" variant="outline" className="bg-white/10 text-white border-white/50 hover:bg-white/20" asChild><Link href="/contact">Contact Us</Link></Button>
           </div>
         </div>
       </section>
@@ -41,12 +38,12 @@ export default function Home() {
         <div className="container mx-auto px-4 grid md:grid-cols-2 gap-12 items-center">
           <div>
              <Image
-               src="https://picsum.photos/600/400" // Placeholder - will be replaced with the requested image or similar
+               src="https://picsum.photos/600/400?random=2" // Placeholder - random image
                alt="Family enjoying health and security"
                width={600}
                height={400}
-               className="rounded-lg shadow-md object-cover"
-               data-ai-hint="family health security happy" // Updated hint for relevance
+               className="rounded-lg shadow-lg object-cover" // Added shadow-lg
+               data-ai-hint="family health security happy"
              />
           </div>
           <div>
@@ -84,6 +81,15 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Empty section - previously held "Why Choose Us" */}
+      <section className="py-16 md:py-24 bg-muted/40">
+          {/* Content removed as requested */}
+      </section>
+
+       {/* Empty section - previously held "Ready to Secure Your Health?" */}
+       <section className="py-16 md:py-24 text-center bg-background">
+           {/* Content removed as requested */}
+       </section>
     </>
   );
 }
