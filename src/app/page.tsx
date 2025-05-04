@@ -33,12 +33,12 @@ export default function Home() {
         <div className="container mx-auto px-4 grid md:grid-cols-2 gap-12 items-center">
           <div>
              <Image
-               src="https://picsum.photos/600/400"
-               alt="Family enjoying time outdoors"
+               src="https://picsum.photos/600/400" // Placeholder - will be replaced with the requested image or similar
+               alt="Family with health insurance shield"
                width={600}
                height={400}
-               className="rounded-lg shadow-md"
-               data-ai-hint="happy family health"
+               className="rounded-lg shadow-md object-cover" // Added object-cover
+               data-ai-hint="family health insurance shield" // Updated hint
              />
           </div>
           <div>
