@@ -7,7 +7,8 @@ export default function Footer() {
       <div className="container py-8">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div>
-            <Link href="/" className="flex items-center space-x-2 mb-4">
+            {/* Updated Link to point to /plans as the new "home" */}
+            <Link href="/plans" className="flex items-center space-x-2 mb-4">
                 <Hospital className="h-6 w-6 text-primary" />
                 <span className="font-bold text-lg">MediCare Finder</span>
              </Link>
@@ -19,6 +20,7 @@ export default function Footer() {
             <h4 className="font-semibold mb-3">Quick Links</h4>
             <ul className="space-y-2 text-sm">
               <li><Link href="/plans" className="text-muted-foreground hover:text-foreground">Plans</Link></li>
+               <li><Link href="/why-choose-us" className="text-muted-foreground hover:text-foreground">Why Choose Us</Link></li>
               <li><Link href="/contact" className="text-muted-foreground hover:text-foreground">Contact</Link></li>
               <li><Link href="#" className="text-muted-foreground hover:text-foreground">Privacy Policy</Link></li>
             </ul>

@@ -6,9 +6,8 @@ import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
 import { DialogTitle } from '@radix-ui/react-dialog';
 
 const navLinks = [
-  { href: '/', label: 'Home' },
   { href: '/plans', label: 'Plans' },
-  { href: '/#why-choose-us', label: 'Why Choose Us' }, // Added Why Choose Us link
+  { href: '/why-choose-us', label: 'Why Choose Us' },
   { href: '/contact', label: 'Contact Us' },
 ];
 
@@ -17,7 +16,8 @@ export default function Header() {
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-14 items-center">
         <div className="mr-4 hidden md:flex">
-          <Link href="/" className="mr-6 flex items-center space-x-2">
+          {/* Updated Link to point to /plans as the new "home" */}
+          <Link href="/plans" className="mr-6 flex items-center space-x-2">
             <Hospital className="h-6 w-6 text-primary" />
             <span className="hidden font-bold sm:inline-block">
               MediCare Finder
@@ -55,8 +55,9 @@ export default function Header() {
               </DialogTitle>
              <SheetHeader className="mb-6">
                  {/* SheetTitle does not support asChild, wrap Link inside */}
+                 {/* Updated Link to point to /plans as the new "home" */}
                  <SheetTitle>
-                     <Link href="/" className="flex items-center space-x-2">
+                     <Link href="/plans" className="flex items-center space-x-2">
                          <Hospital className="h-6 w-6 text-primary" />
                          <span className="font-bold">MediCare Finder</span>
                      </Link>
@@ -83,8 +84,9 @@ export default function Header() {
         </Sheet>
 
          {/* Mobile Header Title - Centered when menu is closed */}
+         {/* Updated Link to point to /plans as the new "home" */}
          <div className="flex flex-1 items-center justify-center md:hidden">
-           <Link href="/" className="flex items-center space-x-2">
+           <Link href="/plans" className="flex items-center space-x-2">
               <Hospital className="h-6 w-6 text-primary" />
               <span className="font-bold">MediCare Finder</span>
             </Link>

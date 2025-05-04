@@ -23,7 +23,22 @@ const nextConfig: NextConfig = {
         port: '',
         pathname: '/**',
       },
+        {
+        protocol: 'https',
+        hostname: 'img.freepik.com',
+        port: '',
+        pathname: '/**',
+      },
     ],
+  },
+  async redirects() {
+    return [
+      {
+        source: '/',
+        destination: '/plans',
+        permanent: true, // Set to true for a 308 permanent redirect
+      },
+    ]
   },
 };
 
