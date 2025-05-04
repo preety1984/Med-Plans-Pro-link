@@ -11,7 +11,7 @@ export default function Home() {
       {/* Hero Section */}
       <section
         className="relative py-20 md:py-32 bg-cover bg-center"
-        style={{ backgroundImage: "url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSS0Fm5R_q7jW1V8f9y5Z3k0N1B5Z2Y9Z3Q&s')" }} // Placeholder image
+         style={{ backgroundImage: "url('/background.jpg')" }} // Use the local image
         data-ai-hint="medical healthcare background vibrant"
       >
          {/* Darker overlay for better text contrast */}
@@ -20,7 +20,7 @@ export default function Home() {
          <div className="absolute inset-0 bg-gradient-to-b from-primary/20 via-background/50 to-background/80 opacity-80"></div>
 
         <div className="container mx-auto px-4 text-center relative z-10 ">
-          <h1 className="text-4xl md:text-6xl font-bold mb-4 text-white"> {/* Changed text to white for contrast */}
+          <h1 className="text-4xl md:text-6xl font-bold mb-4 text-black"> {/* Changed text to black */}
              Your Health, Our Priority
           </h1>
           <p className="text-lg md:text-xl text-gray-200 mb-8 max-w-2xl mx-auto">
@@ -82,7 +82,7 @@ export default function Home() {
       </section>
 
       {/* Why Choose Us Section */}
-      <section className="py-16 md:py-24 bg-muted/40">
+      <section id="why-choose-us" className="py-16 md:py-24 bg-muted/40"> {/* Added id="why-choose-us" */}
          <div className="container mx-auto px-4">
             <div className="text-center mb-12">
                <h2 className="text-3xl md:text-4xl font-bold mb-4">Why Choose Us</h2>
@@ -115,11 +115,6 @@ export default function Home() {
              </div>
           </div>
       </section>
-
-       {/* Empty section - previously held "Ready to Secure Your Health?" */}
-       <section className="py-16 md:py-24 text-center bg-background">
-           {/* Content removed as requested */}
-       </section>
     </>
   );
 }

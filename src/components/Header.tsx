@@ -8,6 +8,7 @@ import { DialogTitle } from '@radix-ui/react-dialog';
 const navLinks = [
   { href: '/', label: 'Home' },
   { href: '/plans', label: 'Plans' },
+  { href: '/#why-choose-us', label: 'Why Choose Us' }, // Added Why Choose Us link
   { href: '/contact', label: 'Contact Us' },
 ];
 
@@ -50,7 +51,7 @@ export default function Header() {
           <SheetContent side="left" className="pr-0">
              {/* Add a visually hidden title for accessibility */}
               <DialogTitle asChild>
-                <VisuallyHidden>Mobile Navigation Menu</VisuallyHidden>
+                 <VisuallyHidden>Mobile Navigation Menu</VisuallyHidden>
               </DialogTitle>
              <SheetHeader className="mb-6">
                  {/* SheetTitle does not support asChild, wrap Link inside */}
