@@ -11,7 +11,7 @@ export default function Home() {
       {/* Hero Section */}
       <section
         className="relative py-20 md:py-32 bg-cover bg-center"
-         style={{ backgroundImage: "url('/background.jpg')" }} // Use the local image
+         style={{ backgroundImage: "url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSS0Fm5R_q7jW1V8f9y5Z3k0N1B5Z2Y9Z3Q&s')" }} // Use the provided image URL
         data-ai-hint="medical healthcare background vibrant"
       >
          {/* Darker overlay for better text contrast */}
@@ -20,7 +20,7 @@ export default function Home() {
          <div className="absolute inset-0 bg-gradient-to-b from-primary/20 via-background/50 to-background/80 opacity-80"></div>
 
         <div className="container mx-auto px-4 text-center relative z-10 ">
-          <h1 className="text-4xl md:text-6xl font-bold mb-4 text-black"> {/* Changed text to black */}
+          <h1 className="text-4xl md:text-6xl font-bold mb-4 text-white"> {/* Ensure text color is suitable for background */}
              Your Health, Our Priority
           </h1>
           <p className="text-lg md:text-xl text-gray-200 mb-8 max-w-2xl mx-auto">
@@ -38,7 +38,7 @@ export default function Home() {
         <div className="container mx-auto px-4 grid md:grid-cols-2 gap-12 items-center">
           <div>
              <Image
-               src="https://picsum.photos/600/400?random=2" // Placeholder - random image
+               src="https://picsum.photos/600/400" // Use Picsum placeholder
                alt="Family enjoying health and security"
                width={600}
                height={400}
@@ -81,15 +81,12 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Why Choose Us Section */}
-      <section id="why-choose-us" className="py-16 md:py-24 bg-muted/40"> {/* Added id="why-choose-us" */}
+      {/* Why Choose Us Section - REMOVED based on user request */}
+      {/*
+      <section id="why-choose-us" className="py-16 md:py-24 bg-muted/40">
          <div className="container mx-auto px-4">
             <div className="text-center mb-12">
                <h2 className="text-3xl md:text-4xl font-bold mb-4">Why Choose Us</h2>
-               {/* Optional: Add back the intro paragraph if needed */}
-               {/* <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
-                 MediCare Finder provides reliable, accessible, and user-friendly insurance solutions tailored to your needs.
-               </p> */}
             </div>
              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
                {[
@@ -115,6 +112,7 @@ export default function Home() {
              </div>
           </div>
       </section>
+      */}
     </>
   );
 }
