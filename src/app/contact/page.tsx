@@ -1,3 +1,4 @@
+
 'use client'; // Required for react-hook-form
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -16,7 +17,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Mail, Phone, MapPin } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 const formSchema = z.object({
@@ -68,9 +68,9 @@ export default function ContactPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-        {/* Contact Form */}
-        <Card>
+      {/* Centered Contact Form */}
+      <div className="flex justify-center">
+        <Card className="w-full max-w-2xl"> {/* Increased max-width */}
             <CardHeader>
                  <CardTitle>Send us a Message</CardTitle>
                  <CardDescription>Fill out the form below to request information.</CardDescription>
@@ -154,45 +154,8 @@ export default function ContactPage() {
                 </Form>
             </CardContent>
         </Card>
-
-
-        {/* Contact Information */}
-        <div className="space-y-8">
-             <Card>
-                 <CardHeader>
-                     <CardTitle>Contact Information</CardTitle>
-                     <CardDescription>Get in touch with us directly through the channels below.</CardDescription>
-                 </CardHeader>
-                 <CardContent className="space-y-4">
-                    <div className="flex items-center space-x-3">
-                        <Mail className="h-5 w-5 text-primary flex-shrink-0" />
-                        <a href="mailto:support@medicare-finder.com" className="text-muted-foreground hover:text-foreground">support@medicare-finder.com</a>
-                    </div>
-                     <div className="flex items-center space-x-3">
-                        <Phone className="h-5 w-5 text-primary flex-shrink-0" />
-                        <span className="text-muted-foreground">1-800-MEDICARE</span>
-                    </div>
-                     <div className="flex items-start space-x-3">
-                        <MapPin className="h-5 w-5 text-primary flex-shrink-0 mt-1" />
-                        <span className="text-muted-foreground">Ave Dr Ferriere Trefles Rose Hill, Mauritius</span>
-                    </div>
-                 </CardContent>
-             </Card>
-
-              {/* Optional: Add a map embed here */}
-               <Card>
-                <CardHeader>
-                  <CardTitle>Our Location</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  {/* Placeholder for map - Replace with actual map component */}
-                  <div className="bg-muted rounded-md h-64 flex items-center justify-center text-muted-foreground">
-                    Map Placeholder
-                  </div>
-                </CardContent>
-              </Card>
-        </div>
       </div>
     </div>
   );
 }
+
