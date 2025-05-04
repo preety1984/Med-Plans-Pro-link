@@ -29,17 +29,15 @@ const nextConfig: NextConfig = {
         port: '',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: 'images.unsplash.com',
+        port: '',
+        pathname: '/**',
+      }
     ],
   },
-  async redirects() {
-    return [
-      {
-        source: '/',
-        destination: '/plans',
-        permanent: true, // Set to true for a 308 permanent redirect
-      },
-    ]
-  },
+  // Removed the redirects section to allow the home page '/' to be accessed
 };
 
 export default nextConfig;

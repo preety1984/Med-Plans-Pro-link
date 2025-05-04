@@ -1,3 +1,4 @@
+
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
@@ -6,6 +7,7 @@ import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
 import { DialogTitle } from '@radix-ui/react-dialog';
 
 const navLinks = [
+  { href: '/', label: 'Home' }, // Added Home link
   { href: '/plans', label: 'Plans' },
   { href: '/why-choose-us', label: 'Why Choose Us' },
   { href: '/contact', label: 'Contact Us' },
@@ -16,8 +18,8 @@ export default function Header() {
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-14 items-center">
         <div className="mr-4 hidden md:flex">
-          {/* Updated Link to point to /plans as the new "home" */}
-          <Link href="/plans" className="mr-6 flex items-center space-x-2">
+          {/* Updated Link to point to / as the new "home" */}
+          <Link href="/" className="mr-6 flex items-center space-x-2">
             <Hospital className="h-6 w-6 text-primary" />
             <span className="hidden font-bold sm:inline-block">
               MediCare Finder
@@ -38,26 +40,28 @@ export default function Header() {
 
         {/* Mobile Menu */}
         <Sheet>
-          <SheetTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="md:hidden"
-              aria-label="Toggle Menu"
-            >
-              <Menu className="h-5 w-5" />
-            </Button>
-          </SheetTrigger>
+           <SheetTrigger asChild>
+                {/* Add the VisuallyHidden component for the button text */}
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    className="md:hidden"
+                    aria-label="Toggle Menu"
+                >
+                    <Menu className="h-5 w-5" />
+                    <VisuallyHidden>Toggle Menu</VisuallyHidden>
+                </Button>
+            </SheetTrigger>
           <SheetContent side="left" className="pr-0">
              {/* Add a visually hidden title for accessibility */}
-              <DialogTitle asChild>
-                 <VisuallyHidden>Mobile Navigation Menu</VisuallyHidden>
-              </DialogTitle>
+              <VisuallyHidden asChild>
+                 <DialogTitle>Mobile Navigation Menu</DialogTitle>
+              </VisuallyHidden>
              <SheetHeader className="mb-6">
                  {/* SheetTitle does not support asChild, wrap Link inside */}
-                 {/* Updated Link to point to /plans as the new "home" */}
+                 {/* Updated Link to point to / as the new "home" */}
                  <SheetTitle>
-                     <Link href="/plans" className="flex items-center space-x-2">
+                     <Link href="/" className="flex items-center space-x-2">
                          <Hospital className="h-6 w-6 text-primary" />
                          <span className="font-bold">MediCare Finder</span>
                      </Link>
@@ -84,9 +88,9 @@ export default function Header() {
         </Sheet>
 
          {/* Mobile Header Title - Centered when menu is closed */}
-         {/* Updated Link to point to /plans as the new "home" */}
+         {/* Updated Link to point to / as the new "home" */}
          <div className="flex flex-1 items-center justify-center md:hidden">
-           <Link href="/plans" className="flex items-center space-x-2">
+           <Link href="/" className="flex items-center space-x-2">
               <Hospital className="h-6 w-6 text-primary" />
               <span className="font-bold">MediCare Finder</span>
             </Link>
