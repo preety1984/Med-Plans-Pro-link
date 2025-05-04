@@ -1,3 +1,4 @@
+
 import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
@@ -8,20 +9,27 @@ export default function Home() {
   return (
     <>
       {/* Hero Section */}
-      <section className="relative py-20 md:py-32 bg-gradient-to-b from-primary/10 via-background to-background">
-         <div className="absolute inset-0 opacity-10">
-           {/* Optional: Add subtle background pattern or texture */}
-         </div>
+      <section
+        className="relative py-20 md:py-32 bg-cover bg-center"
+        style={{ backgroundImage: "url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSS0Fm5R_q7jW1V8f9y5Z3k0N1B5Z2Y9Z3Q&s')" }}
+      >
+         {/* Darker overlay for better text contrast */}
+         <div className="absolute inset-0 bg-black/50 mix-blend-multiply"></div>
+         {/* Gradient overlay */}
+         <div className="absolute inset-0 bg-gradient-to-b from-primary/20 via-background/50 to-background/80 opacity-80"></div>
+
         <div className="container mx-auto px-4 text-center relative z-10 ">
-          <h1 className="text-4xl md:text-6xl font-bold mb-4 text-foreground">Your Health, Our Priority</h1>
-          <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
+          <h1 className="text-4xl md:text-6xl font-bold mb-4 text-white"> {/* Changed text to white for contrast */}
+             Your Health, Our Priority
+          </h1>
+          <p className="text-lg md:text-xl text-gray-200 mb-8 max-w-2xl mx-auto"> {/* Changed text to light gray */}
             Comprehensive medical insurance solutions for you and your family. Protecting What Matters Most.
           </p>
           <div className="flex justify-center gap-4">
             <Button size="lg" asChild>
               <Link href="/plans">Explore Plans</Link>
             </Button>
-            <Button size="lg" variant="outline" asChild>
+            <Button size="lg" variant="outline" className="bg-white/10 text-white border-white/50 hover:bg-white/20" asChild> {/* Adjusted outline button style */}
               <Link href="/contact">Contact Us</Link>
             </Button>
           </div>
@@ -34,11 +42,11 @@ export default function Home() {
           <div>
              <Image
                src="https://picsum.photos/600/400" // Placeholder - will be replaced with the requested image or similar
-               alt="Family with health insurance shield"
+               alt="Family enjoying health and security"
                width={600}
                height={400}
-               className="rounded-lg shadow-md object-cover" // Added object-cover
-               data-ai-hint="family health insurance shield" // Updated hint
+               className="rounded-lg shadow-md object-cover"
+               data-ai-hint="family health security happy" // Updated hint for relevance
              />
           </div>
           <div>
@@ -75,6 +83,7 @@ export default function Home() {
           </div>
         </div>
       </section>
+
     </>
   );
 }
