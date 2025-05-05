@@ -53,6 +53,7 @@ export default function Header() {
             </SheetTrigger>
           <SheetContent side="left" className="pr-0">
               <VisuallyHidden asChild>
+                 {/* Added accessible DialogTitle */}
                  <DialogTitle>Mobile Navigation Menu</DialogTitle>
               </VisuallyHidden>
              <SheetHeader className="mb-6">
