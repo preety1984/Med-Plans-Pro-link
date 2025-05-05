@@ -22,7 +22,7 @@ export default function Footer() {
             <ul className="space-y-2 text-sm">
                <li><Link href="/" className="text-muted-foreground hover:text-foreground">Home</Link></li>
               <li><Link href="/plans" className="text-muted-foreground hover:text-foreground">Plans</Link></li>
-               <li><Link href="/why-choose-us" className="text-muted-foreground hover:text-foreground">Why Choose Us</Link></li>
+               <li><Link href="/who-are-we" className="text-muted-foreground hover:text-foreground">Who Are We</Link></li> {/* Updated label and href */}
               <li><Link href="/contact" className="text-muted-foreground hover:text-foreground">Contact</Link></li>
               <li><Link href="#" className="text-muted-foreground hover:text-foreground">Privacy Policy</Link></li>
             </ul>

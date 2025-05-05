@@ -7,9 +7,9 @@ import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
 import { DialogTitle } from '@radix-ui/react-dialog';
 
 const navLinks = [
-  { href: '/', label: 'Home' }, // Added Home link
+  { href: '/', label: 'Home' },
   { href: '/plans', label: 'Plans' },
-  { href: '/why-choose-us', label: 'Why Choose Us' },
+  { href: '/who-are-we', label: 'Who Are We' }, // Updated label and href
   { href: '/contact', label: 'Contact Us' },
 ];
 
