@@ -7,9 +7,9 @@ import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
 import { DialogTitle } from '@radix-ui/react-dialog';
 
 const navLinks = [
-  { href: '/', label: 'Home' },
+  { href: '/', label: 'Who Are We' }, // Renamed from Home
   { href: '/plans', label: 'Plans' },
-  { href: '/who-are-we', label: 'Who Are We' }, // Updated label and href
+  { href: '/who-are-we', label: 'Why Choose Us' }, // Renamed from Who Are We
   { href: '/contact', label: 'Contact Us' },
 ];
 
@@ -18,7 +18,7 @@ export default function Header() {
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-14 items-center">
         <div className="mr-4 hidden md:flex">
-          {/* Updated Link to point to / as the new "home" */}
+          {/* Link points to /, but label might change based on context */}
           <Link href="/" className="mr-6 flex items-center space-x-2">
             <Hospital className="h-6 w-6 text-primary" />
             <span className="hidden font-bold sm:inline-block">
@@ -41,7 +41,6 @@ export default function Header() {
         {/* Mobile Menu */}
         <Sheet>
            <SheetTrigger asChild>
-                {/* Add the VisuallyHidden component for the button text */}
                 <Button
                     variant="ghost"
                     size="icon"
@@ -53,13 +52,10 @@ export default function Header() {
                 </Button>
             </SheetTrigger>
           <SheetContent side="left" className="pr-0">
-             {/* Add a visually hidden title for accessibility */}
               <VisuallyHidden asChild>
                  <DialogTitle>Mobile Navigation Menu</DialogTitle>
               </VisuallyHidden>
              <SheetHeader className="mb-6">
-                 {/* SheetTitle does not support asChild, wrap Link inside */}
-                 {/* Updated Link to point to / as the new "home" */}
                  <SheetTitle>
                      <Link href="/" className="flex items-center space-x-2">
                          <Hospital className="h-6 w-6 text-primary" />
@@ -88,7 +84,6 @@ export default function Header() {
         </Sheet>
 
          {/* Mobile Header Title - Centered when menu is closed */}
-         {/* Updated Link to point to / as the new "home" */}
          <div className="flex flex-1 items-center justify-center md:hidden">
            <Link href="/" className="flex items-center space-x-2">
               <Hospital className="h-6 w-6 text-primary" />
