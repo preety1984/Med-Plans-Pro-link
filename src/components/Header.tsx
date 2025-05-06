@@ -7,7 +7,8 @@ import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
 import { DialogTitle } from '@radix-ui/react-dialog';
 
 const navLinks = [
-  { href: '/why-choose-us', label: 'Why Choose Us' }, // Renamed label and href
+  { href: '/', label: 'Home' }, // Added Home link
+  { href: '/why-choose-us', label: 'Why Choose Us' },
   { href: '/plans', label: 'Plans' },
   { href: '/contact', label: 'Contact Us' },
 ];
@@ -17,15 +18,15 @@ export default function Header() {
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-14 items-center">
         {/* Logo */}
-        <Link href="/" className="flex items-center space-x-2 mr-auto"> {/* Changed mr-6 to mr-auto */}
+        <Link href="/" className="flex items-center space-x-2 mr-4"> {/* Keep some margin */}
           <Hospital className="h-6 w-6 text-primary" />
           <span className="font-bold sm:inline-block">
             MediCare Finder
           </span>
         </Link>
 
-        {/* Desktop Navigation and Login Button */}
-        <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
+        {/* Desktop Navigation and Login Button (Right side) */}
+        <nav className="hidden md:flex items-center space-x-6 text-sm font-medium ml-auto"> {/* Use ml-auto to push nav to the right */}
           {navLinks.map((link) => (
             <Link
               key={link.href}
@@ -40,13 +41,8 @@ export default function Header() {
           </Button>
         </nav>
 
-        {/* Mobile Menu Button (Right side) */}
-        <div className="flex items-center md:hidden"> {/* Removed ml-auto */}
-           {/* Mobile Login Button - Kept for consistency, but might be redundant if Login is also in nav */}
-            {/* Consider removing this if login is part of navLinks for mobile */}
-            {/* <Button variant="ghost" size="sm" className="mr-2" asChild>
-               <Link href="/login">Login</Link>
-            </Button> */}
+        {/* Mobile Menu Button (Far Right side) */}
+        <div className="flex items-center md:hidden ml-auto"> {/* Use ml-auto for mobile too */}
           <Sheet>
             <SheetTrigger asChild>
                   <Button
@@ -55,12 +51,10 @@ export default function Header() {
                       aria-label="Toggle Menu"
                   >
                       <Menu className="h-5 w-5" />
-                      <VisuallyHidden>Toggle Menu</VisuallyHidden>
                   </Button>
               </SheetTrigger>
-            <SheetContent side="right" className="pr-0 w-[250px] sm:w-[300px]">
+            <SheetContent side="left" className="pr-0 w-[250px] sm:w-[300px]">
                 <VisuallyHidden asChild>
-                   {/* Added accessible DialogTitle */}
                    <DialogTitle>Mobile Navigation Menu</DialogTitle>
                 </VisuallyHidden>
                <SheetHeader className="mb-6 text-left pl-6">

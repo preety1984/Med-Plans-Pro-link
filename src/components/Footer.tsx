@@ -20,10 +20,11 @@ export default function Footer() {
           <div>
             <h4 className="font-semibold mb-3">Quick Links</h4>
             <ul className="space-y-2 text-sm">
-               <li><Link href="/why-choose-us" className="text-muted-foreground hover:text-foreground">Why Choose Us</Link></li> {/* Updated link and label */}
+               <li><Link href="/" className="text-muted-foreground hover:text-foreground">Home</Link></li> {/* Added Home */}
+               <li><Link href="/why-choose-us" className="text-muted-foreground hover:text-foreground">Why Choose Us</Link></li>
               <li><Link href="/plans" className="text-muted-foreground hover:text-foreground">Plans</Link></li>
               <li><Link href="/contact" className="text-muted-foreground hover:text-foreground">Contact</Link></li>
-              <li><Link href="#" className="text-muted-foreground hover:text-foreground">Privacy Policy</Link></li>
+              {/* Removed Privacy Policy as it's not in header nav */}
             </ul>
           </div>
            <div>
@@ -33,6 +34,7 @@ export default function Footer() {
               <li><Link href="/login" className="text-muted-foreground hover:text-foreground">Login</Link></li>
               <li><Link href="#" className="text-muted-foreground hover:text-foreground">FAQ</Link></li>
                <li><Link href="#" className="text-muted-foreground hover:text-foreground">Terms of Service</Link></li>
+               <li><Link href="#" className="text-muted-foreground hover:text-foreground">Privacy Policy</Link></li> {/* Added Privacy Policy here */}
             </ul>
           </div>
           <div>
