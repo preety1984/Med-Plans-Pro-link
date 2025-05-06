@@ -3,9 +3,25 @@ import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Search, User, GraduationCap, ShieldAlert, Flame, HeartHandshake, Briefcase } from 'lucide-react';
+import { Search, User, GraduationCap, ShieldAlert, HeartHandshake, Briefcase } from 'lucide-react';
+import type React from 'react';
 
-const plans = [
+// Define a type for the plan structure, especially for the icon
+interface Plan {
+  title: string;
+  description: string;
+  features: string[];
+  icon: React.ElementType<{ className?: string }>; // Use ElementType for broader component compatibility
+  learnMoreLink: string;
+}
+
+const FireEmojiIcon = ({ className }: { className?: string }) => (
+  <span role="img" aria-label="Fire emoji" className={className}>
+    🔥
+  </span>
+);
+
+const plans: Plan[] = [
   {
     title: 'Individual Medical Health Insurance',
     description: 'Personalized health plans designed for individuals, offering flexible coverage for diverse healthcare needs.',
@@ -62,7 +78,7 @@ const plans = [
       'Comprehensive Coverage – Includes routine care and specialized treatments.',
       'Emergency Medical Assistance – Full coverage for emergency medical care.',
     ],
-    icon: Flame,
+    icon: FireEmojiIcon, // Replaced Flame with fire emoji component
     learnMoreLink: '#',
   },
 ];
@@ -121,4 +137,3 @@ export default function PlansPage() {
     </div>
   );
 }
-
