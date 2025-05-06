@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import React from 'react';
+import Image from 'next/image';
 
 import { Button } from "@/components/ui/button";
 import {
@@ -60,20 +61,30 @@ export default function ContactPage() {
 
 
   return (
-    <div className="bg-black text-white min-h-[calc(100vh-var(--header-height)-var(--footer-height))]" style={{'--header-height': '56px', '--footer-height': '180px'} as React.CSSProperties}>
-        <div className="container mx-auto px-4 py-16">
+    <div className="bg-black text-white min-h-[calc(100vh-var(--header-height)-var(--footer-height))] py-16" style={{'--header-height': '56px', '--footer-height': '180px'} as React.CSSProperties}>
+        <div className="container mx-auto px-4">
             <div className="text-center mb-12">
                 <h1 className="text-4xl md:text-5xl font-bold mb-4">Contact Us</h1>
-                <p className="text-lg text-gray-300 max-w-3xl mx-auto"> {/* Adjusted text color */}
+                <p className="text-lg text-gray-300 max-w-3xl mx-auto">
                 Have questions or need assistance? Reach out to us, and our team will be happy to help.
                 </p>
             </div>
 
-            <div className="flex justify-center">
-                <Card className="w-full max-w-2xl bg-gray-900 border-gray-700 text-white"> {/* Adjusted card style */}
+            <div className="flex flex-col lg:flex-row justify-center items-start gap-12">
+                <div className="w-full lg:w-1/2 flex justify-center lg:justify-end">
+                    <Image
+                        src="https://img.freepik.com/free-vector/contact-us-concept-illustration_114360-2299.jpg?w=826&t=st=1703082237~exp=1703082837~hmac=9df9b0a39f23462907e610e91f22c40894b0998406d1a05c8f7afe41e08178b3"
+                        alt="Contact us illustration"
+                        width={500}
+                        height={500}
+                        className="rounded-lg shadow-lg object-contain"
+                        data-ai-hint="customer support illustration"
+                    />
+                </div>
+                <Card className="w-full lg:w-1/2 bg-gray-900 border-gray-700 text-white">
                     <CardHeader>
                         <CardTitle>Send us a Message</CardTitle>
-                        <CardDescription className="text-gray-400">Fill out the form below to request information.</CardDescription> {/* Adjusted description color */}
+                        <CardDescription className="text-gray-400">Fill out the form below to request information.</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <Form {...form}>
@@ -141,7 +152,7 @@ export default function ContactPage() {
                                 <FormControl>
                                     <Textarea
                                     placeholder="Please let us know what specific information you require or any questions you have about our services..."
-                                    className="min-h-[120px] bg-gray-800 border-gray-700 placeholder-gray-400 focus:ring-primary" /* Adjusted textarea style */
+                                    className="min-h-[120px] bg-gray-800 border-gray-700 placeholder-gray-400 focus:ring-primary"
                                     {...field}
                                     />
                                 </FormControl>
@@ -149,7 +160,7 @@ export default function ContactPage() {
                                 </FormItem>
                             )}
                             />
-                            <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">Request Information</Button> {/* Ensured button contrast */}
+                            <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">Request Information</Button>
                         </form>
                         </Form>
                     </CardContent>
