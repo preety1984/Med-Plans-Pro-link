@@ -1,47 +1,47 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Cloud, Target, RefreshCcw, Users, Clock, Smile, Settings, ShieldCheck } from "lucide-react";
+import { Cloud, BarChart, RefreshCcw, Users, Clock, Monitor, Settings, ShieldCheck } from "lucide-react";
 
 const features = [
   {
     icon: Cloud,
     title: "Cloud-Based",
-    description: "Access anytime, anywhere, on any device.",
+    description: "Access your plan anytime, anywhere, on any device.",
   },
   {
-    icon: Target,
+    icon: BarChart,
     title: "Accurate",
-    description: "Automated calculations reduce errors.",
+    description: "Automated systems ensure precise calculations and fewer errors.",
   },
   {
     icon: RefreshCcw,
     title: "Always Updated",
-    description: "Stay compliant with automatic updates.",
+    description: "Stay compliant with real-time automatic updates.",
   },
   {
     icon: Users,
     title: "Self-Service",
-    description: "Easy access for employees and managers.",
+    description: "Empower employees and managers with easy, direct access.",
   },
   {
     icon: Clock,
     title: "Time-Saving",
-    description: "Less paperwork, more efficiency.",
+    description: "Minimize paperwork—maximize efficiency.",
   },
   {
-    icon: Smile,
+    icon: Monitor,
     title: "User-Friendly",
-    description: "Simple and intuitive design.",
+    description: "Intuitive and easy-to-use interface for all users.",
   },
   {
     icon: Settings,
     title: "Flexible",
-    description: "Plans that grow with your needs.",
+    description: "Insurance plans that adapt and grow with your changing needs.",
   },
   {
     icon: ShieldCheck,
     title: "Peace of Mind",
-    description: "Reliable coverage for you and your family.",
+    description: "Trusted, reliable coverage for you and your loved ones.",
   },
 ];
 
@@ -75,3 +75,4 @@ export default function WhyChooseUsPage() {
      </div>
   );
 }
+
