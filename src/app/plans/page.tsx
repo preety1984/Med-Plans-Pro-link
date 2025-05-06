@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Search, User, HeartHandshake } from 'lucide-react';
+import { Search } from 'lucide-react';
 import type React from 'react';
 
 // Define a type for the plan structure, especially for the icon
@@ -39,6 +39,18 @@ const OfficeBuildingEmojiIcon = ({ className }: { className?: string }) => (
     </span>
 );
 
+const FamilyEmojiIcon = ({ className }: { className?: string }) => (
+    <span role="img" aria-label="Family emoji" className={className}>
+      👪
+    </span>
+);
+
+const PersonEmojiIcon = ({ className }: { className?: string }) => (
+    <span role="img" aria-label="Person silhouette emoji" className={className}>
+      👤
+    </span>
+);
+
 
 const plans: Plan[] = [
   {
@@ -48,7 +60,7 @@ const plans: Plan[] = [
       'Tailored coverage options based on your personal health and lifestyle.',
       'Access to a wide range of healthcare providers and services.',
     ],
-    icon: User,
+    icon: PersonEmojiIcon,
     learnMoreLink: '#',
   },
   {
@@ -58,7 +70,7 @@ const plans: Plan[] = [
         'Single premium for all family members.',
         'Option to add new family members.',
     ],
-    icon: HeartHandshake,
+    icon: FamilyEmojiIcon,
     learnMoreLink: '#',
   },
   {
