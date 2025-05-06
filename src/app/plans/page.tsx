@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Search, User, GraduationCap, ShieldAlert, HeartHandshake, Briefcase } from 'lucide-react';
+import { Search, User, HeartHandshake } from 'lucide-react';
 import type React from 'react';
 
 // Define a type for the plan structure, especially for the icon
@@ -20,6 +20,25 @@ const FireEmojiIcon = ({ className }: { className?: string }) => (
     🔥
   </span>
 );
+
+const ShieldEmojiIcon = ({ className }: { className?: string }) => (
+    <span role="img" aria-label="Shield emoji" className={className}>
+      🛡️
+    </span>
+);
+
+const BooksEmojiIcon = ({ className }: { className?: string }) => (
+    <span role="img" aria-label="Books emoji" className={className}>
+      📚
+    </span>
+);
+
+const OfficeBuildingEmojiIcon = ({ className }: { className?: string }) => (
+    <span role="img" aria-label="Office building emoji" className={className}>
+      🏢
+    </span>
+);
+
 
 const plans: Plan[] = [
   {
@@ -49,7 +68,7 @@ const plans: Plan[] = [
         'Customizable plans based on company size and needs.',
         'Wellness programs and health check-ups.',
     ],
-    icon: Briefcase,
+    icon: OfficeBuildingEmojiIcon,
     learnMoreLink: '#',
   },
   {
@@ -58,7 +77,7 @@ const plans: Plan[] = [
     features: [
       'Comprehensive Coverage – Includes preventive care, hospitalization, and specialist consultations.',
     ],
-    icon: GraduationCap,
+    icon: BooksEmojiIcon,
     learnMoreLink: '#',
   },
   {
@@ -68,7 +87,7 @@ const plans: Plan[] = [
       'Specialized Coverage – Addresses unique healthcare needs including injury care.',
       '24/7 Access to Care – Healthcare whenever needed, including urgent care.',
     ],
-    icon: ShieldAlert,
+    icon: ShieldEmojiIcon,
     learnMoreLink: '#',
   },
   {
@@ -78,7 +97,7 @@ const plans: Plan[] = [
       'Comprehensive Coverage – Includes routine care and specialized treatments.',
       'Emergency Medical Assistance – Full coverage for emergency medical care.',
     ],
-    icon: FireEmojiIcon, // Replaced Flame with fire emoji component
+    icon: FireEmojiIcon, 
     learnMoreLink: '#',
   },
 ];
