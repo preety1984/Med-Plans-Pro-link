@@ -1,6 +1,7 @@
 'use client'; // Required for react-hook-form and client-side interactions
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -58,13 +59,23 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex items-center justify-center min-h-[calc(100vh-var(--header-height)-var(--footer-height))] py-12 px-4 sm:px-6 lg:px-8" style={{'--header-height': '56px', '--footer-height': '180px'} as React.CSSProperties}>
-      <Card className="w-full max-w-md">
+    <div className="flex flex-col lg:flex-row items-center justify-center min-h-[calc(100vh-var(--header-height)-var(--footer-height))] py-12 px-4 sm:px-6 lg:px-8 bg-background" style={{'--header-height': '56px', '--footer-height': '180px'} as React.CSSProperties}>
+      <div className="lg:w-1/2 flex justify-center mb-8 lg:mb-0 lg:mr-12">
+        <Image
+          src="https://img.freepik.com/free-vector/login-concept-illustration_114360-739.jpg?t=st=1717590043~exp=1717593643~hmac=b9c714f151f6285c5ac5de802e05107357e589f4cf09e58281d527095c2ae854&w=740"
+          alt="Login illustration"
+          width={500}
+          height={500}
+          className="rounded-lg object-contain"
+          data-ai-hint="login security"
+        />
+      </div>
+      <Card className="w-full max-w-md lg:w-1/2 bg-card text-card-foreground">
         <CardHeader className="space-y-1 text-center">
           <CardTitle className="text-2xl font-bold">Login</CardTitle>
           <CardDescription>
             Access your MediCare Finder account. New user?{' '}
-            <Button variant="link" className="p-0 h-auto" asChild>
+            <Button variant="link" className="p-0 h-auto text-primary" asChild>
                 <Link href="#">Register</Link>
             </Button>
           </CardDescription>
@@ -118,11 +129,11 @@ export default function LoginPage() {
                     </FormItem>
                   )}
                 />
-                 <Button variant="link" className="p-0 h-auto text-sm" asChild>
+                 <Button variant="link" className="p-0 h-auto text-sm text-primary" asChild>
                     <Link href="#">Forgot password?</Link>
                  </Button>
               </div>
-              <Button type="submit" className="w-full">Sign In</Button>
+              <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">Sign In</Button>
             </form>
           </Form>
         </CardContent>
