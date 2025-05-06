@@ -1,3 +1,4 @@
+
 'use client'; // Required for react-hook-form
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -73,12 +74,12 @@ export default function ContactPage() {
             <div className="flex flex-col lg:flex-row justify-center items-start gap-12">
                 <div className="w-full lg:w-1/2 flex justify-center lg:justify-end">
                     <Image
-                        src="https://img.freepik.com/free-vector/contact-us-concept-illustration_114360-2299.jpg?w=826&t=st=1703082237~exp=1703082837~hmac=9df9b0a39f23462907e610e91f22c40894b0998406d1a05c8f7afe41e08178b3"
-                        alt="Contact us illustration"
+                        src="https://img.freepik.com/free-vector/flat-design-illustration-customer-support_23-2148887720.jpg?t=st=1716537822~exp=1716541422~hmac=2a013c073e09004b908c2a863e699074b58a1f2f905a59dd0c77cb12680f534f&w=740"
+                        alt="Contact us illustration with yellow accents"
                         width={500}
                         height={500}
                         className="rounded-lg shadow-lg object-contain"
-                        data-ai-hint="customer support illustration"
+                        data-ai-hint="customer support yellow"
                     />
                 </div>
                 <Card className="w-full lg:w-1/2 bg-gray-900 border-gray-700 text-white">
