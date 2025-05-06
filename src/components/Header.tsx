@@ -7,9 +7,8 @@ import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
 import { DialogTitle } from '@radix-ui/react-dialog';
 
 const navLinks = [
-  { href: '/who-are-we', label: 'Who Are We' },
+  { href: '/why-choose-us', label: 'Why Choose Us' }, // Renamed label and href
   { href: '/plans', label: 'Plans' },
-  // Removed 'Why Choose Us' link
   { href: '/contact', label: 'Contact Us' },
 ];
 
@@ -18,7 +17,7 @@ export default function Header() {
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-14 items-center">
         {/* Logo */}
-        <Link href="/" className="flex items-center space-x-2 mr-6">
+        <Link href="/" className="flex items-center space-x-2 mr-auto"> {/* Changed mr-6 to mr-auto */}
           <Hospital className="h-6 w-6 text-primary" />
           <span className="font-bold sm:inline-block">
             MediCare Finder
@@ -26,7 +25,7 @@ export default function Header() {
         </Link>
 
         {/* Desktop Navigation and Login Button */}
-        <nav className="hidden md:flex flex-1 items-center justify-end space-x-6 text-sm font-medium">
+        <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
           {navLinks.map((link) => (
             <Link
               key={link.href}
@@ -42,11 +41,12 @@ export default function Header() {
         </nav>
 
         {/* Mobile Menu Button (Right side) */}
-        <div className="ml-auto flex items-center md:hidden">
-           {/* Mobile Login Button */}
-            <Button variant="ghost" size="sm" className="mr-2" asChild>
+        <div className="flex items-center md:hidden"> {/* Removed ml-auto */}
+           {/* Mobile Login Button - Kept for consistency, but might be redundant if Login is also in nav */}
+            {/* Consider removing this if login is part of navLinks for mobile */}
+            {/* <Button variant="ghost" size="sm" className="mr-2" asChild>
                <Link href="/login">Login</Link>
-            </Button>
+            </Button> */}
           <Sheet>
             <SheetTrigger asChild>
                   <Button
@@ -81,6 +81,13 @@ export default function Header() {
                     {link.label}
                   </Link>
                 ))}
+                 {/* Add Login link for mobile */}
+                 <Link
+                    href="/login"
+                    className="text-lg transition-colors hover:text-foreground text-foreground/80 pt-4 border-t"
+                  >
+                    Login
+                  </Link>
               </div>
             </SheetContent>
           </Sheet>
@@ -89,3 +96,4 @@ export default function Header() {
     </header>
   );
 }
+
