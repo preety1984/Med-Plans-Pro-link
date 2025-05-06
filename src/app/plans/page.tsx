@@ -110,8 +110,8 @@ export default function PlansPage() {
                         </ul>
                     </CardContent>
                     <CardFooter className="p-6 bg-gray-800/50">
-                    <Button variant="outline" className="w-full border-primary text-primary hover:bg-primary hover:text-black transition-colors duration-300" asChild>
-                        <Link href={plan.learnMoreLink}>Learn More</Link>
+                    <Button variant="outline" className="w-full border-primary text-primary hover:bg-primary hover:text-primary-foreground transition-colors duration-300" asChild>
+                        <Link href={plan.learnMoreLink}>Renew Now</Link>
                     </Button>
                     </CardFooter>
                 </Card>
