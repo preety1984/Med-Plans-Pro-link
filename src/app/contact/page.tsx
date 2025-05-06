@@ -1,9 +1,9 @@
-
 'use client'; // Required for react-hook-form
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import React from 'react';
 
 import { Button } from "@/components/ui/button";
 import {
@@ -85,7 +85,7 @@ export default function ContactPage() {
                                 <FormItem>
                                 <FormLabel>Full Name</FormLabel>
                                 <FormControl>
-                                    <Input placeholder="Your full name" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-400 focus:ring-primary" /> {/* Adjusted input style */}
+                                    <Input placeholder="Your full name" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-400 focus:ring-primary" />
                                 </FormControl>
                                 <FormMessage />
                                 </FormItem>
@@ -98,7 +98,7 @@ export default function ContactPage() {
                                 <FormItem>
                                 <FormLabel>Email</FormLabel>
                                 <FormControl>
-                                    <Input type="email" placeholder="Your email address" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-400 focus:ring-primary" /> {/* Adjusted input style */}
+                                    <Input type="email" placeholder="Your email address" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-400 focus:ring-primary" />
                                 </FormControl>
                                 <FormMessage />
                                 </FormItem>
@@ -112,7 +112,7 @@ export default function ContactPage() {
                                         <FormItem>
                                         <FormLabel>Phone Number (Optional)</FormLabel>
                                         <FormControl>
-                                            <Input type="tel" placeholder="Your phone number" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-400 focus:ring-primary" /> {/* Adjusted input style */}
+                                            <Input type="tel" placeholder="Your phone number" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-400 focus:ring-primary" />
                                         </FormControl>
                                         <FormMessage />
                                         </FormItem>
@@ -125,7 +125,7 @@ export default function ContactPage() {
                                         <FormItem>
                                         <FormLabel>Company (Optional)</FormLabel>
                                         <FormControl>
-                                            <Input placeholder="Your company name" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-400 focus:ring-primary" /> {/* Adjusted input style */}
+                                          <Input placeholder="Your company name" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-400 focus:ring-primary" />
                                         </FormControl>
                                         <FormMessage />
                                         </FormItem>
