@@ -24,24 +24,22 @@ export default function Header() {
           </span>
         </Link>
 
-        {/* Desktop Navigation (Left side) */}
-        <nav className="hidden md:flex items-center space-x-6 text-sm font-medium ml-4">
-          {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="transition-colors text-gray-300 hover:text-white"
-            >
-              {link.label}
-            </Link>
-          ))}
-        </nav>
-
-        {/* Login Button (Right side of nav) */}
-        <div className="flex items-center ml-auto">
+        {/* Desktop Navigation (Right side) */}
+         <div className="flex items-center ml-auto">
+           <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
+            {navLinks.map((link) => (
+             <Link
+               key={link.href}
+                href={link.href}
+               className="transition-colors text-gray-300 hover:text-white"
+              >
+               {link.label}
+             </Link>
+           ))}
           <Button variant="ghost" asChild className="text-gray-300 hover:text-white hover:bg-gray-700">
             <Link href="/login">Login</Link>
           </Button>
+         </nav>
         </div>
 
 
