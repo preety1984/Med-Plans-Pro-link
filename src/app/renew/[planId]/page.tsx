@@ -21,7 +21,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { renewalFormSchema, type RenewalFormValues } from "@/schemas/renewalFormSchema";
-import { plans } from '@/lib/plansData.tsx';
+import { plans } from '@/lib/plansData';
 import { submitRenewal } from "@/ai/flows/renewalFlow"; 
 import { ArrowLeft } from "lucide-react";
 
@@ -62,8 +62,6 @@ export default function RenewalPage() {
           variant: "default",
         });
         form.reset();
-        // Optionally redirect or clear form
-        // router.push('/plans'); 
       } else {
         toast({
           title: "Submission Failed",
@@ -86,7 +84,7 @@ export default function RenewalPage() {
   return (
     <div className="bg-black text-white min-h-[calc(100vh-var(--header-height)-var(--footer-height))] py-16 flex items-center justify-center" style={{'--header-height': '56px', '--footer-height': '180px'} as React.CSSProperties}>
       <div className="container mx-auto px-4 max-w-2xl">
-        <Button variant="outline" onClick={() => router.back()} className="mb-8 bg-gray-800 hover:bg-gray-700 border-gray-700">
+        <Button variant="outline" onClick={() => router.back()} className="mb-8 bg-gray-800 hover:bg-gray-700 border-gray-700 text-white">
           <ArrowLeft className="mr-2 h-4 w-4" /> Back to Plans
         </Button>
         <Card className="bg-gray-900 border-gray-700 text-white shadow-2xl">
@@ -175,7 +173,7 @@ export default function RenewalPage() {
                     </FormItem>
                   )}
                 />
-                <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground text-lg py-3" disabled={isSubmitting}>
+                <Button type="submit" className="w-full" size="lg" disabled={isSubmitting}>
                   {isSubmitting ? "Submitting..." : "Submit Renewal"}
                 </Button>
               </form>

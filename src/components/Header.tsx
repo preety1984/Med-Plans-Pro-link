@@ -5,7 +5,7 @@ import { Menu } from 'lucide-react';
 import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
 import type { DialogTitleProps } from '@radix-ui/react-dialog';
 
-// Explicitly type DialogTitle to avoid potential conflicts or missing props
+
 const DialogTitle: React.FC<DialogTitleProps & { children: React.ReactNode }> = (props) => (
   <div {...props} />
 );
@@ -22,15 +22,13 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-black border-gray-800">
       <div className="container flex h-14 items-center">
-        {/* Brand Name */}
-        <Link href="/" className="flex items-center group mr-6">
+        <Link href="/" className="flex items-center group mr-auto md:mr-6">
           <span className="font-bold sm:inline-block text-white transition-colors group-hover:text-accent group-hover:drop-shadow-[0_0_8px_hsl(var(--accent))] text-xl">
             MediCare Finder
           </span>
         </Link>
 
-        {/* Desktop Navigation (Right side) */}
-         <nav className="hidden md:flex items-center space-x-6 text-sm font-medium ml-auto">
+         <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
             {navLinks.map((link) => (
              <Link
                key={link.href}
@@ -40,14 +38,13 @@ export default function Header() {
                {link.label}
              </Link>
            ))}
-          <Button variant="ghost" asChild className="text-gray-300 hover:text-accent hover:drop-shadow-[0_0_8px_hsl(var(--accent))] hover:bg-accent/10">
+          <Button asChild>
             <Link href="/login">Login</Link>
           </Button>
          </nav>
 
 
-        {/* Mobile Menu Button (Far Right side) */}
-        <div className="flex items-center md:hidden ml-auto"> {/* Ensured ml-auto for mobile trigger button spacing from nav items */}
+        <div className="flex items-center md:hidden"> 
           <Sheet>
             <SheetTrigger asChild>
               <Button
@@ -82,13 +79,9 @@ export default function Header() {
                     {link.label}
                   </Link>
                 ))}
-                {/* Add Login link for mobile */}
-                <Link
-                  href="/login"
-                  className="text-lg transition-colors text-gray-300 hover:text-accent hover:drop-shadow-[0_0_8px_hsl(var(--accent))] pt-4 border-t border-gray-800 mt-4"
-                >
-                  Login
-                </Link>
+                <Button asChild className="mt-6 self-start">
+                  <Link href="/login">Login</Link>
+                </Button>
               </div>
             </SheetContent>
           </Sheet>

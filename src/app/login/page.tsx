@@ -1,5 +1,5 @@
 
-'use client'; // Required for react-hook-form and client-side interactions
+'use client'; 
 
 import Link from 'next/link';
 import Image from 'next/image';
@@ -45,19 +45,11 @@ export default function LoginPage() {
   });
 
   function onSubmit(values: z.infer<typeof loginSchema>) {
-    // Simulate login attempt
     console.log(values);
-    // Replace with actual login logic
     toast({
       title: "Login Attempt",
       description: "Simulating login... (Check console for values)",
     });
-    // Example of potential success/error handling:
-    // if (loginSuccess) {
-    //   router.push('/dashboard'); // Redirect on success
-    // } else {
-    //   toast({ title: "Login Failed", description: "Invalid email or password.", variant: "destructive" });
-    // }
   }
 
   return (
@@ -136,20 +128,11 @@ export default function LoginPage() {
                     <Link href="#">Forgot password?</Link>
                  </Button>
               </div>
-              <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">Sign In</Button>
+              <Button type="submit" className="w-full">Sign In</Button>
             </form>
           </Form>
         </CardContent>
-        {/* Optional: Add social login buttons */}
-        {/* <CardFooter className="flex flex-col space-y-2">
-           <p className="text-xs text-muted-foreground">Or sign in with</p>
-           <div className="flex gap-2">
-            <Button variant="outline" size="icon"><Github className="h-4 w-4" /></Button>
-            <Button variant="outline" size="icon"><Chrome className="h-4 w-4" /></Button>
-           </div>
-        </CardFooter> */}
       </Card>
     </div>
   );
 }
-

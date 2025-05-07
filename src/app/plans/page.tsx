@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Search } from 'lucide-react';
-import { plans, type Plan } from '@/lib/plansData'; // Import shared plan data
+import { plans, type Plan } from '@/lib/plansData'; 
 import type React from 'react';
 import { useState, useMemo } from 'react';
 
@@ -68,7 +68,7 @@ export default function PlansPage() {
                             </ul>
                         </CardContent>
                         <CardFooter className="p-6 bg-gray-800/50">
-                        <Button variant="outline" className="w-full border-primary text-primary hover:bg-primary hover:text-primary-foreground transition-colors duration-300" asChild>
+                        <Button className="w-full" asChild>
                             <Link href={`/renew/${encodeURIComponent(plan.id)}`}>Renew Now</Link>
                         </Button>
                         </CardFooter>

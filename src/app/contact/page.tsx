@@ -1,4 +1,4 @@
-'use client'; // Required for react-hook-form
+'use client'; 
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -18,15 +18,15 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { contactFormSchema, type ContactFormValues } from "@/schemas/contactFormSchema"; // Updated import
-import { submitContactForm } from "@/ai/flows/contactFormFlow"; // Import the Genkit flow
+import { contactFormSchema, type ContactFormValues } from "@/schemas/contactFormSchema"; 
+import { submitContactForm } from "@/ai/flows/contactFormFlow"; 
 
 export default function ContactPage() {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const form = useForm<ContactFormValues>({ // Use ContactFormValues
-    resolver: zodResolver(contactFormSchema), // Use imported schema
+  const form = useForm<ContactFormValues>({ 
+    resolver: zodResolver(contactFormSchema), 
     defaultValues: {
       fullName: "",
       email: "",
@@ -36,7 +36,7 @@ export default function ContactPage() {
     },
   });
 
-  async function onSubmit(values: ContactFormValues) { // Use ContactFormValues
+  async function onSubmit(values: ContactFormValues) { 
     setIsSubmitting(true);
     try {
       const result = await submitContactForm(values);
@@ -166,7 +166,7 @@ export default function ContactPage() {
                                 </FormItem>
                             )}
                             />
-                            <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isSubmitting}>
+                            <Button type="submit" className="w-full" disabled={isSubmitting}>
                               {isSubmitting ? "Sending..." : "Request Information"}
                             </Button>
                         </form>
