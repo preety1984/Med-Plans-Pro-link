@@ -1,4 +1,24 @@
 import Link from 'next/link';
+import { Facebook, Linkedin, Instagram, Youtube, MessageSquare } from 'lucide-react';
+
+// Inline SVG for WhatsApp as it's not directly in Lucide
+const WhatsAppIcon = ({ className }: { className?: string }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+  >
+    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+  </svg>
+);
+
 
 export default function Footer() {
   return (
@@ -7,8 +27,8 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div>
             <Link href="/" className="flex items-center space-x-2 mb-4">
-                <span className="text-2xl" role="img" aria-label="MediCare Finder Logo">⚕️</span>
-                <span className="font-bold text-lg text-white">MediCare Finder</span>
+                <span className="text-2xl transition-transform group-hover:scale-110" role="img" aria-label="MediCare Finder Logo">⚕️</span>
+                <span className="font-bold text-lg text-white transition-colors group-hover:text-accent group-hover:drop-shadow-[0_0_8px_hsl(var(--accent))]">MediCare Finder</span>
              </Link>
             <p className="text-sm">
               Your trusted partner in healthcare coverage.
@@ -42,8 +62,28 @@ export default function Footer() {
             </ul>
           </div>
         </div>
-        <div className="mt-8 border-t pt-4 text-center text-sm text-gray-500 border-gray-800">
-          © {new Date().getFullYear()} MediCare Finder. All rights reserved.
+
+        <div className="mt-8 pt-8 border-t border-gray-800 flex flex-col items-center">
+          <div className="flex space-x-6 mb-4">
+            <Link href="#" aria-label="Facebook" className="text-gray-400 hover:text-accent transition-colors">
+              <Facebook className="h-6 w-6" />
+            </Link>
+            <Link href="#" aria-label="LinkedIn" className="text-gray-400 hover:text-accent transition-colors">
+              <Linkedin className="h-6 w-6" />
+            </Link>
+            <Link href="#" aria-label="Instagram" className="text-gray-400 hover:text-accent transition-colors">
+              <Instagram className="h-6 w-6" />
+            </Link>
+            <Link href="#" aria-label="YouTube" className="text-gray-400 hover:text-accent transition-colors">
+              <Youtube className="h-6 w-6" />
+            </Link>
+            <Link href="#" aria-label="WhatsApp" className="text-gray-400 hover:text-accent transition-colors">
+              <WhatsAppIcon className="h-6 w-6" />
+            </Link>
+          </div>
+          <div className="text-center text-sm text-gray-500">
+            © {new Date().getFullYear()} MediCare Finder. All rights reserved.
+          </div>
         </div>
       </div>
     </footer>
