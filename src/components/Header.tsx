@@ -4,7 +4,13 @@ import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Menu } from 'lucide-react';
 import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
-import { DialogTitle } from '@radix-ui/react-dialog';
+import type { DialogTitleProps } from '@radix-ui/react-dialog';
+
+// Explicitly type DialogTitle to avoid potential conflicts or missing props
+const DialogTitle: React.FC<DialogTitleProps & { children: React.ReactNode }> = (props) => (
+  <div {...props} />
+);
+
 
 const navLinks = [
   { href: '/', label: 'Home' },
@@ -18,9 +24,9 @@ export default function Header() {
     <header className="sticky top-0 z-50 w-full border-b bg-black border-gray-800">
       <div className="container flex h-14 items-center">
         {/* Logo */}
-        <Link href="/" className="flex items-center space-x-2 group mr-auto md:mr-6">
+        <Link href="/" className="flex items-center space-x-2 group mr-6">
           <Image
-            src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSS0Fm5R_q7jW1V8f9y5Z3k0N1B5Z2Y9Z3Q&s"
+            src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ3cQaGq5_q3N_x0gXwll2wXyX_GZ_mZ-9d9Q&s"
             alt="MediCare Finder Logo"
             width={36}
             height={36}
@@ -33,7 +39,7 @@ export default function Header() {
         </Link>
 
         {/* Desktop Navigation (Right side) */}
-         <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
+         <nav className="hidden md:flex items-center space-x-6 text-sm font-medium ml-auto">
             {navLinks.map((link) => (
              <Link
                key={link.href}
@@ -50,7 +56,7 @@ export default function Header() {
 
 
         {/* Mobile Menu Button (Far Right side) */}
-        <div className="flex items-center md:hidden ml-4"> {/* Ensured ml-auto for mobile trigger button spacing from nav items */}
+        <div className="flex items-center md:hidden ml-auto"> {/* Ensured ml-auto for mobile trigger button spacing from nav items */}
           <Sheet>
             <SheetTrigger asChild>
               <Button
@@ -70,7 +76,7 @@ export default function Header() {
                 <SheetTitle>
                   <Link href="/" className="flex items-center space-x-2 group">
                      <Image
-                        src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSS0Fm5R_q7jW1V8f9y5Z3k0N1B5Z2Y9Z3Q&s"
+                        src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ3cQaGq5_q3N_x0gXwll2wXyX_GZ_mZ-9d9Q&s"
                         alt="MediCare Finder Logo"
                         width={36}
                         height={36}

@@ -29,7 +29,7 @@ export default function Footer() {
           <div>
             <Link href="/" className="flex items-center space-x-2 mb-4 group">
                 <Image
-                    src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSS0Fm5R_q7jW1V8f9y5Z3k0N1B5Z2Y9Z3Q&s"
+                    src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ3cQaGq5_q3N_x0gXwll2wXyX_GZ_mZ-9d9Q&s"
                     alt="MediCare Finder Logo"
                     width={36}
                     height={36}
