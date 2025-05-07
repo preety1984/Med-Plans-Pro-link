@@ -1,10 +1,8 @@
-
 'use client'; // Required for react-hook-form
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
-import React from 'react';
+import React, { useState } from 'react';
 import Image from 'next/image';
 
 import { Button } from "@/components/ui/button";
@@ -20,26 +18,15 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-
-const formSchema = z.object({
-  fullName: z.string().min(2, {
-    message: "Full name must be at least 2 characters.",
-  }),
-  email: z.string().email({
-    message: "Please enter a valid email address.",
-  }),
-  phoneNumber: z.string().optional(),
-  company: z.string().optional(),
-  additionalInfo: z.string().min(10, {
-    message: "Please provide at least 10 characters of information.",
-  }).max(500, { message: "Message cannot exceed 500 characters."}),
-});
+import { contactFormSchema, type ContactFormValues } from "@/schemas/contactFormSchema"; // Updated import
+import { submitContactForm } from "@/ai/flows/contactFormFlow"; // Import the Genkit flow
 
 export default function ContactPage() {
-    const { toast } = useToast();
+  const { toast } = useToast();
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
+  const form = useForm<ContactFormValues>({ // Use ContactFormValues
+    resolver: zodResolver(contactFormSchema), // Use imported schema
     defaultValues: {
       fullName: "",
       email: "",
@@ -49,17 +36,35 @@ export default function ContactPage() {
     },
   });
 
- function onSubmit(values: z.infer<typeof formSchema>) {
-    // Simulate form submission
-    console.log(values);
-    toast({
-      title: "Information Request Sent!",
-      description: "Thank you for contacting us. We will get back to you shortly.",
-      variant: "default",
-    });
-    form.reset(); // Reset form after successful submission
+  async function onSubmit(values: ContactFormValues) { // Use ContactFormValues
+    setIsSubmitting(true);
+    try {
+      const result = await submitContactForm(values);
+      if (result.success) {
+        toast({
+          title: "Message Sent!",
+          description: result.message || "Thank you for contacting us. We will get back to you shortly.",
+          variant: "default",
+        });
+        form.reset();
+      } else {
+        toast({
+          title: "Submission Failed",
+          description: result.message || "There was an error sending your message. Please try again.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error("Contact form submission error:", error);
+      toast({
+        title: "An Unexpected Error Occurred",
+        description: "Please try again later.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   }
-
 
   return (
     <div className="bg-black text-white min-h-[calc(100vh-var(--header-height)-var(--footer-height))] py-16" style={{'--header-height': '56px', '--footer-height': '180px'} as React.CSSProperties}>
@@ -161,7 +166,9 @@ export default function ContactPage() {
                                 </FormItem>
                             )}
                             />
-                            <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">Request Information</Button>
+                            <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isSubmitting}>
+                              {isSubmitting ? "Sending..." : "Request Information"}
+                            </Button>
                         </form>
                         </Form>
                     </CardContent>
