@@ -22,7 +22,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { useToast } from "@/hooks/use-toast";
 import { renewalFormSchema, type RenewalFormValues } from "@/schemas/renewalFormSchema";
 import { plans } from '@/lib/plansData';
-import { submitRenewal } from "@/ai/flows/renewalFlow"; 
+// Removed import for submitRenewal as backend is being removed
 import { ArrowLeft } from "lucide-react";
 
 
@@ -53,32 +53,16 @@ export default function RenewalPage() {
 
   async function onSubmit(values: RenewalFormValues) {
     setIsSubmitting(true);
-    try {
-      const result = await submitRenewal(values);
-      if (result.success) {
-        toast({
-          title: "Renewal Submitted!",
-          description: result.message || "Your renewal request has been successfully submitted.",
-          variant: "default",
-        });
-        form.reset();
-      } else {
-        toast({
-          title: "Submission Failed",
-          description: result.message || "There was an error submitting your renewal. Please try again.",
-          variant: "destructive",
-        });
-      }
-    } catch (error) {
-      console.error("Submission error:", error);
-      toast({
-        title: "An Unexpected Error Occurred",
-        description: "Please try again later.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsSubmitting(false);
-    }
+    // Simulate submission as backend is removed
+    await new Promise(resolve => setTimeout(resolve, 1000)); 
+
+    toast({
+      title: "Renewal Submitted (Simulated)!",
+      description: "Your renewal request has been processed for demonstration purposes. No data was saved.",
+      variant: "default",
+    });
+    form.reset();
+    setIsSubmitting(false);
   }
 
   return (
@@ -173,7 +157,7 @@ export default function RenewalPage() {
                     </FormItem>
                   )}
                 />
-                <Button type="submit" className="w-full" size="lg" disabled={isSubmitting}>
+                <Button type="submit" className="w-full bg-gradient-to-r from-[hsl(var(--btn-gradient-start))] to-[hsl(var(--btn-gradient-end))] text-primary-foreground hover:from-[hsl(var(--btn-gradient-start-hover))] hover:to-[hsl(var(--btn-gradient-end-hover))] shadow-md hover:shadow-lg rounded-md" size="lg" disabled={isSubmitting}>
                   {isSubmitting ? "Submitting..." : "Submit Renewal"}
                 </Button>
               </form>
@@ -184,3 +168,4 @@ export default function RenewalPage() {
     </div>
   );
 }
+
