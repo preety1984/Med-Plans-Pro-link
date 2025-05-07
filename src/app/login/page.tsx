@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import React from 'react';
+import React, { useState } from 'react'; // Added useState
 
 import { Button } from "@/components/ui/button";
 import {
@@ -32,10 +32,13 @@ const loginSchema = z.object({
   rememberMe: z.boolean().optional(),
 });
 
+type LoginValues = z.infer<typeof loginSchema>;
+
 export default function LoginPage() {
   const { toast } = useToast();
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const form = useForm<z.infer<typeof loginSchema>>({
+  const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
       email: "",
@@ -44,95 +47,133 @@ export default function LoginPage() {
     },
   });
 
-  function onSubmit(values: z.infer<typeof loginSchema>) {
-    console.log(values);
-    toast({
-      title: "Login Attempt",
-      description: "Simulating login... (Check console for values)",
-    });
+  async function onSubmit(values: LoginValues) {
+    setIsSubmitting(true);
+    try {
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email: values.email, password: values.password }),
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        toast({
+          title: "Login Successful",
+          description: result.message || "You have successfully logged in.",
+          variant: "default",
+        });
+        // Here you would typically redirect the user or store the token
+        // For example: localStorage.setItem('idToken', result.idToken);
+        // router.push('/dashboard');
+        console.log("Login successful, token:", result.idToken);
+        form.reset();
+      } else {
+        toast({
+          title: "Login Failed",
+          description: result.error || "An error occurred. Please try again.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error("Login page error:", error);
+      toast({
+        title: "An Unexpected Error Occurred",
+        description: "Please try again later.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
-    <div className="flex flex-col lg:flex-row items-center justify-center min-h-[calc(100vh-var(--header-height)-var(--footer-height))] py-12 px-4 sm:px-6 lg:px-8 bg-black text-white" style={{'--header-height': '56px', '--footer-height': '180px'} as React.CSSProperties}>
-      <div className="lg:w-1/2 flex justify-center mb-8 lg:mb-0 lg:mr-12">
-        <Image
-          src="https://img.freepik.com/free-vector/login-concept-illustration_114360-739.jpg?t=st=1717590043~exp=1717593643~hmac=b9c714f151f6285c5ac5de802e05107357e589f4cf09e58281d527095c2ae854&w=740"
-          alt="Login illustration"
-          width={500}
-          height={500}
-          className="rounded-lg object-contain"
-          data-ai-hint="login security"
-        />
-      </div>
-      <Card className="w-full max-w-md lg:w-1/2 bg-gray-900 border-gray-700 text-white">
-        <CardHeader className="space-y-1 text-center">
-          <CardTitle className="text-2xl font-bold">Login</CardTitle>
-          <CardDescription className="text-gray-400">
-            Access your MediCare Finder account. New user?{' '}
-            <Button variant="link" className="p-0 h-auto text-primary" asChild>
-                <Link href="#">Register</Link>
-            </Button>
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Email Address</FormLabel>
-                    <FormControl>
-                      <Input type="email" placeholder="Enter your email" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-400 focus:ring-primary" />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="password"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Password</FormLabel>
-                    <FormControl>
-                      <Input type="password" placeholder="Enter your password" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-400 focus:ring-primary" />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <div className="flex items-center justify-between">
+    <div className="bg-black text-white min-h-[calc(100vh-var(--header-height)-var(--footer-height))] py-12 px-4 sm:px-6 lg:px-8 flex items-center justify-center" style={{'--header-height': '56px', '--footer-height': '180px'} as React.CSSProperties}>
+      <div className="flex flex-col lg:flex-row items-center justify-center w-full max-w-4xl gap-8 lg:gap-16">
+        <div className="lg:w-1/2 flex justify-center">
+          <Image
+            src="https://img.freepik.com/free-vector/login-concept-illustration_114360-739.jpg?t=st=1717590043~exp=1717593643~hmac=b9c714f151f6285c5ac5de802e05107357e589f4cf09e58281d527095c2ae854&w=740"
+            alt="Login illustration with security theme"
+            width={450}
+            height={450}
+            className="rounded-lg object-contain"
+            data-ai-hint="login security"
+          />
+        </div>
+        <Card className="w-full lg:w-1/2 max-w-md bg-gray-900 border-gray-700 text-white shadow-2xl">
+          <CardHeader className="space-y-1 text-center">
+            <CardTitle className="text-3xl font-bold text-primary">Welcome Back</CardTitle>
+            <CardDescription className="text-gray-400">
+              Access your MediCare Finder account. New user?{' '}
+              <Button variant="link" className="p-0 h-auto text-primary hover:text-accent" asChild>
+                  <Link href="#">Register</Link>
+              </Button>
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                 <FormField
                   control={form.control}
-                  name="rememberMe"
+                  name="email"
                   render={({ field }) => (
-                    <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                    <FormItem>
+                      <FormLabel>Email Address</FormLabel>
                       <FormControl>
-                        <Checkbox
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                          className="border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground"
-                        />
+                        <Input type="email" placeholder="Enter your email" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" />
                       </FormControl>
-                      <div className="space-y-1 leading-none">
-                        <FormLabel className="font-normal">
-                          Remember me
-                        </FormLabel>
-                      </div>
+                      <FormMessage />
                     </FormItem>
                   )}
                 />
-                 <Button variant="link" className="p-0 h-auto text-sm text-primary" asChild>
-                    <Link href="#">Forgot password?</Link>
-                 </Button>
-              </div>
-              <Button type="submit" className="w-full">Sign In</Button>
-            </form>
-          </Form>
-        </CardContent>
-      </Card>
+                <FormField
+                  control={form.control}
+                  name="password"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Password</FormLabel>
+                      <FormControl>
+                        <Input type="password" placeholder="Enter your password" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <div className="flex items-center justify-between">
+                  <FormField
+                    control={form.control}
+                    name="rememberMe"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-row items-center space-x-2">
+                        <FormControl>
+                          <Checkbox
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                            id="rememberMe"
+                            className="border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground"
+                          />
+                        </FormControl>
+                        <FormLabel htmlFor="rememberMe" className="font-normal text-sm text-gray-300 cursor-pointer"> 
+                          Remember me
+                        </FormLabel>
+                      </FormItem>
+                    )}
+                  />
+                   <Button variant="link" className="p-0 h-auto text-sm text-primary hover:text-accent" asChild>
+                      <Link href="#">Forgot password?</Link>
+                   </Button>
+                </div>
+                <Button type="submit" className="w-full" size="lg" disabled={isSubmitting}>
+                  {isSubmitting ? "Signing In..." : "Sign In"}
+                </Button>
+              </form>
+            </Form>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }
