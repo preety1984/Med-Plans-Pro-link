@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Menu } from 'lucide-react';
@@ -23,17 +22,9 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-black border-gray-800">
       <div className="container flex h-14 items-center">
-        {/* Logo */}
-        <Link href="/" className="flex items-center space-x-2 group mr-6">
-          <Image
-            src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ3cQaGq5_q3N_x0gXwll2wXyX_GZ_mZ-9d9Q&s"
-            alt="MediCare Finder Logo"
-            width={36}
-            height={36}
-            className="transition-transform group-hover:scale-110 rounded-full"
-            data-ai-hint="health logo"
-          />
-          <span className="font-bold sm:inline-block text-white transition-colors group-hover:text-accent group-hover:drop-shadow-[0_0_8px_hsl(var(--accent))]">
+        {/* Brand Name */}
+        <Link href="/" className="flex items-center group mr-6">
+          <span className="font-bold sm:inline-block text-white transition-colors group-hover:text-accent group-hover:drop-shadow-[0_0_8px_hsl(var(--accent))] text-xl">
             MediCare Finder
           </span>
         </Link>
@@ -74,16 +65,10 @@ export default function Header() {
               </DialogTitle>
               <SheetHeader className="mb-6 text-left pl-6">
                 <SheetTitle>
-                  <Link href="/" className="flex items-center space-x-2 group">
-                     <Image
-                        src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ3cQaGq5_q3N_x0gXwll2wXyX_GZ_mZ-9d9Q&s"
-                        alt="MediCare Finder Logo"
-                        width={36}
-                        height={36}
-                        className="transition-transform group-hover:scale-110 rounded-full"
-                        data-ai-hint="health logo"
-                      />
-                    <span className="font-bold text-white transition-colors group-hover:text-accent group-hover:drop-shadow-[0_0_8px_hsl(var(--accent))]">MediCare Finder</span>
+                  <Link href="/" className="flex items-center group">
+                    <span className="font-bold text-white transition-colors group-hover:text-accent group-hover:drop-shadow-[0_0_8px_hsl(var(--accent))] text-xl">
+                      MediCare Finder
+                    </span>
                   </Link>
                 </SheetTitle>
               </SheetHeader>

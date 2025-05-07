@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import Image from 'next/image';
 import { Facebook, Linkedin, Instagram, Youtube } from 'lucide-react';
 
 // Inline SVG for WhatsApp as it's not directly in Lucide
@@ -27,16 +26,10 @@ export default function Footer() {
       <div className="container py-8">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div>
-            <Link href="/" className="flex items-center space-x-2 mb-4 group">
-                <Image
-                    src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ3cQaGq5_q3N_x0gXwll2wXyX_GZ_mZ-9d9Q&s"
-                    alt="MediCare Finder Logo"
-                    width={36}
-                    height={36}
-                    className="transition-transform group-hover:scale-110 rounded-full"
-                    data-ai-hint="health logo"
-                  />
-                <span className="font-bold text-lg text-white transition-colors group-hover:text-accent group-hover:drop-shadow-[0_0_8px_hsl(var(--accent))]">MediCare Finder</span>
+            <Link href="/" className="flex items-center group mb-4">
+                <span className="font-bold text-lg text-white transition-colors group-hover:text-accent group-hover:drop-shadow-[0_0_8px_hsl(var(--accent))]">
+                  MediCare Finder
+                </span>
              </Link>
             <p className="text-sm">
               Your trusted partner in healthcare coverage.
