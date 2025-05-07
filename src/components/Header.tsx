@@ -18,14 +18,14 @@ export default function Header() {
     <header className="sticky top-0 z-50 w-full border-b bg-black border-gray-800">
       <div className="container flex h-14 items-center">
         {/* Logo */}
-        <Link href="/" className="flex items-center space-x-2 mr-auto">
+        <Link href="/" className="flex items-center space-x-2">
           <Image
-            src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQTg590Z2N862dTFaxm2zP95J23m0T923f_4A&s"
+            src="https://picsum.photos/seed/medicarelogo/32/32"
             alt="MediCare Finder Logo"
             width={32}
             height={32}
-            className="h-8 w-8"
-            data-ai-hint="company logo"
+            className="h-8 w-8 rounded-sm" // Added rounded-sm for a softer look
+            data-ai-hint="abstract tech logo"
           />
           <span className="font-bold sm:inline-block text-white">
             MediCare Finder
@@ -33,8 +33,7 @@ export default function Header() {
         </Link>
 
         {/* Desktop Navigation (Right side) */}
-         <div className="flex items-center ml-auto">
-           <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
+         <nav className="hidden md:flex items-center space-x-6 text-sm font-medium ml-auto">
             {navLinks.map((link) => (
              <Link
                key={link.href}
@@ -48,7 +47,6 @@ export default function Header() {
             <Link href="/login">Login</Link>
           </Button>
          </nav>
-        </div>
 
 
         {/* Mobile Menu Button (Far Right side) */}
@@ -72,12 +70,12 @@ export default function Header() {
                 <SheetTitle>
                   <Link href="/" className="flex items-center space-x-2">
                      <Image
-                        src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQTg590Z2N862dTFaxm2zP95J23m0T923f_4A&s"
+                        src="https://picsum.photos/seed/medicarelogo/32/32"
                         alt="MediCare Finder Logo"
                         width={32}
                         height={32}
-                        className="h-8 w-8"
-                        data-ai-hint="company logo"
+                        className="h-8 w-8 rounded-sm" // Added rounded-sm for a softer look
+                        data-ai-hint="abstract tech logo"
                       />
                     <span className="font-bold text-white">MediCare Finder</span>
                   </Link>
