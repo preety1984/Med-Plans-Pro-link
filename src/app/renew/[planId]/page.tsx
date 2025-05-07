@@ -21,8 +21,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { renewalFormSchema, type RenewalFormValues } from "@/schemas/renewalFormSchema";
-import { plans } from "@/lib/plansData";
-import { submitRenewal } from "@/ai/flows/renewalFlow"; // Assuming flow is created here
+import { plans } from '@/lib/plansData.tsx';
+import { submitRenewal } from "@/ai/flows/renewalFlow"; 
 import { ArrowLeft } from "lucide-react";
 
 

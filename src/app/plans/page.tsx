@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Search } from 'lucide-react';
-import { plans } from '@/lib/plansData'; // Import shared plan data
+import { plans } from '@/lib/plansData.tsx'; // Import shared plan data
 import type React from 'react';
 
 

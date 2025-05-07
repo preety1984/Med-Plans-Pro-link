@@ -60,6 +60,7 @@ export const plans: Plan[] = [
       'Access to a wide range of healthcare providers and services.',
     ],
     icon: PersonEmojiIcon,
+    learnMoreLink: '/renew/individual-medical-health-insurance'
   },
   {
     id: 'family-floater-health-insurance',
@@ -70,6 +71,7 @@ export const plans: Plan[] = [
         'Option to add new family members.',
     ],
     icon: FamilyEmojiIcon,
+    learnMoreLink: '/renew/family-floater-health-insurance'
   },
   {
     id: 'corporate-health-insurance',
@@ -80,6 +82,7 @@ export const plans: Plan[] = [
         'Wellness programs and health check-ups.',
     ],
     icon: OfficeBuildingEmojiIcon,
+    learnMoreLink: '/renew/corporate-health-insurance'
   },
   {
     id: 'educators-health-insurance',
@@ -89,6 +92,7 @@ export const plans: Plan[] = [
       'Comprehensive Coverage – Includes preventive care, hospitalization, and specialist consultations.',
     ],
     icon: BooksEmojiIcon,
+    learnMoreLink: '/renew/educators-health-insurance'
   },
   {
     id: 'prison-officers-health-insurance',
@@ -99,6 +103,7 @@ export const plans: Plan[] = [
       '24/7 Access to Care – Healthcare whenever needed, including urgent care.',
     ],
     icon: ShieldEmojiIcon,
+    learnMoreLink: '/renew/prison-officers-health-insurance'
   },
   {
     id: 'firefighters-health-insurance',
@@ -109,5 +114,6 @@ export const plans: Plan[] = [
       'Emergency Medical Assistance – Full coverage for emergency medical care.',
     ],
     icon: FireEmojiIcon,
+    learnMoreLink: '/renew/firefighters-health-insurance'
   },
 ];

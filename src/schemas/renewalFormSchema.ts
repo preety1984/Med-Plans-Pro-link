@@ -1,6 +1,6 @@
 
 import { z } from "zod";
-import { plans } from "@/lib/plansData";
+import { plans } from "@/lib/plansData.tsx";
 
 const planIds = plans.map(plan => plan.id);
 
