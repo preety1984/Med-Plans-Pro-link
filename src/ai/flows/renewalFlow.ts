@@ -10,7 +10,7 @@
  */
 
 import { ai } from '@/ai/ai-instance';
-import { z } from 'genkit/zod';
+import { z } from 'zod'; // Changed from 'genkit/zod'
 import type { RenewalFormValues } from '@/schemas/renewalFormSchema';
 import { renewalFormSchema } from '@/schemas/renewalFormSchema';
 import { saveRenewalData } from '@/services/renewalService';
@@ -118,3 +118,4 @@ const renewalProcessingFlow = ai.defineFlow(
     };
   }
 );
+
