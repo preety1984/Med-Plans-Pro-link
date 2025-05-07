@@ -1,6 +1,6 @@
 
 import Link from 'next/link';
-import { Hospital } from 'lucide-react';
+import Image from 'next/image';
 
 export default function Footer() {
   return (
@@ -9,7 +9,14 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div>
             <Link href="/" className="flex items-center space-x-2 mb-4">
-                <Hospital className="h-6 w-6 text-primary" />
+                <Image
+                    src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQTg590Z2N862dTFaxm2zP95J23m0T923f_4A&s"
+                    alt="MediCare Finder Logo"
+                    width={32}
+                    height={32}
+                    className="h-8 w-8"
+                    data-ai-hint="company logo"
+                  />
                 <span className="font-bold text-lg text-white">MediCare Finder</span>
              </Link>
             <p className="text-sm">
