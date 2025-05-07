@@ -1,6 +1,4 @@
-
 import Link from 'next/link';
-import Image from 'next/image';
 
 export default function Footer() {
   return (
@@ -9,14 +7,7 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div>
             <Link href="/" className="flex items-center space-x-2 mb-4">
-                <Image
-                    src="https://picsum.photos/seed/medicarelogo/32/32"
-                    alt="MediCare Finder Logo"
-                    width={32}
-                    height={32}
-                    className="h-8 w-8 rounded-sm" // Added rounded-sm for a softer look
-                    data-ai-hint="abstract tech logo"
-                  />
+                <span className="text-2xl" role="img" aria-label="MediCare Finder Logo">⚕️</span>
                 <span className="font-bold text-lg text-white">MediCare Finder</span>
              </Link>
             <p className="text-sm">

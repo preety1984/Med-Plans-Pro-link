@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Menu } from 'lucide-react';
@@ -19,14 +18,7 @@ export default function Header() {
       <div className="container flex h-14 items-center">
         {/* Logo */}
         <Link href="/" className="flex items-center space-x-2">
-          <Image
-            src="https://picsum.photos/seed/medicarelogo/32/32"
-            alt="MediCare Finder Logo"
-            width={32}
-            height={32}
-            className="h-8 w-8 rounded-sm" // Added rounded-sm for a softer look
-            data-ai-hint="abstract tech logo"
-          />
+          <span className="text-2xl" role="img" aria-label="MediCare Finder Logo">⚕️</span>
           <span className="font-bold sm:inline-block text-white">
             MediCare Finder
           </span>
@@ -50,7 +42,7 @@ export default function Header() {
 
 
         {/* Mobile Menu Button (Far Right side) */}
-        <div className="flex items-center md:hidden ml-2"> {/* Ensured ml-2 for mobile trigger button spacing from nav items */}
+        <div className="flex items-center md:hidden ml-auto"> {/* Ensured ml-auto for mobile trigger button spacing from nav items */}
           <Sheet>
             <SheetTrigger asChild>
               <Button
@@ -69,14 +61,7 @@ export default function Header() {
               <SheetHeader className="mb-6 text-left pl-6">
                 <SheetTitle>
                   <Link href="/" className="flex items-center space-x-2">
-                     <Image
-                        src="https://picsum.photos/seed/medicarelogo/32/32"
-                        alt="MediCare Finder Logo"
-                        width={32}
-                        height={32}
-                        className="h-8 w-8 rounded-sm" // Added rounded-sm for a softer look
-                        data-ai-hint="abstract tech logo"
-                      />
+                     <span className="text-2xl" role="img" aria-label="MediCare Finder Logo">⚕️</span>
                     <span className="font-bold text-white">MediCare Finder</span>
                   </Link>
                 </SheetTitle>
