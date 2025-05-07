@@ -20,7 +20,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { contactFormSchema, type ContactFormValues } from "@/schemas/contactFormSchema"; 
-import { submitContactForm } from "@/ai/flows/contactFormFlow"; 
+// Removed import for submitContactForm as backend is being removed
 
 export default function ContactPage() {
   const { toast } = useToast();
@@ -39,32 +39,16 @@ export default function ContactPage() {
 
   async function onSubmit(values: ContactFormValues) { 
     setIsSubmitting(true);
-    try {
-      const result = await submitContactForm(values);
-      if (result.success) {
-        toast({
-          title: "Message Sent!",
-          description: result.message || "Thank you for contacting us. We will get back to you shortly.",
-          variant: "default",
-        });
-        form.reset();
-      } else {
-        toast({
-          title: "Submission Failed",
-          description: result.message || "There was an error sending your message. Please try again.",
-          variant: "destructive",
-        });
-      }
-    } catch (error) {
-      console.error("Contact form submission error:", error);
-      toast({
-        title: "An Unexpected Error Occurred",
-        description: "Please try again later.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsSubmitting(false);
-    }
+    // Simulate submission as backend is removed
+    await new Promise(resolve => setTimeout(resolve, 1000)); 
+
+    toast({
+      title: "Message Sent (Simulated)!",
+      description: "Thank you for contacting us. This is a demonstration and your message has not been saved.",
+      variant: "default",
+    });
+    form.reset();
+    setIsSubmitting(false);
   }
 
   return (
@@ -167,7 +151,7 @@ export default function ContactPage() {
                                 </FormItem>
                             )}
                             />
-                            <Button type="submit" className="w-full" disabled={isSubmitting}>
+                            <Button type="submit" className="w-full bg-gradient-to-r from-[hsl(var(--btn-gradient-start))] to-[hsl(var(--btn-gradient-end))] text-primary-foreground hover:from-[hsl(var(--btn-gradient-start-hover))] hover:to-[hsl(var(--btn-gradient-end-hover))] shadow-md hover:shadow-lg rounded-md" disabled={isSubmitting}>
                               {isSubmitting ? "Sending..." : "Request Information"}
                             </Button>
                         </form>
