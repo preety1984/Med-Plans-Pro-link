@@ -6,7 +6,8 @@ import Image from 'next/image';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import React, { useState } from 'react'; // Added useState
+import React, { useState } from 'react'; 
+import { useRouter } from 'next/navigation'; // Added for redirection
 
 import { Button } from "@/components/ui/button";
 import {
@@ -36,6 +37,7 @@ type LoginValues = z.infer<typeof loginSchema>;
 
 export default function LoginPage() {
   const { toast } = useToast();
+  const router = useRouter(); // Initialize router
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<LoginValues>({
@@ -49,45 +51,29 @@ export default function LoginPage() {
 
   async function onSubmit(values: LoginValues) {
     setIsSubmitting(true);
-    try {
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email: values.email, password: values.password }),
-      });
+    // Simulate login as backend is removed
+    await new Promise(resolve => setTimeout(resolve, 1000)); 
 
-      const result = await response.json();
-
-      if (result.success) {
+    // For demonstration, assume login is successful if email is "admin@example.com"
+    // In a real app without backend, this would be purely client-side or placeholder
+    if (values.email === "admin@example.com" && values.password === "password") {
         toast({
-          title: "Login Successful",
-          description: result.message || "You have successfully logged in.",
-          variant: "default",
+            title: "Login Successful (Simulated)",
+            description: "You are being redirected to the dashboard.",
+            variant: "default",
         });
-        // Here you would typically redirect the user or store the token
-        // For example: localStorage.setItem('idToken', result.idToken);
-        // router.push('/dashboard');
-        console.log("Login successful, token:", result.idToken);
-        form.reset();
-      } else {
+        // Redirect to dashboard page on successful "simulated" login
+        router.push('/dashboard');
+    } else {
         toast({
-          title: "Login Failed",
-          description: result.error || "An error occurred. Please try again.",
-          variant: "destructive",
+            title: "Login Failed (Simulated)",
+            description: "Invalid credentials for simulated login. Try admin@example.com and password.",
+            variant: "destructive",
         });
-      }
-    } catch (error) {
-      console.error("Login page error:", error);
-      toast({
-        title: "An Unexpected Error Occurred",
-        description: "Please try again later.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsSubmitting(false);
     }
+    
+    // form.reset(); // Optionally reset form, or keep values for user to correct
+    setIsSubmitting(false);
   }
 
   return (
@@ -166,7 +152,7 @@ export default function LoginPage() {
                       <Link href="#">Forgot password?</Link>
                    </Button>
                 </div>
-                <Button type="submit" className="w-full" size="lg" disabled={isSubmitting}>
+                <Button type="submit" className="w-full bg-gradient-to-r from-[hsl(var(--btn-gradient-start))] to-[hsl(var(--btn-gradient-end))] text-primary-foreground hover:from-[hsl(var(--btn-gradient-start-hover))] hover:to-[hsl(var(--btn-gradient-end-hover))] shadow-md hover:shadow-lg rounded-md" size="lg" disabled={isSubmitting}>
                   {isSubmitting ? "Signing In..." : "Sign In"}
                 </Button>
               </form>
@@ -177,3 +163,4 @@ export default function LoginPage() {
     </div>
   );
 }
+
