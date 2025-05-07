@@ -1,3 +1,4 @@
+
 'use client'; // Required for react-hook-form and client-side interactions
 
 import Link from 'next/link';
@@ -5,6 +6,7 @@ import Image from 'next/image';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import React from 'react';
 
 import { Button } from "@/components/ui/button";
 import {
@@ -59,7 +61,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex flex-col lg:flex-row items-center justify-center min-h-[calc(100vh-var(--header-height)-var(--footer-height))] py-12 px-4 sm:px-6 lg:px-8 bg-background" style={{'--header-height': '56px', '--footer-height': '180px'} as React.CSSProperties}>
+    <div className="flex flex-col lg:flex-row items-center justify-center min-h-[calc(100vh-var(--header-height)-var(--footer-height))] py-12 px-4 sm:px-6 lg:px-8 bg-black text-white" style={{'--header-height': '56px', '--footer-height': '180px'} as React.CSSProperties}>
       <div className="lg:w-1/2 flex justify-center mb-8 lg:mb-0 lg:mr-12">
         <Image
           src="https://img.freepik.com/free-vector/login-concept-illustration_114360-739.jpg?t=st=1717590043~exp=1717593643~hmac=b9c714f151f6285c5ac5de802e05107357e589f4cf09e58281d527095c2ae854&w=740"
@@ -70,10 +72,10 @@ export default function LoginPage() {
           data-ai-hint="login security"
         />
       </div>
-      <Card className="w-full max-w-md lg:w-1/2 bg-card text-card-foreground">
+      <Card className="w-full max-w-md lg:w-1/2 bg-gray-900 border-gray-700 text-white">
         <CardHeader className="space-y-1 text-center">
           <CardTitle className="text-2xl font-bold">Login</CardTitle>
-          <CardDescription>
+          <CardDescription className="text-gray-400">
             Access your MediCare Finder account. New user?{' '}
             <Button variant="link" className="p-0 h-auto text-primary" asChild>
                 <Link href="#">Register</Link>
@@ -90,7 +92,7 @@ export default function LoginPage() {
                   <FormItem>
                     <FormLabel>Email Address</FormLabel>
                     <FormControl>
-                      <Input type="email" placeholder="Enter your email" {...field} />
+                      <Input type="email" placeholder="Enter your email" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-400 focus:ring-primary" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -103,7 +105,7 @@ export default function LoginPage() {
                   <FormItem>
                     <FormLabel>Password</FormLabel>
                     <FormControl>
-                      <Input type="password" placeholder="Enter your password" {...field} />
+                      <Input type="password" placeholder="Enter your password" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-400 focus:ring-primary" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -119,6 +121,7 @@ export default function LoginPage() {
                         <Checkbox
                           checked={field.value}
                           onCheckedChange={field.onChange}
+                          className="border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground"
                         />
                       </FormControl>
                       <div className="space-y-1 leading-none">
@@ -149,3 +152,4 @@ export default function LoginPage() {
     </div>
   );
 }
+
