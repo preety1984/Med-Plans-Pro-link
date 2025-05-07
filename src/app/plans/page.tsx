@@ -1,14 +1,28 @@
 
+'use client';
+
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Search } from 'lucide-react';
-import { plans } from '@/lib/plansData.tsx'; // Import shared plan data
+import { plans, type Plan } from '@/lib/plansData'; // Import shared plan data
 import type React from 'react';
-
+import { useState, useMemo } from 'react';
 
 export default function PlansPage() {
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const filteredPlans = useMemo(() => {
+    if (!searchQuery) {
+      return plans;
+    }
+    return plans.filter(plan =>
+      plan.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      plan.description.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+  }, [searchQuery]);
+
   return (
     <div className="bg-black text-white min-h-[calc(100vh-var(--header-height)-var(--footer-height))] py-16" style={{'--header-height': '56px', '--footer-height': '180px'} as React.CSSProperties}>
         <div className="container mx-auto px-4">
@@ -26,38 +40,46 @@ export default function PlansPage() {
                     type="search"
                     placeholder="Search plans or providers..."
                     className="pl-10 bg-gray-800 border-gray-700 placeholder-gray-400 text-white focus:ring-primary"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
                 />
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {plans.map((plan) => ( // Use plan.id for key
-                <Card key={plan.id} className="flex flex-col h-full hover:shadow-primary/50 transition-shadow duration-300 ease-in-out bg-gray-900 border-gray-700 text-white rounded-lg overflow-hidden">
-                    <CardHeader className="flex flex-row items-start gap-4 space-y-0 p-6">
-                        <div className="bg-primary/20 p-3 rounded-full">
-                            <plan.icon className="h-7 w-7 text-primary" />
-                        </div>
-                        <div className="flex-1">
-                            <CardTitle className="text-xl mb-1">{plan.title}</CardTitle>
-                            <CardDescription className="text-gray-400 text-sm">{plan.description}</CardDescription>
-                        </div>
-                    </CardHeader>
-                    <CardContent className="flex-grow p-6">
-                        <h4 className="font-semibold mb-2 text-sm text-gray-200">Key Features:</h4>
-                        <ul className="list-disc list-inside space-y-1 text-sm text-gray-400">
-                            {plan.features.map((feature, featureIndex) => (
-                            <li key={featureIndex}>{feature}</li>
-                            ))}
-                        </ul>
-                    </CardContent>
-                    <CardFooter className="p-6 bg-gray-800/50">
-                    <Button variant="outline" className="w-full border-primary text-primary hover:bg-primary hover:text-primary-foreground transition-colors duration-300" asChild>
-                        <Link href={`/renew/${encodeURIComponent(plan.id)}`}>Renew Now</Link>
-                    </Button>
-                    </CardFooter>
-                </Card>
-                ))}
-            </div>
+            {filteredPlans.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    {filteredPlans.map((plan) => (
+                    <Card key={plan.id} className="flex flex-col h-full hover:shadow-primary/50 transition-shadow duration-300 ease-in-out bg-gray-900 border-gray-700 text-white rounded-lg overflow-hidden">
+                        <CardHeader className="flex flex-row items-start gap-4 space-y-0 p-6">
+                            <div className="bg-primary/20 p-3 rounded-full">
+                                <plan.icon className="h-7 w-7 text-primary" />
+                            </div>
+                            <div className="flex-1">
+                                <CardTitle className="text-xl mb-1">{plan.title}</CardTitle>
+                                <CardDescription className="text-gray-400 text-sm">{plan.description}</CardDescription>
+                            </div>
+                        </CardHeader>
+                        <CardContent className="flex-grow p-6">
+                            <h4 className="font-semibold mb-2 text-sm text-gray-200">Key Features:</h4>
+                            <ul className="list-disc list-inside space-y-1 text-sm text-gray-400">
+                                {plan.features.map((feature, featureIndex) => (
+                                <li key={featureIndex}>{feature}</li>
+                                ))}
+                            </ul>
+                        </CardContent>
+                        <CardFooter className="p-6 bg-gray-800/50">
+                        <Button variant="outline" className="w-full border-primary text-primary hover:bg-primary hover:text-primary-foreground transition-colors duration-300" asChild>
+                            <Link href={`/renew/${encodeURIComponent(plan.id)}`}>Renew Now</Link>
+                        </Button>
+                        </CardFooter>
+                    </Card>
+                    ))}
+                </div>
+            ) : (
+                <div className="text-center text-gray-400 text-lg py-12">
+                    No plans found matching your search criteria.
+                </div>
+            )}
         </div>
     </div>
   );
