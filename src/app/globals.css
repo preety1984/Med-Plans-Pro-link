@@ -89,13 +89,32 @@ body {
     --btn-gradient-start-hover: 275 87% 58%;
     --btn-gradient-end-hover: 328 100% 56%;
   }
-}
 
-@layer base {
   * {
     @apply border-border;
   }
   body {
     @apply bg-background text-foreground;
+  }
+
+  button {
+    cursor: pointer; /* standard for clickable items */
+  }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="number"],
+  input[type="search"],
+  input[type="tel"],
+  input[type="url"],
+  textarea {
+    cursor: text; /* I-beam cursor for text inputs */
+  }
+}
+
+@layer utilities {
+  .custom-element {
+    cursor: crosshair; /* crosshair style */
   }
 }
