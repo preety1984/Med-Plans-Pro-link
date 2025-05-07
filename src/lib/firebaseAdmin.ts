@@ -1,65 +1,70 @@
 
 import admin from 'firebase-admin';
 import type { App } from 'firebase-admin/app';
-// Importing Firestore and Auth types for clarity, though not strictly necessary for this fix
 import type { Firestore } from 'firebase-admin/firestore';
 import type { Auth } from 'firebase-admin/auth';
 
 let app: App;
 
 if (!admin.apps.length) {
-  const projectId = process.env.FIREBASE_ADMIN_PROJECT_ID;
-  const clientEmail = process.env.FIREBASE_ADMIN_CLIENT_EMAIL;
-  const privateKey = process.env.FIREBASE_ADMIN_PRIVATE_KEY?.replace(/\\n/g, '\n');
+  const serviceAccountCredentials = {
+    projectId: process.env.FIREBASE_ADMIN_PROJECT_ID,
+    clientEmail: process.env.FIREBASE_ADMIN_CLIENT_EMAIL,
+    privateKey: process.env.FIREBASE_ADMIN_PRIVATE_KEY?.replace(/\\n/g, '\n'),
+  };
 
-  try {
-    if (projectId && clientEmail && privateKey) {
-      // Attempt to initialize with explicit service account credentials
-      // console.log("Attempting to initialize Firebase Admin SDK with explicit service account credentials.");
+  const hasServiceAccount = 
+    serviceAccountCredentials.projectId &&
+    serviceAccountCredentials.clientEmail &&
+    serviceAccountCredentials.privateKey;
+
+  if (hasServiceAccount) {
+    try {
+      console.log("Attempting Firebase Admin SDK initialization with explicit service account credentials.");
       app = admin.initializeApp({
-        credential: admin.credential.cert({ projectId, clientEmail, privateKey }),
+        credential: admin.credential.cert(serviceAccountCredentials),
       });
-      // console.log("Firebase Admin SDK initialized successfully with service account.");
-    } else {
-      // Service account environment variables are not fully set
+      console.log("Firebase Admin SDK initialized successfully with service account.");
+    } catch (e: any) {
+      console.error("Firebase Admin SDK initialization with service account failed:", e.message);
+      // Fallback to ADC if service account init fails despite vars being present
+      try {
+        console.warn("Attempting Firebase Admin SDK initialization with ADC as fallback.");
+        app = admin.initializeApp();
+        console.log("Firebase Admin SDK initialized successfully with ADC after service account failure.");
+      } catch (adcError: any) {
+        console.error("Firebase Admin SDK initialization with ADC also failed:", adcError.message);
+        throw new Error(`CRITICAL: Firebase Admin SDK failed to initialize. Service Account Error: ${e.message}, ADC Error: ${adcError.message}`);
+      }
+    }
+  } else {
+    // Try to initialize with Application Default Credentials if service account vars are not set
+    try {
       console.warn(
         "Firebase Admin SDK service account environment variables (FIREBASE_ADMIN_PROJECT_ID, FIREBASE_ADMIN_CLIENT_EMAIL, FIREBASE_ADMIN_PRIVATE_KEY) " +
-        "are not fully set or are invalid. Attempting to initialize with Application Default Credentials (ADC). " +
-        "This is expected in Google Cloud environments (e.g., Cloud Run, Cloud Functions) " +
-        "or if `gcloud auth application-default login` has been run locally. " +
-        "If ADC are not available, Firebase Admin features will fail."
+        "are not fully set or are invalid. Attempting to initialize with Application Default Credentials (ADC)."
       );
-      // Attempt to initialize with Application Default Credentials.
-      // This will search for credentials in standard locations (e.g., GOOGLE_APPLICATION_CREDENTIALS env var, gcloud config).
-      app = admin.initializeApp(); 
-      // console.log("Firebase Admin SDK initialized successfully with ADC (if available).");
-    }
-  } catch (error:any) {
-    console.error('Firebase Admin SDK initialization failed:', error.message);
-    // If an error occurs during initializeApp, and there are still no apps registered with 'admin',
-    // it means initialization truly failed.
-    if (admin.apps.length) {
-        // This case is unlikely if initializeApp() itself threw, but as a fallback.
-        app = admin.app();
-    } else {
-        console.error("CRITICAL: Firebase Admin SDK could not be initialized. Firebase Admin operations will likely fail. Ensure your environment is configured with valid Firebase Admin credentials (service account or ADC).");
-        // 'app' will remain undefined here. Subsequent calls to admin.firestore() will throw.
+      app = admin.initializeApp();
+      console.log("Firebase Admin SDK initialized successfully with ADC.");
+    } catch (e: any) {
+      console.error("Firebase Admin SDK initialization with ADC failed:", e.message);
+      throw new Error(`CRITICAL: Firebase Admin SDK failed to initialize with ADC: ${e.message}`);
     }
   }
 } else {
-  // An app is already initialized (e.g., by a previous import or another part of the system)
-  // console.log("Firebase Admin SDK already initialized. Using existing default app.");
-  app = admin.app();
+  console.log("Firebase Admin SDK already initialized. Using existing default app.");
+  app = admin.app(); // Use the already initialized default app
 }
 
-// Export Firestore and Auth services.
-// These will rely on 'admin' having a successfully initialized default app.
-// If 'app' failed to initialize in all attempts above, these lines will throw
-// the "default Firebase app does not exist" error, which is the behavior reported by the user.
-// The fix above aims to ensure 'initializeApp' is robustly attempted.
-export const adminDb: Firestore = admin.firestore();
-export const adminAuth: Auth = admin.auth();
+if (!app) {
+  // This state should ideally not be reached if the logic above is sound.
+  const criticalError = new Error("CRITICAL: Firebase Admin App instance is null or undefined after initialization attempts. This should not happen.");
+  console.error(criticalError.message);
+  throw criticalError;
+}
 
-// Export the app instance. It might be undefined if all initialization attempts failed and no app existed.
-// Consumers should ideally check for this, but for now, the direct service exports are common.
-export default app!;
+const adminDb: Firestore = admin.firestore(app);
+const adminAuth: Auth = admin.auth(app);
+
+export { adminDb, adminAuth };
+export default app;
