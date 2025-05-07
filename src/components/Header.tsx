@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
-import { Menu } from 'lucide-react';
+import { Menu, Hospital } from 'lucide-react';
 import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
 import { DialogTitle } from '@radix-ui/react-dialog';
 
@@ -17,9 +17,9 @@ export default function Header() {
     <header className="sticky top-0 z-50 w-full border-b bg-black border-gray-800">
       <div className="container flex h-14 items-center">
         {/* Logo */}
-        <Link href="/" className="flex items-center space-x-2">
-          <span className="text-2xl" role="img" aria-label="MediCare Finder Logo">⚕️</span>
-          <span className="font-bold sm:inline-block text-white">
+        <Link href="/" className="flex items-center space-x-2 group">
+          <span className="text-2xl transition-transform group-hover:scale-110" role="img" aria-label="MediCare Finder Logo">⚕️</span>
+          <span className="font-bold sm:inline-block text-white transition-colors group-hover:text-accent group-hover:drop-shadow-[0_0_8px_hsl(var(--accent))]">
             MediCare Finder
           </span>
         </Link>
@@ -30,12 +30,12 @@ export default function Header() {
              <Link
                key={link.href}
                 href={link.href}
-               className="transition-colors text-gray-300 hover:text-white"
+               className="transition-colors text-gray-300 hover:text-accent hover:drop-shadow-[0_0_8px_hsl(var(--accent))]"
               >
                {link.label}
              </Link>
            ))}
-          <Button variant="ghost" asChild className="text-gray-300 hover:text-white hover:bg-gray-700">
+          <Button variant="ghost" asChild className="text-gray-300 hover:text-accent hover:drop-shadow-[0_0_8px_hsl(var(--accent))] hover:bg-accent/10">
             <Link href="/login">Login</Link>
           </Button>
          </nav>
@@ -49,20 +49,20 @@ export default function Header() {
                 variant="ghost"
                 size="icon"
                 aria-label="Toggle Menu"
-                className="text-gray-300 hover:text-white hover:bg-gray-700"
+                className="text-gray-300 hover:text-accent hover:drop-shadow-[0_0_8px_hsl(var(--accent))] hover:bg-accent/10"
               >
                 <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
             <SheetContent side="left" className="pr-0 w-[250px] sm:w-[300px] bg-black text-white border-gray-800">
-              <DialogTitle>
+              <DialogTitle asChild>
                 <VisuallyHidden>Mobile Navigation Menu</VisuallyHidden>
               </DialogTitle>
               <SheetHeader className="mb-6 text-left pl-6">
                 <SheetTitle>
-                  <Link href="/" className="flex items-center space-x-2">
-                     <span className="text-2xl" role="img" aria-label="MediCare Finder Logo">⚕️</span>
-                    <span className="font-bold text-white">MediCare Finder</span>
+                  <Link href="/" className="flex items-center space-x-2 group">
+                     <span className="text-2xl transition-transform group-hover:scale-110" role="img" aria-label="MediCare Finder Logo">⚕️</span>
+                    <span className="font-bold text-white transition-colors group-hover:text-accent group-hover:drop-shadow-[0_0_8px_hsl(var(--accent))]">MediCare Finder</span>
                   </Link>
                 </SheetTitle>
               </SheetHeader>
@@ -71,7 +71,7 @@ export default function Header() {
                   <Link
                     key={link.href}
                     href={link.href}
-                    className="text-lg transition-colors text-gray-300 hover:text-white"
+                    className="text-lg transition-colors text-gray-300 hover:text-accent hover:drop-shadow-[0_0_8px_hsl(var(--accent))]"
                   >
                     {link.label}
                   </Link>
@@ -79,7 +79,7 @@ export default function Header() {
                 {/* Add Login link for mobile */}
                 <Link
                   href="/login"
-                  className="text-lg transition-colors text-gray-300 hover:text-white pt-4 border-t border-gray-800"
+                  className="text-lg transition-colors text-gray-300 hover:text-accent hover:drop-shadow-[0_0_8px_hsl(var(--accent))] pt-4 border-t border-gray-800 mt-4"
                 >
                   Login
                 </Link>
