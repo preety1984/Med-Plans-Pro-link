@@ -27,6 +27,7 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div>
             <Link href="/" className="flex items-center group mb-4">
+                <span role="img" aria-label="Medical symbol" className="text-2xl text-primary mr-2">⚕️</span> {/* Added logo */}
                 <span className="font-bold text-lg text-white transition-colors group-hover:text-accent group-hover:drop-shadow-[0_0_8px_hsl(var(--accent))]">
                   MediCare Finder
                 </span>

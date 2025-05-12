@@ -1,9 +1,8 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
-import { Menu, Hospital } from 'lucide-react';
+import { Menu } from 'lucide-react';
 import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
-// Removed unused import: import type { DialogTitleProps } from '@radix-ui/react-dialog';
 
 
 const navLinks = [
@@ -17,7 +16,7 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-black border-gray-800">
       <div className="container flex h-14 items-center">
-        <Link href="/" className="flex items-center group mr-auto md:mr-6">
+        <Link href="/" className="flex items-center group mr-auto">
           {/* Updated SVG to an inline span for emoji */}
           <span role="img" aria-label="Medical symbol" className="h-6 w-6 text-primary mr-2 text-2xl">⚕️</span>
           <span className="font-bold sm:inline-block text-white transition-colors group-hover:text-accent group-hover:drop-shadow-[0_0_8px_hsl(var(--accent))] text-xl">
@@ -54,13 +53,14 @@ export default function Header() {
               </Button>
             </SheetTrigger>
             <SheetContent side="left" className="pr-0 w-[250px] sm:w-[300px] bg-black text-white border-gray-800">
-               <SheetTitle asChild>
-                <VisuallyHidden>Mobile Navigation Menu</VisuallyHidden>
-              </SheetTitle>
+               {/* Removed DialogTitleProps import and usage */}
+              <VisuallyHidden>
+                  <SheetTitle>Mobile Navigation Menu</SheetTitle>
+              </VisuallyHidden>
               <SheetHeader className="mb-6 text-left pl-6">
                 <SheetTitle>
                   <Link href="/" className="flex items-center group">
-                     <span role="img" aria-label="Medical symbol" className="h-6 w-6 text-primary mr-2 text-2xl">⚕️</span>
+                     <span role="img" aria-label="Medical symbol" className="h-6 w-6 text-primary mr-2 text-2xl">⚕️</span> {/* Added logo */}
                     <span className="font-bold text-white transition-colors group-hover:text-accent group-hover:drop-shadow-[0_0_8px_hsl(var(--accent))] text-xl">
                       MediCare Finder
                     </span>
