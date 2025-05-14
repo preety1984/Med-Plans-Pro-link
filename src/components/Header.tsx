@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Menu } from 'lucide-react';
@@ -17,8 +18,14 @@ export default function Header() {
     <header className="sticky top-0 z-50 w-full border-b bg-black border-gray-800">
       <div className="container flex h-14 items-center">
         <Link href="/" className="flex items-center group mr-auto">
-          {/* Updated SVG to an inline span for emoji */}
-          <span role="img" aria-label="Medical symbol" className="h-6 w-6 text-primary mr-2 text-2xl">⚕️</span>
+          <Image
+            src="https://placehold.co/50x50.png"
+            alt="MediCare Finder Logo"
+            width={40}
+            height={40}
+            className="mr-2"
+            data-ai-hint="abstract people heart"
+          />
           <span className="font-bold sm:inline-block text-white transition-colors group-hover:text-accent group-hover:drop-shadow-[0_0_8px_hsl(var(--accent))] text-xl">
             MediCare Finder
           </span>
@@ -34,13 +41,13 @@ export default function Header() {
                {link.label}
              </Link>
            ))}
-          <Button asChild variant="default" className="bg-gradient-to-r from-[hsl(var(--btn-gradient-start))] to-[hsl(var(--btn-gradient-end))] text-primary-foreground hover:from-[hsl(var(--btn-gradient-start-hover))] hover:to-[hsl(var(--btn-gradient-end-hover))] shadow-md hover:shadow-lg rounded-md">
+          <Button asChild className="bg-gradient-to-r from-[hsl(var(--btn-gradient-start))] to-[hsl(var(--btn-gradient-end))] text-primary-foreground hover:from-[hsl(var(--btn-gradient-start-hover))] hover:to-[hsl(var(--btn-gradient-end-hover))] shadow-md hover:shadow-lg rounded-md">
             <Link href="/login">Login</Link>
           </Button>
          </nav>
 
 
-        <div className="flex items-center md:hidden ml-auto"> 
+        <div className="flex items-center md:hidden ml-auto">
           <Sheet>
             <SheetTrigger asChild>
               <Button
@@ -53,14 +60,20 @@ export default function Header() {
               </Button>
             </SheetTrigger>
             <SheetContent side="left" className="pr-0 w-[250px] sm:w-[300px] bg-black text-white border-gray-800">
-               {/* Removed DialogTitleProps import and usage */}
               <VisuallyHidden>
                   <SheetTitle>Mobile Navigation Menu</SheetTitle>
               </VisuallyHidden>
               <SheetHeader className="mb-6 text-left pl-6">
                 <SheetTitle>
                   <Link href="/" className="flex items-center group">
-                     <span role="img" aria-label="Medical symbol" className="h-6 w-6 text-primary mr-2 text-2xl">⚕️</span> {/* Added logo */}
+                     <Image
+                        src="https://placehold.co/50x50.png"
+                        alt="MediCare Finder Logo"
+                        width={30}
+                        height={30}
+                        className="mr-2"
+                        data-ai-hint="abstract people heart"
+                      />
                     <span className="font-bold text-white transition-colors group-hover:text-accent group-hover:drop-shadow-[0_0_8px_hsl(var(--accent))] text-xl">
                       MediCare Finder
                     </span>
