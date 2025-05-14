@@ -24,18 +24,11 @@ const WhatsAppIcon = ({ className }: { className?: string }) => (
 export default function Footer() {
   return (
     <footer className="border-t bg-black border-gray-800 text-gray-400">
-      <div className="container py-8">
+      <div className="container mx-auto px-4 py-8">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div>
             <Link href="/" className="flex items-center group mb-4">
-                <Image
-                  src="https://placehold.co/50x50.png"
-                  alt="MediCare Finder Logo"
-                  width={30}
-                  height={30}
-                  className="mr-2"
-                  data-ai-hint="abstract people heart"
-                />
+                <span role="img" aria-label="Medical symbol" className="text-3xl mr-2">⚕️</span>
                 <span className="font-bold text-lg text-white transition-colors group-hover:text-accent group-hover:drop-shadow-[0_0_8px_hsl(var(--accent))]">
                   MediCare Finder
                 </span>
