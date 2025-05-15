@@ -1,13 +1,13 @@
 
-'use client'; 
+'use client';
 
 import Link from 'next/link';
 import Image from 'next/image';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import React, { useState } from 'react'; 
-import { useRouter } from 'next/navigation'; // Added for redirection
+import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 import { Button } from "@/components/ui/button";
 import {
@@ -37,7 +37,7 @@ type LoginValues = z.infer<typeof loginSchema>;
 
 export default function LoginPage() {
   const { toast } = useToast();
-  const router = useRouter(); // Initialize router
+  const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<LoginValues>({
@@ -51,28 +51,23 @@ export default function LoginPage() {
 
   async function onSubmit(values: LoginValues) {
     setIsSubmitting(true);
-    // Simulate login as backend is removed
-    await new Promise(resolve => setTimeout(resolve, 1000)); 
+    // Simulate login
+    await new Promise(resolve => setTimeout(resolve, 1000));
 
-    // For demonstration, assume login is successful if email is "admin@example.com"
-    // In a real app without backend, this would be purely client-side or placeholder
     if (values.email === "admin@example.com" && values.password === "password") {
         toast({
             title: "Login Successful (Simulated)",
             description: "You are being redirected to the dashboard.",
             variant: "default",
         });
-        // Redirect to dashboard page on successful "simulated" login
         router.push('/dashboard');
     } else {
         toast({
             title: "Login Failed (Simulated)",
-            description: "Invalid credentials for simulated login. Try admin@example.com and password.",
+            description: "Invalid credentials. Try admin@example.com and password.",
             variant: "destructive",
         });
     }
-    
-    // form.reset(); // Optionally reset form, or keep values for user to correct
     setIsSubmitting(false);
   }
 
@@ -142,7 +137,7 @@ export default function LoginPage() {
                             className="border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground"
                           />
                         </FormControl>
-                        <FormLabel htmlFor="rememberMe" className="font-normal text-sm text-gray-300 cursor-pointer"> 
+                        <FormLabel htmlFor="rememberMe" className="font-normal text-sm text-gray-300 cursor-pointer">
                           Remember me
                         </FormLabel>
                       </FormItem>
@@ -163,4 +158,3 @@ export default function LoginPage() {
     </div>
   );
 }
-
