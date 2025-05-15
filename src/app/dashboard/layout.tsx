@@ -92,7 +92,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                      <item.icon className="h-5 w-5" />
                      <span>{item.label}</span>
                    </SidebarMenuButton>
-                 </Link
+                 </Link>
                   </SidebarMenuItem>
               ))}
             </SidebarMenu>
