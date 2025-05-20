@@ -19,14 +19,15 @@ export default function Header() {
       <div className="container flex h-14 items-center">
         <Link href="/" className="flex items-center group mr-auto">
           <Image
-            src="https://placehold.co/50x50.png"
+            src="https://placehold.co/120x30.png?text=MediCare+Finder"
             alt="MediCare Finder Logo"
-            width={40}
-            height={40}
+            width={120}
+            height={30}
             className="mr-2"
-            data-ai-hint="abstract people heart"
+            data-ai-hint="company logo"
+            priority
           />
-          <span className="font-bold sm:inline-block text-white transition-colors group-hover:text-accent group-hover:drop-shadow-[0_0_8px_hsl(var(--accent))] text-xl">
+          <span className="font-bold sm:inline-block text-white transition-colors group-hover:text-accent group-hover:drop-shadow-[0_0_8px_hsl(var(--accent))] text-xl sr-only">
             MediCare Finder
           </span>
         </Link>
@@ -63,18 +64,18 @@ export default function Header() {
               <VisuallyHidden>
                   <SheetTitle>Mobile Navigation Menu</SheetTitle>
               </VisuallyHidden>
-              <SheetHeader className="mb-6 text-left pl-6">
+              <SheetHeader className="mb-6 text-left pl-6 pt-6">
                 <SheetTitle>
                   <Link href="/" className="flex items-center group">
                      <Image
-                        src="https://placehold.co/50x50.png"
+                        src="https://placehold.co/100x25.png?text=MediCare+Finder"
                         alt="MediCare Finder Logo"
-                        width={30}
-                        height={30}
+                        width={100}
+                        height={25}
                         className="mr-2"
-                        data-ai-hint="abstract people heart"
+                        data-ai-hint="company logo"
                       />
-                    <span className="font-bold text-white transition-colors group-hover:text-accent group-hover:drop-shadow-[0_0_8px_hsl(var(--accent))] text-xl">
+                    <span className="font-bold text-white transition-colors group-hover:text-accent group-hover:drop-shadow-[0_0_8px_hsl(var(--accent))] text-xl sr-only">
                       MediCare Finder
                     </span>
                   </Link>

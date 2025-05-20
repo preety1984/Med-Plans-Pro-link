@@ -28,8 +28,15 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div>
             <Link href="/" className="flex items-center group mb-4">
-                <span role="img" aria-label="Medical symbol" className="text-3xl mr-2">⚕️</span>
-                <span className="font-bold text-lg text-white transition-colors group-hover:text-accent group-hover:drop-shadow-[0_0_8px_hsl(var(--accent))]">
+                <Image
+                  src="https://placehold.co/120x30.png?text=MediCare+Finder"
+                  alt="MediCare Finder Logo"
+                  width={120}
+                  height={30}
+                  className="mr-2"
+                  data-ai-hint="company logo"
+                />
+                <span className="font-bold text-lg text-white transition-colors group-hover:text-accent group-hover:drop-shadow-[0_0_8px_hsl(var(--accent))] sr-only">
                   MediCare Finder
                 </span>
              </Link>

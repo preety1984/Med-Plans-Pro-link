@@ -43,10 +43,10 @@ body {
     --sidebar-ring: 175 70% 45%;
 
     /* Button Gradient Variables */
-    --btn-gradient-start: 275 87% 56%; /* Purple */
-    --btn-gradient-end: 328 100% 54%;   /* Pink */
-    --btn-gradient-start-hover: 275 87% 50%;
-    --btn-gradient-end-hover: 328 100% 48%;
+    --btn-gradient-start: 312 100% 50%; /* Pink/Magenta (#ff00cc) */
+    --btn-gradient-end: 240 100% 60%;   /* Blue (#3333ff) */
+    --btn-gradient-start-hover: 312 100% 45%;
+    --btn-gradient-end-hover: 240 100% 55%;
   }
 
   .dark {
@@ -84,10 +84,10 @@ body {
     --sidebar-ring: 175 70% 50%;
 
     /* Button Gradient Variables - Dark Mode */
-    --btn-gradient-start: 275 87% 62%;
-    --btn-gradient-end: 328 100% 60%;
-    --btn-gradient-start-hover: 275 87% 58%;
-    --btn-gradient-end-hover: 328 100% 56%;
+    --btn-gradient-start: 312 100% 55%; /* Lighter Pink/Magenta */
+    --btn-gradient-end: 240 100% 65%;   /* Lighter Blue */
+    --btn-gradient-start-hover: 312 100% 50%;
+    --btn-gradient-end-hover: 240 100% 60%;
   }
 
   * {
