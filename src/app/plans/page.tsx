@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Search } from 'lucide-react';
-import { plans, type Plan } from '@/lib/plansData';
+import { plans, type Plan } from '@/lib/plansData.tsx'; // Changed import to .tsx
 import type React from 'react';
 import { useState, useMemo } from 'react';
 
@@ -22,7 +22,7 @@ export default function PlansPage() {
       plan.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
       plan.features.some(feature => feature.toLowerCase().includes(searchQuery.toLowerCase()))
     );
-  }, [searchQuery]); // plans dependency removed as it's stable
+  }, [searchQuery]);
 
   return (
     <section
@@ -48,6 +48,7 @@ export default function PlansPage() {
                     className="pl-10 bg-gray-800 border-gray-700 placeholder-gray-400 text-white focus:ring-primary w-full"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
+                    aria-label="Search insurance plans"
                 />
                 </div>
             </div>
@@ -73,7 +74,15 @@ export default function PlansPage() {
                                 ))}
                             </ul>
                         </CardContent>
-                        {/* CardFooter with Renew Now button removed */}
+                        <CardFooter>
+                          <Button variant="outline" className="w-full border-primary text-primary hover:bg-primary hover:text-primary-foreground hover:brightness-110 hover:shadow-[0_0_8px_hsl(var(--btn-gradient-start))]" asChild>
+                            {plan.learnMoreLink ? (
+                              <Link href={plan.learnMoreLink}>View Plan</Link>
+                            ) : (
+                              <span>Details Unavailable</span> // Fallback if no link
+                            )}
+                          </Button>
+                        </CardFooter>
                     </Card>
                     ))}
                 </div>
