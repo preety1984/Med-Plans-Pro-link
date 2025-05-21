@@ -16,7 +16,7 @@ const navLinks = [
 export default function Header() {
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-black border-gray-800">
-      <div className="container flex h-14 items-center">
+      <div className="container mx-auto px-4 flex h-14 items-center">
         <Link href="/" className="flex items-center group mr-auto">
           <Image
             src="https://placehold.co/120x30.png?text=MediCare+Finder"
@@ -27,12 +27,14 @@ export default function Header() {
             data-ai-hint="company logo"
             priority
           />
-          <span className="font-bold sm:inline-block text-white transition-colors group-hover:text-accent group-hover:drop-shadow-[0_0_8px_hsl(var(--accent))] text-xl sr-only">
-            MediCare Finder
-          </span>
+          <VisuallyHidden>
+            <span className="font-bold sm:inline-block text-white transition-colors group-hover:text-accent group-hover:drop-shadow-[0_0_8px_hsl(var(--accent))] text-xl">
+              MediCare Finder
+            </span>
+          </VisuallyHidden>
         </Link>
 
-         <nav className="hidden md:flex items-center space-x-6 text-sm font-medium ml-auto">
+         <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
             {navLinks.map((link) => (
              <Link
                key={link.href}
@@ -42,7 +44,7 @@ export default function Header() {
                {link.label}
              </Link>
            ))}
-          <Button asChild className="bg-gradient-to-r from-[hsl(var(--btn-gradient-start))] to-[hsl(var(--btn-gradient-end))] text-primary-foreground hover:from-[hsl(var(--btn-gradient-start-hover))] hover:to-[hsl(var(--btn-gradient-end-hover))] shadow-md hover:shadow-lg rounded-md">
+          <Button asChild className="ml-6 hover:brightness-110 hover:shadow-[0_0_8px_hsl(var(--btn-gradient-start))]">
             <Link href="/login">Login</Link>
           </Button>
          </nav>
@@ -68,16 +70,18 @@ export default function Header() {
                 <SheetTitle>
                   <Link href="/" className="flex items-center group">
                      <Image
-                        src="https://placehold.co/100x25.png?text=MediCare+Finder"
+                        src="https://placehold.co/120x30.png?text=MediCare+Finder"
                         alt="MediCare Finder Logo"
                         width={100}
                         height={25}
                         className="mr-2"
                         data-ai-hint="company logo"
                       />
-                    <span className="font-bold text-white transition-colors group-hover:text-accent group-hover:drop-shadow-[0_0_8px_hsl(var(--accent))] text-xl sr-only">
-                      MediCare Finder
-                    </span>
+                    <VisuallyHidden>
+                        <span className="font-bold text-white transition-colors group-hover:text-accent group-hover:drop-shadow-[0_0_8px_hsl(var(--accent))] text-xl">
+                        MediCare Finder
+                        </span>
+                    </VisuallyHidden>
                   </Link>
                 </SheetTitle>
               </SheetHeader>
@@ -91,7 +95,7 @@ export default function Header() {
                     {link.label}
                   </Link>
                 ))}
-                <Button asChild className="mt-6 self-start bg-gradient-to-r from-[hsl(var(--btn-gradient-start))] to-[hsl(var(--btn-gradient-end))] text-primary-foreground hover:from-[hsl(var(--btn-gradient-start-hover))] hover:to-[hsl(var(--btn-gradient-end-hover))] shadow-md hover:shadow-lg rounded-md">
+                <Button asChild className="mt-6 self-start hover:brightness-110 hover:shadow-[0_0_8px_hsl(var(--btn-gradient-start))]">
                   <Link href="/login">Login</Link>
                 </Button>
               </div>

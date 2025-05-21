@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { Facebook, Linkedin, Instagram, Youtube } from 'lucide-react';
+import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
 
 // Inline SVG for WhatsApp as it's not directly in Lucide
 const WhatsAppIcon = ({ className }: { className?: string }) => (
@@ -15,6 +16,7 @@ const WhatsAppIcon = ({ className }: { className?: string }) => (
     strokeLinecap="round"
     strokeLinejoin="round"
     className={className}
+    aria-label="WhatsApp Icon"
   >
     <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
   </svg>
@@ -36,9 +38,11 @@ export default function Footer() {
                   className="mr-2"
                   data-ai-hint="company logo"
                 />
-                <span className="font-bold text-lg text-white transition-colors group-hover:text-accent group-hover:drop-shadow-[0_0_8px_hsl(var(--accent))] sr-only">
-                  MediCare Finder
-                </span>
+                <VisuallyHidden>
+                  <span className="font-bold text-lg text-white transition-colors group-hover:text-accent group-hover:drop-shadow-[0_0_8px_hsl(var(--accent))]">
+                    MediCare Finder
+                  </span>
+                </VisuallyHidden>
              </Link>
             <p className="text-sm">
               Your trusted partner in healthcare coverage.

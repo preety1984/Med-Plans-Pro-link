@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Search } from 'lucide-react';
-import { plans, type Plan } from '@/lib/plansData'; 
+import { plans, type Plan } from '@/lib/plansData';
 import type React from 'react';
 import { useState, useMemo } from 'react';
 
@@ -19,27 +19,33 @@ export default function PlansPage() {
     }
     return plans.filter(plan =>
       plan.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      plan.description.toLowerCase().includes(searchQuery.toLowerCase())
+      plan.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      plan.features.some(feature => feature.toLowerCase().includes(searchQuery.toLowerCase()))
     );
-  }, [searchQuery]);
+  }, [searchQuery, plans]);
 
   return (
-    <div className="bg-black text-white min-h-[calc(100vh-var(--header-height)-var(--footer-height))] py-16" style={{'--header-height': '56px', '--footer-height': '180px'} as React.CSSProperties}>
+    <section
+        className="bg-black text-white min-h-[calc(100vh-var(--header-height)-var(--footer-height))] py-16"
+        style={{'--header-height': '56px', '--footer-height': '180px'} as React.CSSProperties}
+        aria-labelledby="plans-page-heading"
+      >
         <div className="container mx-auto px-4">
             <div className="text-center mb-12">
-                <h1 className="text-4xl md:text-5xl font-bold mb-4">Medical Insurance Plans</h1>
+                <h1 id="plans-page-heading" className="text-4xl md:text-5xl font-bold mb-4">Medical Insurance Plans</h1>
                 <p className="text-lg text-gray-300 max-w-3xl mx-auto">
-                MediCare Finder offers comprehensive coverage for specialized insurance needs, providing tailored health plans for various professions.
+                MediCare Finder offers comprehensive coverage for specialized insurance needs. <br />
+                Discover tailored health plans for various professions.
                 </p>
             </div>
 
-            <div className="mb-12 max-w-lg mx-auto">
+            <div className="mb-12 w-full max-w-lg mx-auto">
                 <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
                 <Input
                     type="search"
-                    placeholder="Search plans or providers..."
-                    className="pl-10 bg-gray-800 border-gray-700 placeholder-gray-400 text-white focus:ring-primary"
+                    placeholder="Search plans by name, description, or feature..."
+                    className="pl-10 bg-gray-800 border-gray-700 placeholder-gray-400 text-white focus:ring-primary w-full"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                 />
@@ -49,13 +55,13 @@ export default function PlansPage() {
             {filteredPlans.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                     {filteredPlans.map((plan) => (
-                    <Card key={plan.id} className="flex flex-col h-full hover:shadow-primary/50 transition-shadow duration-300 ease-in-out bg-gray-900 border-gray-700 text-white rounded-lg overflow-hidden">
+                    <Card key={plan.id} className="flex flex-col h-full hover:shadow-primary/50 transition-all duration-300 ease-in-out bg-gray-900 border-gray-700 text-white rounded-lg overflow-hidden hover:scale-102">
                         <CardHeader className="flex flex-row items-start gap-4 space-y-0 p-6">
                             <div className="bg-primary/20 p-3 rounded-full">
-                                <plan.icon className="h-7 w-7 text-primary" />
+                                <plan.icon className="h-7 w-7 text-primary" aria-label={`${plan.title} icon`} />
                             </div>
                             <div className="flex-1">
-                                <CardTitle className="text-xl mb-1">{plan.title}</CardTitle>
+                                <CardTitle className="text-xl font-semibold mb-1">{plan.title}</CardTitle>
                                 <CardDescription className="text-gray-400 text-sm">{plan.description}</CardDescription>
                             </div>
                         </CardHeader>
@@ -68,7 +74,10 @@ export default function PlansPage() {
                             </ul>
                         </CardContent>
                         <CardFooter className="p-6 bg-gray-800/50">
-                        <Button className="w-full" asChild>
+                        <Button
+                            className="w-full hover:brightness-110 hover:shadow-[0_0_8px_hsl(var(--btn-gradient-start))]"
+                            asChild
+                          >
                             <Link href={`/renew/${encodeURIComponent(plan.id)}`}>Renew Now</Link>
                         </Button>
                         </CardFooter>
@@ -81,6 +90,6 @@ export default function PlansPage() {
                 </div>
             )}
         </div>
-    </div>
+    </section>
   );
 }
