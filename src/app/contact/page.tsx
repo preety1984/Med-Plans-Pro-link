@@ -62,15 +62,17 @@ export default function ContactPage() {
 
             <div className="flex flex-col lg:flex-row justify-center items-start gap-12">
                 <div className="w-full lg:w-1/2 flex justify-center lg:justify-end">
-                    {/* Developer Note: Consider replacing this image with one that has a transparent background or matches the dark theme better. */}
-                    <Image
-                        src="https://img.freepik.com/free-vector/flat-design-illustration-customer-support_23-2148887720.jpg?t=st=1716537822~exp=1716541422~hmac=2a013c073e09004b908c2a863e699074b58a1f2f905a59dd0c77cb12680f534f&w=740"
-                        alt="Customer support agent illustration"
-                        width={500}
-                        height={500}
-                        className="rounded-lg shadow-lg object-contain"
-                        data-ai-hint="customer support transparent background"
-                    />
+                    {/* Developer Note: Image wrapped in a styled div to better match the dark theme. */}
+                    <div className="bg-gray-900 p-5 rounded-lg shadow-lg">
+                        <Image
+                            src="https://img.freepik.com/free-vector/flat-design-illustration-customer-support_23-2148887720.jpg?t=st=1716537822~exp=1716541422~hmac=2a013c073e09004b908c2a863e699074b58a1f2f905a59dd0c77cb12680f534f&w=740"
+                            alt="Customer support agent illustration"
+                            width={450} // Adjusted width to fit within the new padded container
+                            height={450} // Adjusted height
+                            className="rounded-lg object-contain"
+                            data-ai-hint="customer support illustration"
+                        />
+                    </div>
                 </div>
                 <Card className="w-full lg:w-1/2 bg-gray-900 border-gray-700 text-white">
                     <CardHeader>
