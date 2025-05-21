@@ -7,12 +7,8 @@ export interface Plan {
   description: string;
   features: string[];
   icon: React.ElementType<{ className?: string }>;
-  learnMoreLink?: string; // Optional, as it might not be needed on the renewal form
+  learnMoreLink?: string;
 }
-
-// Re-using icon components from plans/page.tsx for consistency
-// It would be better to move these icon components to a shared location too,
-// but for now, this demonstrates sharing the plan data structure.
 
 const FireEmojiIcon = ({ className }: { className?: string }) => (
   <span role="img" aria-label="Fire emoji" className={className}>
@@ -60,7 +56,7 @@ export const plans: Plan[] = [
       'Access to a wide range of healthcare providers and services.',
     ],
     icon: PersonEmojiIcon,
-    learnMoreLink: '/renew/individual-medical-health-insurance'
+    learnMoreLink: '/individual-benefits' // Updated link
   },
   {
     id: 'family-floater-health-insurance',
