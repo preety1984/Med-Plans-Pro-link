@@ -1,3 +1,4 @@
+
 import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
@@ -43,7 +44,7 @@ export default function Header() {
                {link.label}
              </Link>
            ))}
-          <Button asChild className="ml-6 hover:brightness-110 hover:shadow-[0_0_8px_hsl(var(--btn-gradient-start))]">
+          <Button asChild className="ml-6 bg-gradient-to-r from-[hsl(var(--btn-gradient-start))] to-[hsl(var(--btn-gradient-end))] text-primary-foreground hover:from-[hsl(var(--btn-gradient-start-hover))] hover:to-[hsl(var(--btn-gradient-end-hover))] shadow-md hover:shadow-lg rounded-md">
             <Link href="/login">Login</Link>
           </Button>
          </nav>
@@ -62,11 +63,9 @@ export default function Header() {
               </Button>
             </SheetTrigger>
             <SheetContent side="left" className="pr-0 w-[250px] sm:w-[300px] bg-black text-white border-gray-800">
-              <VisuallyHidden>
-                  <SheetTitle>Mobile Navigation Menu</SheetTitle>
-              </VisuallyHidden>
               <SheetHeader className="mb-6 text-left pl-6 pt-6">
                 <SheetTitle>
+                  <VisuallyHidden>Mobile Navigation Menu</VisuallyHidden>
                   <Link href="/" className="flex items-center group">
                      <Image
                         src="https://placehold.co/120x30.png?text=MediCare+Finder"
@@ -94,7 +93,7 @@ export default function Header() {
                     {link.label}
                   </Link>
                 ))}
-                <Button asChild className="mt-6 self-start hover:brightness-110 hover:shadow-[0_0_8px_hsl(var(--btn-gradient-start))]">
+                <Button asChild className="mt-6 self-start bg-gradient-to-r from-[hsl(var(--btn-gradient-start))] to-[hsl(var(--btn-gradient-end))] text-primary-foreground hover:from-[hsl(var(--btn-gradient-start-hover))] hover:to-[hsl(var(--btn-gradient-end-hover))] shadow-md hover:shadow-lg rounded-md">
                   <Link href="/login">Login</Link>
                 </Button>
               </div>

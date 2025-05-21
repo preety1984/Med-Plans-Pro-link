@@ -4,8 +4,8 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
-import { ShieldCheck, Clock, DollarSign, Users } from 'lucide-react'; // Removed unused HeartHandshake, TrendingUp
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"; // Added Card imports
+import { ShieldCheck, Clock, DollarSign, Users } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import React, { useEffect, useRef } from 'react';
@@ -18,7 +18,7 @@ export default function HomePage() {
   const heroRef = useRef<HTMLDivElement>(null);
   const heroContentRef = useRef<HTMLDivElement>(null);
   const protectionSectionRef = useRef<HTMLElement>(null);
-  const protectionHeadingRef = useRef<HTMLDivElement>(null); // Ref for the heading block of protection section
+  const protectionHeadingRef = useRef<HTMLDivElement>(null);
   const protectionFeaturesCardsRef = useRef<(HTMLDivElement | null)[]>([]);
 
   const whyChooseUsSectionRef = useRef<HTMLElement>(null);
