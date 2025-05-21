@@ -8,7 +8,6 @@ import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
 
 const navLinks = [
   { href: '/', label: 'Home' },
-  { href: '/why-choose-us', label: 'Why Choose Us' },
   { href: '/plans', label: 'Plans' },
   { href: '/contact', label: 'Contact Us' },
 ];
