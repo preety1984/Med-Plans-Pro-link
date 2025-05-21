@@ -10,6 +10,7 @@ import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
 const navLinks = [
   { href: '/', label: 'Home' },
   { href: '/plans', label: 'Plans' },
+  { href: '/health-renewal', label: 'Renew' },
   { href: '/contact', label: 'Contact Us' },
 ];
 
@@ -63,26 +64,26 @@ export default function Header() {
               </Button>
             </SheetTrigger>
             <SheetContent side="left" className="pr-0 w-[250px] sm:w-[300px] bg-black text-white border-gray-800">
-              <SheetHeader className="mb-6 text-left pl-6 pt-6">
-                <SheetTitle>
+               <SheetHeader className="mb-6 text-left pl-6 pt-6">
+                 <SheetTitle>
                   <VisuallyHidden>Mobile Navigation Menu</VisuallyHidden>
-                  <Link href="/" className="flex items-center group">
-                     <Image
-                        src="https://placehold.co/120x30.png?text=MediCare+Finder"
-                        alt="MediCare Finder Logo"
-                        width={100}
-                        height={25}
-                        className="mr-2"
-                        data-ai-hint="company logo"
-                      />
-                    <VisuallyHidden>
-                        <span className="font-bold text-white transition-colors group-hover:text-accent group-hover:drop-shadow-[0_0_8px_hsl(var(--accent))] text-xl">
-                        MediCare Finder
-                        </span>
-                    </VisuallyHidden>
-                  </Link>
-                </SheetTitle>
-              </SheetHeader>
+                   <Link href="/" className="flex items-center group">
+                      <Image
+                         src="https://placehold.co/120x30.png?text=MediCare+Finder"
+                         alt="MediCare Finder Logo"
+                         width={100}
+                         height={25}
+                         className="mr-2"
+                         data-ai-hint="company logo"
+                       />
+                     <VisuallyHidden>
+                         <span className="font-bold text-white transition-colors group-hover:text-accent group-hover:drop-shadow-[0_0_8px_hsl(var(--accent))] text-xl">
+                         MediCare Finder
+                         </span>
+                     </VisuallyHidden>
+                   </Link>
+                 </SheetTitle>
+               </SheetHeader>
               <div className="flex flex-col space-y-3 pl-6">
                 {navLinks.map((link) => (
                   <Link
