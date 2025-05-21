@@ -22,7 +22,7 @@ export default function PlansPage() {
       plan.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
       plan.features.some(feature => feature.toLowerCase().includes(searchQuery.toLowerCase()))
     );
-  }, [searchQuery, plans]);
+  }, [searchQuery]); // plans dependency removed as it's stable
 
   return (
     <section
@@ -73,14 +73,7 @@ export default function PlansPage() {
                                 ))}
                             </ul>
                         </CardContent>
-                        <CardFooter className="p-6 bg-gray-800/50">
-                        <Button
-                            className="w-full hover:brightness-110 hover:shadow-[0_0_8px_hsl(var(--btn-gradient-start))]"
-                            asChild
-                          >
-                            <Link href={`/renew/${encodeURIComponent(plan.id)}`}>Renew Now</Link>
-                        </Button>
-                        </CardFooter>
+                        {/* CardFooter with Renew Now button removed */}
                     </Card>
                     ))}
                 </div>
