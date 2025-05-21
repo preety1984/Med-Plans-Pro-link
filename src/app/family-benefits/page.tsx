@@ -61,7 +61,7 @@ export default function FamilyBenefitsPage() {
                   <TableHead colSpan={2} className="text-center text-gray-300">Family Limit per Year (Rs)</TableHead>
                 </TableRow>
                 <TableRow>
-                  <TableHead className="text-gray-300 w-1/2"></TableHead> {/* Empty cell for alignment */}
+                  <TableHead className="text-gray-300 w-1/2"></TableHead>
                   <TableHead className="text-right text-gray-300 w-1/4">Option 1</TableHead>
                   <TableHead className="text-right text-gray-300 w-1/4">Option 2</TableHead>
                 </TableRow>
@@ -117,7 +117,7 @@ export default function FamilyBenefitsPage() {
                   <TableHead colSpan={2} className="text-center text-gray-300">Excess</TableHead>
                 </TableRow>
                  <TableRow>
-                  <TableHead className="text-gray-300 w-1/2"></TableHead> {/* Empty cell for alignment */}
+                  <TableHead className="text-gray-300 w-1/2"></TableHead>
                   <TableHead className="text-right text-gray-300 w-1/4">Option 1</TableHead>
                   <TableHead className="text-right text-gray-300 w-1/4">Option 2</TableHead>
                 </TableRow>
@@ -179,4 +179,3 @@ export default function FamilyBenefitsPage() {
     </div>
   );
 }
-
