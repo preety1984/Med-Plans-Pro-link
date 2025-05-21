@@ -1,5 +1,5 @@
 
-'use client'; 
+'use client';
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -19,15 +19,14 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { contactFormSchema, type ContactFormValues } from "@/schemas/contactFormSchema"; 
-// Removed import for submitContactForm as backend is being removed
+import { contactFormSchema, type ContactFormValues } from "@/schemas/contactFormSchema";
 
 export default function ContactPage() {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const form = useForm<ContactFormValues>({ 
-    resolver: zodResolver(contactFormSchema), 
+  const form = useForm<ContactFormValues>({
+    resolver: zodResolver(contactFormSchema),
     defaultValues: {
       fullName: "",
       email: "",
@@ -37,10 +36,10 @@ export default function ContactPage() {
     },
   });
 
-  async function onSubmit(values: ContactFormValues) { 
+  async function onSubmit(values: ContactFormValues) {
     setIsSubmitting(true);
     // Simulate submission as backend is removed
-    await new Promise(resolve => setTimeout(resolve, 1000)); 
+    await new Promise(resolve => setTimeout(resolve, 1000));
 
     toast({
       title: "Message Sent (Simulated)!",
@@ -63,13 +62,14 @@ export default function ContactPage() {
 
             <div className="flex flex-col lg:flex-row justify-center items-start gap-12">
                 <div className="w-full lg:w-1/2 flex justify-center lg:justify-end">
+                    {/* Developer Note: Consider replacing this image with one that has a transparent background or matches the dark theme better. */}
                     <Image
                         src="https://img.freepik.com/free-vector/flat-design-illustration-customer-support_23-2148887720.jpg?t=st=1716537822~exp=1716541422~hmac=2a013c073e09004b908c2a863e699074b58a1f2f905a59dd0c77cb12680f534f&w=740"
-                        alt="Contact us illustration with yellow accents"
+                        alt="Customer support agent illustration"
                         width={500}
                         height={500}
                         className="rounded-lg shadow-lg object-contain"
-                        data-ai-hint="customer support yellow"
+                        data-ai-hint="customer support transparent background"
                     />
                 </div>
                 <Card className="w-full lg:w-1/2 bg-gray-900 border-gray-700 text-white">
@@ -151,7 +151,7 @@ export default function ContactPage() {
                                 </FormItem>
                             )}
                             />
-                            <Button type="submit" className="w-full bg-gradient-to-r from-[hsl(var(--btn-gradient-start))] to-[hsl(var(--btn-gradient-end))] text-primary-foreground hover:from-[hsl(var(--btn-gradient-start-hover))] hover:to-[hsl(var(--btn-gradient-end-hover))] shadow-md hover:shadow-lg rounded-md" disabled={isSubmitting}>
+                            <Button type="submit" className="w-full" disabled={isSubmitting}>
                               {isSubmitting ? "Sending..." : "Request Information"}
                             </Button>
                         </form>
@@ -163,4 +163,3 @@ export default function ContactPage() {
     </div>
   );
 }
-
