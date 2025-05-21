@@ -56,7 +56,7 @@ export const plans: Plan[] = [
       'Access to a wide range of healthcare providers and services.',
     ],
     icon: PersonEmojiIcon,
-    learnMoreLink: '/individual-benefits' // Updated link
+    learnMoreLink: '/individual-benefits'
   },
   {
     id: 'family-floater-health-insurance',
@@ -67,7 +67,7 @@ export const plans: Plan[] = [
         'Option to add new family members.',
     ],
     icon: FamilyEmojiIcon,
-    learnMoreLink: '/renew/family-floater-health-insurance'
+    learnMoreLink: '/family-benefits' // Updated link
   },
   {
     id: 'corporate-health-insurance',
@@ -113,3 +113,4 @@ export const plans: Plan[] = [
     learnMoreLink: '/renew/firefighters-health-insurance'
   },
 ];
+
