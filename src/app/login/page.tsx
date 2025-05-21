@@ -75,14 +75,17 @@ export default function LoginPage() {
     <div className="bg-black text-white min-h-[calc(100vh-var(--header-height)-var(--footer-height))] py-12 px-4 sm:px-6 lg:px-8 flex items-center justify-center" style={{'--header-height': '56px', '--footer-height': '180px'} as React.CSSProperties}>
       <div className="flex flex-col lg:flex-row items-center justify-center w-full max-w-4xl gap-8 lg:gap-16">
         <div className="lg:w-1/2 flex justify-center">
-          <Image
-            src="https://img.freepik.com/free-vector/login-concept-illustration_114360-739.jpg?t=st=1717590043~exp=1717593643~hmac=b9c714f151f6285c5ac5de802e05107357e589f4cf09e58281d527095c2ae854&w=740"
-            alt="Login illustration with security theme"
-            width={450}
-            height={450}
-            className="rounded-lg object-contain"
-            data-ai-hint="login security"
-          />
+          {/* Wrapped image in a styled div to better match the dark theme. */}
+          <div className="bg-gray-900 p-5 rounded-lg shadow-lg">
+            <Image
+              src="https://img.freepik.com/free-vector/login-concept-illustration_114360-739.jpg?t=st=1717590043~exp=1717593643~hmac=b9c714f151f6285c5ac5de802e05107357e589f4cf09e58281d527095c2ae854&w=740"
+              alt="Login illustration with security theme"
+              width={400} // Adjusted width to fit within the new padded container
+              height={400} // Adjusted height
+              className="rounded-lg object-contain"
+              data-ai-hint="login security illustration dark theme"
+            />
+          </div>
         </div>
         <Card className="w-full lg:w-1/2 max-w-md bg-gray-900 border-gray-700 text-white shadow-2xl">
           <CardHeader className="space-y-1 text-center">
