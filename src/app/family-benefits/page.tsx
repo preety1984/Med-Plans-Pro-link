@@ -4,7 +4,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { CheckSquare } from "lucide-react";
 
 const inpatientBenefitsFamily = [
-  { benefit: "1.0 Inpatient Cover", limit1: "500,000", limit2: "500,000" },
+  { benefit: "Inpatient Cover", limit1: "500,000", limit2: "500,000" },
   { benefit: "Surgical & Medical Treatment", limit1: "500,000", limit2: "500,000" },
   { benefit: "Confinement (Normal & Caesarian)", limit1: "100,000", limit2: "125,000" },
   { benefit: "Maternity Cash Benefit (Public Hospital)", limit1: "25,000", limit2: "30,000" },
