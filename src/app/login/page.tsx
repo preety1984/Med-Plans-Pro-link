@@ -93,7 +93,7 @@ export default function LoginPage() {
             <CardDescription className="text-gray-400">
               Access your MediCare Finder account. New user?{' '}
               <Button variant="link" className="p-0 h-auto text-primary hover:text-accent" asChild>
-                  <Link href="#">Register</Link>
+                  <Link href="/register">Register</Link>
               </Button>
             </CardDescription>
           </CardHeader>
