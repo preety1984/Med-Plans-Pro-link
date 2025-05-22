@@ -52,28 +52,31 @@ export default function PremiumCalculator() {
     },
   });
 
-  const watchedValues = form.watch();
+  const numberOfPersons = form.watch("numberOfPersons");
+  const outpatientOption = form.watch("outpatientOption");
+  const catastropheLevel2 = form.watch("catastropheLevel2");
+  const catastropheLevel3 = form.watch("catastropheLevel3");
 
   useEffect(() => {
-    const { numberOfPersons, outpatientOption, catastropheLevel2, catastropheLevel3 } = watchedValues;
-    
-    if (numberOfPersons < 1) {
+    if (numberOfPersons < 1 || isNaN(numberOfPersons)) { // Added isNaN check for robustness
         setCalculatedCosts({ inpatient: 0, outpatient: 0, catastropheLevel1: 0, catastropheLevel2: 0, catastropheLevel3: 0, total: 0 });
         return;
     }
 
-    const inpatientCost = numberOfPersons * PREMIUMS.inpatient;
-    const catastropheLevel1Cost = numberOfPersons * PREMIUMS.catastropheLevel1;
+    const numPersons = Number(numberOfPersons); // Ensure it's a number
+
+    const inpatientCost = numPersons * PREMIUMS.inpatient;
+    const catastropheLevel1Cost = numPersons * PREMIUMS.catastropheLevel1;
 
     let outpatientCost = 0;
     if (outpatientOption === "option1") {
-      outpatientCost = numberOfPersons * PREMIUMS.outpatientOption1;
+      outpatientCost = numPersons * PREMIUMS.outpatientOption1;
     } else if (outpatientOption === "option2") {
-      outpatientCost = numberOfPersons * PREMIUMS.outpatientOption2;
+      outpatientCost = numPersons * PREMIUMS.outpatientOption2;
     }
 
-    const catastropheLevel2Cost = catastropheLevel2 ? numberOfPersons * PREMIUMS.catastropheLevel2 : 0;
-    const catastropheLevel3Cost = catastropheLevel3 ? numberOfPersons * PREMIUMS.catastropheLevel3 : 0;
+    const catastropheLevel2Cost = catastropheLevel2 ? numPersons * PREMIUMS.catastropheLevel2 : 0;
+    const catastropheLevel3Cost = catastropheLevel3 ? numPersons * PREMIUMS.catastropheLevel3 : 0;
 
     const totalCost = inpatientCost + outpatientCost + catastropheLevel1Cost + catastropheLevel2Cost + catastropheLevel3Cost;
 
@@ -86,7 +89,7 @@ export default function PremiumCalculator() {
       total: totalCost,
     });
 
-  }, [watchedValues]);
+  }, [numberOfPersons, outpatientOption, catastropheLevel2, catastropheLevel3]);
 
   function onSubmit(values: PremiumCalculatorFormValues) {
     toast({
@@ -143,7 +146,7 @@ export default function PremiumCalculator() {
                     <FormControl>
                     <RadioGroup
                         onValueChange={field.onChange}
-                        defaultValue={field.value}
+                        value={field.value} // Changed from defaultValue to value
                         className="flex flex-col space-y-1"
                     >
                         <FormItem className="flex items-center space-x-3 space-y-0">
