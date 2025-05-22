@@ -55,7 +55,7 @@ export default function Footer() {
                <li><Link href="/" className="hover:text-white">Home</Link></li>
                <li><Link href="/why-choose-us" className="hover:text-white">Why Choose Us</Link></li>
               <li><Link href="/plans" className="hover:text-white">Plans</Link></li>
-              <li><Link href="/contact" className="hover:text-white">Contact</Link></li>
+              <li><Link href="/health-renewal" className="hover:text-white">Renew</Link></li>
             </ul>
           </div>
            <div>
