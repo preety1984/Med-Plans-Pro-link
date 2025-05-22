@@ -4,7 +4,7 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
-import { ShieldCheck, Clock, DollarSign, Users } from 'lucide-react';
+import { ShieldCheck, Clock, DollarSign, Users, CheckSquare } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -20,6 +20,10 @@ export default function HomePage() {
   const protectionSectionRef = useRef<HTMLElement>(null);
   const protectionHeadingRef = useRef<HTMLDivElement>(null);
   const protectionFeaturesCardsRef = useRef<(HTMLDivElement | null)[]>([]);
+  const plansSectionRef = useRef<HTMLElement>(null);
+  const plansHeadingRef = useRef<HTMLDivElement>(null);
+  const plansButtonRef = useRef<HTMLDivElement>(null);
+
 
   const whyChooseUsSectionRef = useRef<HTMLElement>(null);
   const whyChooseUsHeadingRef = useRef<HTMLDivElement>(null);
@@ -86,7 +90,7 @@ export default function HomePage() {
           gsap.fromTo(el,
             { y: 50, opacity: 0 },
             {
-              y: 0, opacity: 1, duration: 0.7, delay: index * 0.1, // Slightly faster delay for variety
+              y: 0, opacity: 1, duration: 0.7, delay: index * 0.1, 
               scrollTrigger: {
                 trigger: el,
                 start: "top 90%",
@@ -96,6 +100,35 @@ export default function HomePage() {
           );
         }
       });
+
+      // Animations for "Medical Insurance Plans" section
+      if (plansSectionRef.current && plansHeadingRef.current) {
+        gsap.fromTo(plansHeadingRef.current.children,
+          { y: 50, opacity: 0 },
+          {
+            y: 0, opacity: 1, stagger: 0.2, duration: 0.8,
+            scrollTrigger: {
+              trigger: plansSectionRef.current,
+              start: "top 80%",
+              toggleActions: "play none none none",
+            }
+          }
+        );
+      }
+      if (plansButtonRef.current) {
+        gsap.fromTo(plansButtonRef.current,
+          { y: 50, opacity: 0 },
+          {
+            y: 0, opacity: 1, duration: 0.8,
+            scrollTrigger: {
+              trigger: plansButtonRef.current,
+              start: "top 90%",
+              toggleActions: "play none none none",
+            }
+          }
+        );
+      }
+
     }
   }, []);
 
@@ -185,12 +218,31 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Medical Insurance Plans Section */}
+      <section ref={plansSectionRef} className="py-16 md:py-24 bg-black text-white">
+        <div className="container mx-auto px-4 text-center">
+          <div ref={plansHeadingRef} className="mb-12">
+            <h2 className="text-3xl md:text-4xl font-bold mb-4 opacity-0">Medical Insurance Plans</h2>
+            <p className="text-lg text-gray-300 max-w-3xl mx-auto opacity-0">
+              MediCare Finder offers comprehensive coverage for specialized insurance needs.
+              <br />
+              Discover tailored health plans for various professions.
+            </p>
+          </div>
+          <div ref={plansButtonRef} className="opacity-0">
+            <Button size="lg" asChild className="bg-gradient-to-r from-[hsl(var(--btn-gradient-start))] to-[hsl(var(--btn-gradient-end))] text-primary-foreground hover:from-[hsl(var(--btn-gradient-start-hover))] hover:to-[hsl(var(--btn-gradient-end-hover))] shadow-md hover:shadow-lg rounded-md">
+              <Link href="/plans">View Insurance Plans</Link>
+            </Button>
+          </div>
+        </div>
+      </section>
+
       {/* Why Choose Us Section */}
-      <section ref={whyChooseUsSectionRef} className="py-16 md:py-24 bg-black text-white">
+      <section ref={whyChooseUsSectionRef} className="py-16 md:py-24 bg-slate-50 dark:bg-slate-900">
         <div className="container mx-auto px-4">
           <div ref={whyChooseUsHeadingRef} className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4 opacity-0">Why Choose Us</h2>
-            <p className="text-lg text-gray-300 max-w-3xl mx-auto opacity-0">
+            <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4 opacity-0">Why Choose Us</h2>
+            <p className="text-lg text-muted-foreground max-w-3xl mx-auto opacity-0">
               MediCare Finder provides reliable, accessible, and user-friendly insurance solutions
               <br />
               tailored to your needs. Discover the benefits of choosing us.
@@ -201,14 +253,14 @@ export default function HomePage() {
               <Card
                 key={index}
                 ref={el => whyChooseUsCardsRef.current[index] = el}
-                className="text-center bg-gray-800 text-white flex flex-col h-full border-gray-700 rounded-lg transition-all duration-300 ease-in-out hover:shadow-primary/50 hover:scale-105 hover:bg-gray-700 opacity-0"
+                className="text-center bg-card text-card-foreground flex flex-col h-full border-border rounded-lg transition-all duration-300 ease-in-out hover:shadow-primary/20 hover:scale-105 hover:bg-accent/10 opacity-0"
               >
                 <CardHeader className="items-center pt-6 pb-4">
-                  <div className="text-4xl mb-3" aria-hidden="true">{feature.icon}</div>
-                  <CardTitle className="text-xl font-bold">{feature.title}</CardTitle>
+                  <div className="text-4xl mb-3 text-primary" aria-hidden="true">{feature.icon}</div>
+                  <CardTitle className="text-xl font-bold text-foreground">{feature.title}</CardTitle>
                 </CardHeader>
                 <CardContent className="flex-grow px-6 pb-6">
-                  <p className="text-gray-400">{feature.description}</p>
+                  <p className="text-muted-foreground">{feature.description}</p>
                 </CardContent>
               </Card>
             ))}
