@@ -2,7 +2,6 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Separator } from "@/components/ui/separator";
-import { CheckSquare } from "lucide-react"; // Using an icon for the checkboxes
 
 const inpatientBenefits = [
   { benefit: "Inpatient Cover", limit: "100,000" },
@@ -49,7 +48,7 @@ export default function IndividualBenefitsPage() {
 
         <Card className="mb-8 bg-gray-900 border-gray-700">
           <CardHeader>
-            <CardTitle className="text-2xl flex items-center text-primary"><CheckSquare className="mr-2 h-6 w-6 text-accent" /> INPATIENT COVER</CardTitle>
+            <CardTitle className="text-2xl text-primary">INPATIENT COVER</CardTitle>
           </CardHeader>
           <CardContent>
             <Table>
@@ -74,7 +73,7 @@ export default function IndividualBenefitsPage() {
 
         <Card className="mb-8 bg-gray-900 border-gray-700">
           <CardHeader>
-            <CardTitle className="text-2xl flex items-center text-primary"><CheckSquare className="mr-2 h-6 w-6 text-accent" /> OUTPATIENT COVER</CardTitle>
+            <CardTitle className="text-2xl text-primary">OUTPATIENT COVER</CardTitle>
           </CardHeader>
           <CardContent>
             <Table>
@@ -104,7 +103,7 @@ export default function IndividualBenefitsPage() {
         <div className="grid md:grid-cols-2 gap-8 mb-8">
             <Card className="bg-gray-900 border-gray-700">
             <CardHeader>
-                <CardTitle className="text-2xl flex items-center text-primary"><CheckSquare className="mr-2 h-6 w-6 text-accent" /> EXCESS</CardTitle>
+                <CardTitle className="text-2xl text-primary">EXCESS</CardTitle>
             </CardHeader>
             <CardContent>
                 <Table>
@@ -128,7 +127,7 @@ export default function IndividualBenefitsPage() {
 
             <Card className="bg-gray-900 border-gray-700">
             <CardHeader>
-                <CardTitle className="text-2xl flex items-center text-primary"><CheckSquare className="mr-2 h-6 w-6 text-accent" /> CATASTROPHE COVER PLANS</CardTitle>
+                <CardTitle className="text-2xl text-primary">CATASTROPHE COVER PLANS</CardTitle>
                 <CardDescription className="text-gray-500">Benefits - Per Illness / Lifetime</CardDescription>
             </CardHeader>
             <CardContent>

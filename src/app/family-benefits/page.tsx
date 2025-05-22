@@ -1,7 +1,6 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { CheckSquare } from "lucide-react";
 
 const inpatientBenefitsFamily = [
   { benefit: "Inpatient Cover", limit1: "500,000", limit2: "500,000" },
@@ -51,7 +50,7 @@ export default function FamilyBenefitsPage() {
 
         <Card className="mb-8 bg-gray-900 border-gray-700">
           <CardHeader>
-            <CardTitle className="text-2xl flex items-center text-primary"><CheckSquare className="mr-2 h-6 w-6 text-accent" /> INPATIENT COVER</CardTitle>
+            <CardTitle className="text-2xl text-primary">INPATIENT COVER</CardTitle>
           </CardHeader>
           <CardContent>
             <Table>
@@ -81,7 +80,7 @@ export default function FamilyBenefitsPage() {
 
         <Card className="mb-8 bg-gray-900 border-gray-700">
           <CardHeader>
-            <CardTitle className="text-2xl flex items-center text-primary"><CheckSquare className="mr-2 h-6 w-6 text-accent" /> OUTPATIENT COVER</CardTitle>
+            <CardTitle className="text-2xl text-primary">OUTPATIENT COVER</CardTitle>
           </CardHeader>
           <CardContent>
             <Table>
@@ -107,7 +106,7 @@ export default function FamilyBenefitsPage() {
 
         <Card className="mb-8 bg-gray-900 border-gray-700">
           <CardHeader>
-            <CardTitle className="text-2xl flex items-center text-primary"><CheckSquare className="mr-2 h-6 w-6 text-accent" /> EXCESS</CardTitle>
+            <CardTitle className="text-2xl text-primary">EXCESS</CardTitle>
           </CardHeader>
           <CardContent>
             <Table>
@@ -137,7 +136,7 @@ export default function FamilyBenefitsPage() {
         
         <Card className="mb-8 bg-gray-900 border-gray-700">
           <CardHeader>
-            <CardTitle className="text-2xl flex items-center text-primary"><CheckSquare className="mr-2 h-6 w-6 text-accent" /> MONTHLY PREMIUM (INPATIENT & OUTPATIENT)</CardTitle>
+            <CardTitle className="text-2xl text-primary">MONTHLY PREMIUM (INPATIENT & OUTPATIENT)</CardTitle>
           </CardHeader>
           <CardContent>
             <Table>
