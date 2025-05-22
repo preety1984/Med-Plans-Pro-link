@@ -4,7 +4,6 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
-import { ShieldCheck, Clock, DollarSign, Users, CheckSquare } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -269,7 +268,7 @@ export default function HomePage() {
                 className="bg-gray-800 rounded-lg shadow-xl overflow-hidden transform transition-all duration-300 hover:scale-105 opacity-0 p-6"
               >
                 <div className="p-0">
-                  <h3 className="text-xl font-semibold text-primary mb-2">{item.title}</h3>
+                  <h3 className="text-xl font-semibold text-white mb-2">{item.title}</h3>
                 </div>
               </div>
             ))}
