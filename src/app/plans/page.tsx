@@ -6,9 +6,10 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Search } from 'lucide-react';
-import { plans, type Plan } from '@/lib/plansData.tsx'; // Changed import to .tsx
+import { plans, type Plan } from '@/lib/plansData.tsx'; 
 import type React from 'react';
 import { useState, useMemo } from 'react';
+import PremiumCalculator from '@/components/PremiumCalculator'; // Import the calculator
 
 export default function PlansPage() {
   const [searchQuery, setSearchQuery] = useState('');
@@ -25,73 +26,81 @@ export default function PlansPage() {
   }, [searchQuery]);
 
   return (
-    <section
-        className="bg-black text-white min-h-[calc(100vh-var(--header-height)-var(--footer-height))] py-16"
-        style={{'--header-height': '56px', '--footer-height': '180px'} as React.CSSProperties}
-        aria-labelledby="plans-page-heading"
-      >
-        <div className="container mx-auto px-4">
-            <div className="text-center mb-12">
-                <h1 id="plans-page-heading" className="text-4xl md:text-5xl font-bold mb-4">Medical Insurance Plans</h1>
-                <p className="text-lg text-gray-300 max-w-3xl mx-auto">
-                MediCare Finder offers comprehensive coverage for specialized insurance needs. <br />
-                Discover tailored health plans for various professions.
-                </p>
-            </div>
+    <>
+      <section
+          className="bg-black text-white min-h-[calc(100vh-var(--header-height)-var(--footer-height))] py-16"
+          style={{'--header-height': '56px', '--footer-height': '180px'} as React.CSSProperties}
+          aria-labelledby="plans-page-heading"
+        >
+          <div className="container mx-auto px-4">
+              <div className="text-center mb-12">
+                  <h1 id="plans-page-heading" className="text-4xl md:text-5xl font-bold mb-4">Medical Insurance Plans</h1>
+                  <p className="text-lg text-gray-300 max-w-3xl mx-auto">
+                  MediCare Finder offers comprehensive coverage for specialized insurance needs. <br />
+                  Discover tailored health plans for various professions.
+                  </p>
+              </div>
 
-            <div className="mb-12 w-full max-w-lg mx-auto">
-                <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-                <Input
-                    type="search"
-                    placeholder="Search plans by name, description, or feature..."
-                    className="pl-10 bg-gray-800 border-gray-700 placeholder-gray-400 text-white focus:ring-primary w-full"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    aria-label="Search insurance plans"
-                />
-                </div>
-            </div>
+              <div className="mb-12 w-full max-w-lg mx-auto">
+                  <div className="relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                  <Input
+                      type="search"
+                      placeholder="Search plans by name, description, or feature..."
+                      className="pl-10 bg-gray-800 border-gray-700 placeholder-gray-400 text-white focus:ring-primary w-full"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      aria-label="Search insurance plans"
+                  />
+                  </div>
+              </div>
 
-            {filteredPlans.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    {filteredPlans.map((plan) => (
-                    <Card key={plan.id} className="flex flex-col h-full hover:shadow-primary/50 transition-all duration-300 ease-in-out bg-gray-900 border-gray-700 text-white rounded-lg overflow-hidden hover:scale-102">
-                        <CardHeader className="flex flex-row items-start gap-4 space-y-0 p-6">
-                            <div className="bg-primary/20 p-3 rounded-full">
-                                <plan.icon className="h-7 w-7 text-primary" aria-label={`${plan.title} icon`} />
-                            </div>
-                            <div className="flex-1">
-                                <CardTitle className="text-xl font-semibold mb-1">{plan.title}</CardTitle>
-                                <CardDescription className="text-gray-400 text-sm">{plan.description}</CardDescription>
-                            </div>
-                        </CardHeader>
-                        <CardContent className="flex-grow p-6">
-                            <h4 className="font-semibold mb-2 text-sm text-gray-200">Key Features:</h4>
-                            <ul className="list-disc list-inside space-y-1 text-sm text-gray-400">
-                                {plan.features.map((feature, featureIndex) => (
-                                <li key={featureIndex}>{feature}</li>
-                                ))}
-                            </ul>
-                        </CardContent>
-                        <CardFooter>
-                          <Button variant="outline" className="w-full border-primary text-primary hover:bg-primary hover:text-primary-foreground hover:brightness-110 hover:shadow-[0_0_8px_hsl(var(--btn-gradient-start))]" asChild>
-                            {plan.learnMoreLink ? (
-                              <Link href={plan.learnMoreLink}>View Plan</Link>
-                            ) : (
-                              <span>Details Unavailable</span> // Fallback if no link
-                            )}
-                          </Button>
-                        </CardFooter>
-                    </Card>
-                    ))}
-                </div>
-            ) : (
-                <div className="text-center text-gray-400 text-lg py-12">
-                    No plans found matching your search criteria.
-                </div>
-            )}
+              {filteredPlans.length > 0 ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                      {filteredPlans.map((plan) => (
+                      <Card key={plan.id} className="flex flex-col h-full hover:shadow-primary/50 transition-all duration-300 ease-in-out bg-gray-900 border-gray-700 text-white rounded-lg overflow-hidden hover:scale-102">
+                          <CardHeader className="flex flex-row items-start gap-4 space-y-0 p-6">
+                              <div className="bg-primary/20 p-3 rounded-full">
+                                  <plan.icon className="h-7 w-7 text-primary" aria-label={`${plan.title} icon`} />
+                              </div>
+                              <div className="flex-1">
+                                  <CardTitle className="text-xl font-semibold mb-1">{plan.title}</CardTitle>
+                                  <CardDescription className="text-gray-400 text-sm">{plan.description}</CardDescription>
+                              </div>
+                          </CardHeader>
+                          <CardContent className="flex-grow p-6">
+                              <h4 className="font-semibold mb-2 text-sm text-gray-200">Key Features:</h4>
+                              <ul className="list-disc list-inside space-y-1 text-sm text-gray-400">
+                                  {plan.features.map((feature, featureIndex) => (
+                                  <li key={featureIndex}>{feature}</li>
+                                  ))}
+                              </ul>
+                          </CardContent>
+                          <CardFooter>
+                            <Button variant="outline" className="w-full border-primary text-primary hover:bg-primary hover:text-primary-foreground hover:brightness-110 hover:shadow-[0_0_8px_hsl(var(--btn-gradient-start))]" asChild>
+                              {plan.learnMoreLink ? (
+                                <Link href={plan.learnMoreLink}>View Plan</Link>
+                              ) : (
+                                <span>Details Unavailable</span> 
+                              )}
+                            </Button>
+                          </CardFooter>
+                      </Card>
+                      ))}
+                  </div>
+              ) : (
+                  <div className="text-center text-gray-400 text-lg py-12">
+                      No plans found matching your search criteria.
+                  </div>
+              )}
+          </div>
+      </section>
+      
+      <section className="bg-black text-white py-16">
+        <div className="container mx-auto px-4 max-w-4xl">
+            <PremiumCalculator />
         </div>
-    </section>
+      </section>
+    </>
   );
 }
