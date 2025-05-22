@@ -1,7 +1,9 @@
 
+'use client';
+
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Separator } from "@/components/ui/separator";
+import PremiumCalculator from "@/components/PremiumCalculator"; // Import the calculator
 
 const inpatientBenefits = [
   { benefit: "Inpatient Cover", limit: "100,000" },
@@ -152,7 +154,7 @@ export default function IndividualBenefitsPage() {
             </Card>
         </div>
         
-        <Card className="bg-gray-900 border-gray-700">
+        <Card className="mb-8 bg-gray-900 border-gray-700">
           <CardHeader>
             <CardTitle className="text-2xl text-primary">Notes</CardTitle>
           </CardHeader>
@@ -165,6 +167,10 @@ export default function IndividualBenefitsPage() {
             </ul>
           </CardContent>
         </Card>
+
+        <div className="py-16">
+            <PremiumCalculator />
+        </div>
 
       </div>
     </div>
