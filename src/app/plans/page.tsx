@@ -9,7 +9,6 @@ import { Search } from 'lucide-react';
 import { plans, type Plan } from '@/lib/plansData.tsx';
 import type React from 'react';
 import { useState, useMemo } from 'react';
-// PremiumCalculator import removed as it's no longer displayed on this page.
 
 export default function PlansPage() {
   const [searchQuery, setSearchQuery] = useState('');
@@ -81,7 +80,7 @@ export default function PlansPage() {
                                )}
                           </CardContent>
                           <CardFooter>
-                            <Button variant="outline" className="w-full border-primary text-primary hover:bg-primary hover:text-primary-foreground hover:brightness-110 hover:shadow-[0_0_8px_hsl(var(--btn-gradient-start))]" asChild>
+                            <Button className="w-full" asChild>
                               {plan.learnMoreLink ? (
                                 <Link href={plan.learnMoreLink}>Table of Benefits</Link>
                               ) : (
@@ -99,7 +98,6 @@ export default function PlansPage() {
               )}
           </div>
       </section>
-      {/* Premium Calculator section removed from here */}
     </>
   );
 }
