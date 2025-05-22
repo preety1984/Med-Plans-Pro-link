@@ -4,7 +4,7 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
-import { ShieldCheck, Clock, DollarSign, Users, CheckSquare } from 'lucide-react'; // CheckSquare might be unused now
+import { ShieldCheck, Clock, DollarSign, Users, CheckSquare } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -284,11 +284,11 @@ export default function HomePage() {
       </section>
 
       {/* Why Choose Us Section */}
-      <section ref={whyChooseUsSectionRef} className="py-16 md:py-24 bg-slate-50 dark:bg-slate-900">
+      <section ref={whyChooseUsSectionRef} className="py-16 md:py-24 bg-black text-white">
         <div className="container mx-auto px-4">
           <div ref={whyChooseUsHeadingRef} className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4 opacity-0">Why Choose Us</h2>
-            <p className="text-lg text-muted-foreground max-w-3xl mx-auto opacity-0">
+            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4 opacity-0">Why Choose Us</h2>
+            <p className="text-lg text-gray-300 max-w-3xl mx-auto opacity-0">
               MediCare Finder provides reliable, accessible, and user-friendly insurance solutions
               <br />
               tailored to your needs. Discover the benefits of choosing us.
@@ -299,14 +299,14 @@ export default function HomePage() {
               <Card
                 key={index}
                 ref={el => whyChooseUsCardsRef.current[index] = el}
-                className="text-center bg-card text-card-foreground flex flex-col h-full border-border rounded-lg transition-all duration-300 ease-in-out hover:shadow-primary/20 hover:scale-105 hover:bg-accent/10 opacity-0"
+                className="text-center bg-gray-900 border-gray-700 text-white flex flex-col h-full rounded-lg transition-all duration-300 ease-in-out hover:shadow-primary/20 hover:scale-105 hover:bg-gray-700 opacity-0"
               >
                 <CardHeader className="items-center pt-6 pb-4">
                   <div className="text-4xl mb-3 text-primary" aria-hidden="true">{feature.icon}</div>
-                  <CardTitle className="text-xl font-bold text-foreground">{feature.title}</CardTitle>
+                  <CardTitle className="text-xl font-bold text-white">{feature.title}</CardTitle>
                 </CardHeader>
                 <CardContent className="flex-grow px-6 pb-6">
-                  <p className="text-muted-foreground">{feature.description}</p>
+                  <p className="text-gray-400">{feature.description}</p>
                 </CardContent>
               </Card>
             ))}
@@ -316,4 +316,3 @@ export default function HomePage() {
     </>
   );
 }
-
