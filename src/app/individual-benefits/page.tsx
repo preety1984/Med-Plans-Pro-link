@@ -67,7 +67,7 @@ export default function IndividualBenefitsPage() {
                 ))}
               </TableBody>
             </Table>
-            <p className="text-right mt-4 text-lg font-semibold text-gray-300">Inpatient Monthly Premium per Person: <span className="text-accent">513</span></p>
+            <p className="text-right mt-4 text-lg font-semibold text-gray-300">Inpatient Monthly Premium per Person: <span className="text-accent">Rs 513</span></p>
           </CardContent>
         </Card>
 
@@ -95,7 +95,7 @@ export default function IndividualBenefitsPage() {
               </TableBody>
             </Table>
             <div className="text-right mt-4 text-lg font-semibold text-gray-300">
-                Outpatient Monthly Premium per Person: Option 1: <span className="text-accent">638</span>, Option 2: <span className="text-accent">819</span>
+                Outpatient Monthly Premium per Person: Option 1: <span className="text-accent">Rs 638</span>, Option 2: <span className="text-accent">Rs 819</span>
             </div>
           </CardContent>
         </Card>
@@ -147,7 +147,7 @@ export default function IndividualBenefitsPage() {
                     ))}
                 </TableBody>
                 </Table>
-                <p className="text-right mt-4 text-lg font-semibold text-gray-300">Excess per illness: <span className="text-accent">25,000</span></p>
+                <p className="text-right mt-4 text-lg font-semibold text-gray-300">Excess per illness: <span className="text-accent">Rs 25,000</span></p>
             </CardContent>
             </Card>
         </div>
