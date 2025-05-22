@@ -3,8 +3,8 @@
 
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import Image from 'next/image'; // Added import
-import { ShieldCheck, Clock, DollarSign, Users, CheckSquare } from 'lucide-react';
+import Image from 'next/image';
+import { ShieldCheck, Clock, DollarSign, Users, CheckSquare } from 'lucide-react'; // CheckSquare might be unused now
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -15,12 +15,12 @@ if (typeof window !== "undefined") {
 }
 
 const planShowcaseItems = [
-  { title: "Individual Medical Health Insurance", hint: "person health", imgSrc: "https://placehold.co/600x400.png" },
-  { title: "Family Floater Health Insurance", hint: "family outdoors", imgSrc: "https://placehold.co/600x400.png" },
-  { title: "Corporate Health Insurance", hint: "office building", imgSrc: "https://placehold.co/600x400.png" },
-  { title: "Educators Health Insurance", hint: "teacher classroom", imgSrc: "https://placehold.co/600x400.png" },
-  { title: "Prison Officers Health Insurance", hint: "security guard", imgSrc: "https://placehold.co/600x400.png" },
-  { title: "Firefighters Health Insurance", hint: "firefighter action", imgSrc: "https://placehold.co/600x400.png" },
+  { title: "Individual Medical Health Insurance", hint: "person health" },
+  { title: "Family Floater Health Insurance", hint: "family outdoors" },
+  { title: "Corporate Health Insurance", hint: "office building" },
+  { title: "Educators Health Insurance", hint: "teacher classroom" },
+  { title: "Prison Officers Health Insurance", hint: "security guard" },
+  { title: "Firefighters Health Insurance", hint: "firefighter action" },
 ];
 
 
@@ -32,7 +32,7 @@ export default function HomePage() {
   const protectionFeaturesCardsRef = useRef<(HTMLDivElement | null)[]>([]);
   const plansSectionRef = useRef<HTMLElement>(null);
   const plansHeadingRef = useRef<HTMLDivElement>(null);
-  const planShowcaseCardsRef = useRef<(HTMLDivElement | null)[]>([]); // New ref for plan showcase cards
+  const planShowcaseCardsRef = useRef<(HTMLDivElement | null)[]>([]);
   const plansButtonRef = useRef<HTMLDivElement>(null);
 
 
@@ -150,8 +150,8 @@ export default function HomePage() {
           {
             y: 0, opacity: 1, duration: 0.8,
             scrollTrigger: {
-              trigger: plansButtonRef.current, // Ensure this triggers after the showcase cards
-              start: "top 95%", // Adjust as needed
+              trigger: plansButtonRef.current, 
+              start: "top 95%", 
               toggleActions: "play none none none",
             }
           }
@@ -163,17 +163,17 @@ export default function HomePage() {
 
   const protectionFeatures = [
     {
-      icon: <Clock className="h-7 w-7 text-primary" />,
+      icon: <span role="img" aria-label="Medical Support" className="text-2xl">🩺</span>,
       title: "24/7 Medical Support",
       description: "Access medical advice and support anytime you need it.",
     },
     {
-      icon: <Users className="h-7 w-7 text-primary" />,
+      icon: <span role="img" aria-label="Family Coverage" className="text-2xl">👨‍👩‍👧‍👦</span>,
       title: "Comprehensive Family Coverage",
       description: "Plans designed for the unique needs of your entire family.",
     },
     {
-      icon: <DollarSign className="h-7 w-7 text-primary" />,
+      icon: <span role="img" aria-label="Flexible Payment" className="text-2xl">💳</span>,
       title: "Flexible Payment Options",
       description: "Choose payment plans that fit your budget and lifestyle.",
     },
@@ -265,17 +265,10 @@ export default function HomePage() {
               <div 
                 key={item.title} 
                 ref={el => planShowcaseCardsRef.current[index] = el}
-                className="bg-gray-800 rounded-lg shadow-xl overflow-hidden transform transition-all duration-300 hover:scale-105 opacity-0"
+                className="bg-gray-800 rounded-lg shadow-xl overflow-hidden transform transition-all duration-300 hover:scale-105 opacity-0 p-6" // Added padding
               >
-                <Image
-                  src={item.imgSrc}
-                  alt={item.title}
-                  width={600}
-                  height={400}
-                  className="w-full h-48 object-cover"
-                  data-ai-hint={item.hint}
-                />
-                <div className="p-6">
+                {/* Image removed from here */}
+                <div className="p-0"> {/* Adjusted padding */}
                   <h3 className="text-xl font-semibold text-primary mb-2">{item.title}</h3>
                 </div>
               </div>
