@@ -6,10 +6,10 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Search } from 'lucide-react';
-import { plans, type Plan } from '@/lib/plansData.tsx'; 
+import { plans, type Plan } from '@/lib/plansData.tsx';
 import type React from 'react';
 import { useState, useMemo } from 'react';
-import PremiumCalculator from '@/components/PremiumCalculator'; // Import the calculator
+// PremiumCalculator import removed as it's no longer displayed on this page.
 
 export default function PlansPage() {
   const [searchQuery, setSearchQuery] = useState('');
@@ -21,7 +21,7 @@ export default function PlansPage() {
     return plans.filter(plan =>
       plan.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       plan.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      plan.features.some(feature => feature.toLowerCase().includes(searchQuery.toLowerCase()))
+      (plan.features && plan.features.some(feature => feature.toLowerCase().includes(searchQuery.toLowerCase())))
     );
   }, [searchQuery]);
 
@@ -70,18 +70,22 @@ export default function PlansPage() {
                           </CardHeader>
                           <CardContent className="flex-grow p-6">
                               <h4 className="font-semibold mb-2 text-sm text-gray-200">Key Features:</h4>
-                              <ul className="list-disc list-inside space-y-1 text-sm text-gray-400">
+                              {plan.features && plan.features.length > 0 ? (
+                                <ul className="list-disc list-inside space-y-1 text-sm text-gray-400">
                                   {plan.features.map((feature, featureIndex) => (
                                   <li key={featureIndex}>{feature}</li>
                                   ))}
-                              </ul>
+                                </ul>
+                               ) : (
+                                <p className="text-sm text-gray-500">No specific features listed for this plan.</p>
+                               )}
                           </CardContent>
                           <CardFooter>
                             <Button variant="outline" className="w-full border-primary text-primary hover:bg-primary hover:text-primary-foreground hover:brightness-110 hover:shadow-[0_0_8px_hsl(var(--btn-gradient-start))]" asChild>
                               {plan.learnMoreLink ? (
-                                <Link href={plan.learnMoreLink}>View Plan</Link>
+                                <Link href={plan.learnMoreLink}>Table of Benefits</Link>
                               ) : (
-                                <span>Details Unavailable</span> 
+                                <span>Details Unavailable</span>
                               )}
                             </Button>
                           </CardFooter>
@@ -95,12 +99,7 @@ export default function PlansPage() {
               )}
           </div>
       </section>
-      
-      <section className="bg-black text-white py-16">
-        <div className="container mx-auto px-4 max-w-4xl">
-            <PremiumCalculator />
-        </div>
-      </section>
+      {/* Premium Calculator section removed from here */}
     </>
   );
 }
