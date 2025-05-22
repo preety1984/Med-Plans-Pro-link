@@ -1,6 +1,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import FamilyPremiumCalculator from "@/components/FamilyPremiumCalculator";
 
 const inpatientBenefitsFamily = [
   { benefit: "Inpatient Cover", limit1: "500,000", limit2: "500,000" },
@@ -136,7 +137,7 @@ export default function FamilyBenefitsPage() {
         
         <Card className="mb-8 bg-gray-900 border-gray-700">
           <CardHeader>
-            <CardTitle className="text-2xl text-primary">MONTHLY PREMIUM (INPATIENT &amp; OUTPATIENT)</CardTitle>
+            <CardTitle className="text-2xl text-primary">MONTHLY PREMIUM (INPATIENT & OUTPATIENT)</CardTitle>
           </CardHeader>
           <CardContent>
             <Table>
@@ -173,6 +174,10 @@ export default function FamilyBenefitsPage() {
             </ul>
           </CardContent>
         </Card>
+
+        <div className="py-16">
+            <FamilyPremiumCalculator />
+        </div>
 
       </div>
     </div>
