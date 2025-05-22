@@ -23,6 +23,17 @@ const planShowcaseItems = [
   { title: "Firefighters Health Insurance", hint: "firefighter action" },
 ];
 
+const whyChooseUsFeaturesData = [
+    { icon: "☁️", title: "Cloud-Based", description: "Access your plan anytime, anywhere, on any device." },
+    { icon: "📊", title: "Accurate", description: "Automated systems ensure precise calculations and fewer errors." },
+    { icon: "🔄", title: "Always Updated", description: "Stay compliant with real-time automatic updates." },
+    { icon: "👥", title: "Self-Service", description: "Empower employees and managers with easy, direct access." },
+    { icon: "⏱️", title: "Time-Saving", description: "Minimize paperwork—maximize efficiency." },
+    { icon: "🖥️", title: "User-Friendly", description: "Intuitive and easy-to-use interface for all users." },
+    { icon: "🤸", title: "Flexible", description: "Insurance plans that adapt and grow with your changing needs." },
+    { icon: "🛡️", title: "Peace of Mind", description: "Trusted, reliable coverage for you and your loved ones." },
+  ];
+
 
 export default function HomePage() {
   const heroRef = useRef<HTMLDivElement>(null);
@@ -163,32 +174,22 @@ export default function HomePage() {
 
   const protectionFeatures = [
     {
-      icon: <span role="img" aria-label="Medical Support" className="text-2xl">🩺</span>,
+      icon: <span role="img" aria-label="Medical Support" className="text-2xl text-primary">🩺</span>,
       title: "24/7 Medical Support",
       description: "Access medical advice and support anytime you need it.",
     },
     {
-      icon: <span role="img" aria-label="Family Coverage" className="text-2xl">👨‍👩‍👧‍👦</span>,
+      icon: <span role="img" aria-label="Family Coverage" className="text-2xl text-primary">👨‍👩‍👧‍👦</span>,
       title: "Comprehensive Family Coverage",
       description: "Plans designed for the unique needs of your entire family.",
     },
     {
-      icon: <span role="img" aria-label="Flexible Payment" className="text-2xl">💳</span>,
+      icon: <span role="img" aria-label="Flexible Payment" className="text-2xl text-primary">💳</span>,
       title: "Flexible Payment Options",
       description: "Choose payment plans that fit your budget and lifestyle.",
     },
   ];
 
-  const whyChooseUsFeaturesData = [
-    { icon: "☁️", title: "Cloud-Based", description: "Access your plan anytime, anywhere, on any device." },
-    { icon: "📊", title: "Accurate", description: "Automated systems ensure precise calculations and fewer errors." },
-    { icon: "🔄", title: "Always Updated", description: "Stay compliant with real-time automatic updates." },
-    { icon: "👥", title: "Self-Service", description: "Empower employees and managers with easy, direct access." },
-    { icon: "⏱️", title: "Time-Saving", description: "Minimize paperwork—maximize efficiency." },
-    { icon: "🖥️", title: "User-Friendly", description: "Intuitive and easy-to-use interface for all users." },
-    { icon: "🤸", title: "Flexible", description: "Insurance plans that adapt and grow with your changing needs." },
-    { icon: "🛡️", title: "Peace of Mind", description: "Trusted, reliable coverage for you and your loved ones." },
-  ];
 
   return (
     <>
@@ -208,7 +209,7 @@ export default function HomePage() {
             Comprehensive medical insurance solutions for you and your family.
           </p>
           <div className="mt-10 opacity-0">
-             <Button size="lg" asChild className="bg-gradient-to-r from-[hsl(var(--btn-gradient-start))] to-[hsl(var(--btn-gradient-end))] text-primary-foreground hover:from-[hsl(var(--btn-gradient-start-hover))] hover:to-[hsl(var(--btn-gradient-end-hover))] shadow-md hover:shadow-lg rounded-md">
+             <Button size="lg" asChild>
                  <Link href="/plans">Explore Plans</Link>
              </Button>
              <Button size="lg" variant="outline" className="ml-4 bg-transparent border-white text-white hover:bg-white/10 rounded-md" asChild>
@@ -219,13 +220,13 @@ export default function HomePage() {
       </section>
 
       {/* Protecting What Matters Most Section */}
-      <section ref={protectionSectionRef} className="py-16 md:py-24 bg-slate-50 dark:bg-slate-900">
+      <section ref={protectionSectionRef} className="py-16 md:py-24 bg-black text-white">
         <div className="container mx-auto px-4">
           <div ref={protectionHeadingRef} className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4 opacity-0">
+            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4 opacity-0">
               Protecting What Matters Most
             </h2>
-            <p className="text-lg text-muted-foreground max-w-3xl mx-auto opacity-0">
+            <p className="text-lg text-gray-300 max-w-3xl mx-auto opacity-0">
               We understand that your family's health and well-being are your top priorities. Our comprehensive insurance plans are designed to provide complete protection and peace of mind for you and your loved ones.
             </p>
           </div>
@@ -234,13 +235,13 @@ export default function HomePage() {
               <div 
                 key={index} 
                 ref={el => protectionFeaturesCardsRef.current[index] = el} 
-                className="flex flex-col items-center p-6 bg-card rounded-lg shadow-lg hover:shadow-primary/20 transition-shadow opacity-0"
+                className="flex flex-col items-center p-6 bg-gray-900 rounded-lg shadow-lg hover:shadow-primary/20 transition-shadow opacity-0"
               >
                 <div className="p-3 bg-primary/10 rounded-full mb-4">
                   {feature.icon}
                 </div>
-                <h3 className="text-xl font-semibold text-foreground mb-2">{feature.title}</h3>
-                <p className="text-muted-foreground text-sm">{feature.description}</p>
+                <h3 className="text-xl font-semibold text-white mb-2">{feature.title}</h3>
+                <p className="text-gray-400 text-sm">{feature.description}</p>
               </div>
             ))}
           </div>
@@ -265,10 +266,9 @@ export default function HomePage() {
               <div 
                 key={item.title} 
                 ref={el => planShowcaseCardsRef.current[index] = el}
-                className="bg-gray-800 rounded-lg shadow-xl overflow-hidden transform transition-all duration-300 hover:scale-105 opacity-0 p-6" // Added padding
+                className="bg-gray-800 rounded-lg shadow-xl overflow-hidden transform transition-all duration-300 hover:scale-105 opacity-0 p-6"
               >
-                {/* Image removed from here */}
-                <div className="p-0"> {/* Adjusted padding */}
+                <div className="p-0">
                   <h3 className="text-xl font-semibold text-primary mb-2">{item.title}</h3>
                 </div>
               </div>
@@ -276,7 +276,7 @@ export default function HomePage() {
           </div>
 
           <div ref={plansButtonRef} className="opacity-0">
-            <Button size="lg" asChild className="bg-gradient-to-r from-[hsl(var(--btn-gradient-start))] to-[hsl(var(--btn-gradient-end))] text-primary-foreground hover:from-[hsl(var(--btn-gradient-start-hover))] hover:to-[hsl(var(--btn-gradient-end-hover))] shadow-md hover:shadow-lg rounded-md">
+            <Button size="lg" asChild>
               <Link href="/plans">View All Insurance Plans</Link>
             </Button>
           </div>
@@ -316,3 +316,4 @@ export default function HomePage() {
     </>
   );
 }
+
