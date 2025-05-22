@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import Image from 'next/image';
+import Image from 'next/image'; // Added import
 import { ShieldCheck, Clock, DollarSign, Users, CheckSquare } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { gsap } from 'gsap';
@@ -14,6 +14,16 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
+const planShowcaseItems = [
+  { title: "Individual Medical Health Insurance", hint: "person health", imgSrc: "https://placehold.co/600x400.png" },
+  { title: "Family Floater Health Insurance", hint: "family outdoors", imgSrc: "https://placehold.co/600x400.png" },
+  { title: "Corporate Health Insurance", hint: "office building", imgSrc: "https://placehold.co/600x400.png" },
+  { title: "Educators Health Insurance", hint: "teacher classroom", imgSrc: "https://placehold.co/600x400.png" },
+  { title: "Prison Officers Health Insurance", hint: "security guard", imgSrc: "https://placehold.co/600x400.png" },
+  { title: "Firefighters Health Insurance", hint: "firefighter action", imgSrc: "https://placehold.co/600x400.png" },
+];
+
+
 export default function HomePage() {
   const heroRef = useRef<HTMLDivElement>(null);
   const heroContentRef = useRef<HTMLDivElement>(null);
@@ -22,6 +32,7 @@ export default function HomePage() {
   const protectionFeaturesCardsRef = useRef<(HTMLDivElement | null)[]>([]);
   const plansSectionRef = useRef<HTMLElement>(null);
   const plansHeadingRef = useRef<HTMLDivElement>(null);
+  const planShowcaseCardsRef = useRef<(HTMLDivElement | null)[]>([]); // New ref for plan showcase cards
   const plansButtonRef = useRef<HTMLDivElement>(null);
 
 
@@ -115,14 +126,32 @@ export default function HomePage() {
           }
         );
       }
+
+      // Animations for plan showcase cards
+      planShowcaseCardsRef.current.forEach((el, index) => {
+        if (el) {
+          gsap.fromTo(el,
+            { y: 50, opacity: 0 },
+            {
+              y: 0, opacity: 1, duration: 0.6, delay: index * 0.1,
+              scrollTrigger: {
+                trigger: el,
+                start: "top 90%",
+                toggleActions: "play none none none",
+              }
+            }
+          );
+        }
+      });
+
       if (plansButtonRef.current) {
         gsap.fromTo(plansButtonRef.current,
           { y: 50, opacity: 0 },
           {
             y: 0, opacity: 1, duration: 0.8,
             scrollTrigger: {
-              trigger: plansButtonRef.current,
-              start: "top 90%",
+              trigger: plansButtonRef.current, // Ensure this triggers after the showcase cards
+              start: "top 95%", // Adjust as needed
               toggleActions: "play none none none",
             }
           }
@@ -229,9 +258,33 @@ export default function HomePage() {
               Discover tailored health plans for various professions.
             </p>
           </div>
+
+          {/* Plan Showcase Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
+            {planShowcaseItems.map((item, index) => (
+              <div 
+                key={item.title} 
+                ref={el => planShowcaseCardsRef.current[index] = el}
+                className="bg-gray-800 rounded-lg shadow-xl overflow-hidden transform transition-all duration-300 hover:scale-105 opacity-0"
+              >
+                <Image
+                  src={item.imgSrc}
+                  alt={item.title}
+                  width={600}
+                  height={400}
+                  className="w-full h-48 object-cover"
+                  data-ai-hint={item.hint}
+                />
+                <div className="p-6">
+                  <h3 className="text-xl font-semibold text-primary mb-2">{item.title}</h3>
+                </div>
+              </div>
+            ))}
+          </div>
+
           <div ref={plansButtonRef} className="opacity-0">
             <Button size="lg" asChild className="bg-gradient-to-r from-[hsl(var(--btn-gradient-start))] to-[hsl(var(--btn-gradient-end))] text-primary-foreground hover:from-[hsl(var(--btn-gradient-start-hover))] hover:to-[hsl(var(--btn-gradient-end-hover))] shadow-md hover:shadow-lg rounded-md">
-              <Link href="/plans">View Insurance Plans</Link>
+              <Link href="/plans">View All Insurance Plans</Link>
             </Button>
           </div>
         </div>
