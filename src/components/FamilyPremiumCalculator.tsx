@@ -3,7 +3,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { familyPremiumCalculatorSchema, type FamilyPremiumCalculatorFormValues, dependentCategories } from "@/schemas/familyPremiumCalculatorSchema";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,7 +21,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { useToast } from "@/hooks/use-toast";
 import { Separator } from "@/components/ui/separator";
 
-// Data from family-benefits page, with "Denendent" typo corrected
 const rawMonthlyPremiums = [
   { category: "Main Member", option1: "1,875", option2: "2,625" },
   { category: "Main Member + 1 Dependent", option1: "2,625", option2: "3,675" },
@@ -42,42 +41,36 @@ const familyPremiumsData = rawMonthlyPremiums.map(item => ({
 export default function FamilyPremiumCalculator() {
   const { toast } = useToast();
   const [calculatedPremium, setCalculatedPremium] = useState(0);
+  const [showFamilySummary, setShowFamilySummary] = useState(false);
 
   const form = useForm<FamilyPremiumCalculatorFormValues>({
     resolver: zodResolver(familyPremiumCalculatorSchema),
     defaultValues: {
-      // dependentCategory: undefined, // Let Zod handle required error
-      // planPackage: undefined, // Let Zod handle required error
+      dependentCategory: undefined, 
+      planPackage: undefined, 
     },
   });
 
-  const dependentCategory = form.watch("dependentCategory");
-  const planPackage = form.watch("planPackage");
-
-  useEffect(() => {
-    if (dependentCategory && planPackage) {
-      const selectedPremiumData = familyPremiumsData.find(p => p.category === dependentCategory);
-      if (selectedPremiumData) {
-        const premium = planPackage === 'option1' ? selectedPremiumData.option1 : selectedPremiumData.option2;
-        setCalculatedPremium(premium);
-      } else {
-        setCalculatedPremium(0);
-      }
-    } else {
-      setCalculatedPremium(0);
-    }
-  }, [dependentCategory, planPackage]);
-
   function onSubmit(values: FamilyPremiumCalculatorFormValues) {
+    let currentPremium = 0;
+    if (values.dependentCategory && values.planPackage) {
+      const selectedPremiumData = familyPremiumsData.find(p => p.category === values.dependentCategory);
+      if (selectedPremiumData) {
+        currentPremium = values.planPackage === 'option1' ? selectedPremiumData.option1 : selectedPremiumData.option2;
+      }
+    }
+    setCalculatedPremium(currentPremium);
+    setShowFamilySummary(true);
+
     toast({
       title: "Family Premium Calculation Summary",
       description: (
         <pre className="mt-2 w-[340px] rounded-md bg-slate-950 p-4">
-          <code className="text-white">{JSON.stringify({ ...values, totalPremium: calculatedPremium }, null, 2)}</code>
+          <code className="text-white">{JSON.stringify({ ...values, totalPremium: currentPremium }, null, 2)}</code>
         </pre>
       ),
     });
-    console.log({ ...values, totalPremium: calculatedPremium });
+    console.log({ ...values, totalPremium: currentPremium });
   }
 
   return (
@@ -86,7 +79,6 @@ export default function FamilyPremiumCalculator() {
         <CardTitle className="text-3xl font-bold text-center text-primary">Family Scheme Premium Calculator</CardTitle>
         <CardDescription className="text-center text-gray-400 pt-2">
           Select your family size and plan package to see an estimated monthly premium.
-          This premium includes Inpatient, Outpatient, and compulsory Catastrophe Level 1 cover.
         </CardDescription>
       </CardHeader>
       <CardContent className="grid md:grid-cols-2 gap-8 p-6">
@@ -161,27 +153,29 @@ export default function FamilyPremiumCalculator() {
           </form>
         </Form>
 
-        <div className="space-y-6 bg-gray-800 p-6 rounded-lg border border-gray-700">
-          <h3 className="text-2xl font-semibold text-primary">Premium Summary</h3>
-          <div className="space-y-3">
-            <div className="flex justify-between">
-              <span>Family Size:</span>
-              <span>{form.getValues("dependentCategory") || "Not selected"}</span>
+        {showFamilySummary && (
+            <div className="space-y-6 bg-gray-800 p-6 rounded-lg border border-gray-700">
+            <h3 className="text-2xl font-semibold text-primary">Premium Summary</h3>
+            <div className="space-y-3">
+                <div className="flex justify-between">
+                <span>Family Size:</span>
+                <span>{form.getValues("dependentCategory") || "Not selected"}</span>
+                </div>
+                <div className="flex justify-between">
+                <span>Plan Package:</span>
+                <span>{form.getValues("planPackage") ? `Option ${form.getValues("planPackage")?.replace('option', '')}` : "Not selected"}</span>
+                </div>
+                <Separator className="my-4 bg-gray-600" />
+                <div className="flex justify-between text-xl font-bold text-accent">
+                <span>Estimated Total Monthly Premium:</span>
+                <span>Rs {calculatedPremium.toLocaleString()}</span>
+                </div>
+                <p className="text-xs text-gray-400 mt-2">
+                Premium excludes an annual policy fee of Rs 200.
+                </p>
             </div>
-            <div className="flex justify-between">
-              <span>Plan Package:</span>
-              <span>{form.getValues("planPackage") ? `Option ${form.getValues("planPackage")?.replace('option', '')}` : "Not selected"}</span>
             </div>
-            <Separator className="my-4 bg-gray-600" />
-            <div className="flex justify-between text-xl font-bold text-accent">
-              <span>Estimated Total Monthly Premium:</span>
-              <span>Rs {calculatedPremium.toLocaleString()}</span>
-            </div>
-            <p className="text-xs text-gray-400 mt-2">
-              This premium includes Inpatient, Outpatient, and compulsory Catastrophe Level 1 cover as per the selected package. Premium excludes an annual policy fee of Rs 200.
-            </p>
-          </div>
-        </div>
+        )}
       </CardContent>
     </Card>
   );

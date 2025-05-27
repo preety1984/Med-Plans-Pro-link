@@ -3,7 +3,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { premiumCalculatorSchema, type PremiumCalculatorFormValues } from "@/schemas/premiumCalculatorSchema";
 import { Button } from "@/components/ui/button";
 import {
@@ -41,6 +41,7 @@ export default function PremiumCalculator() {
     catastropheLevel3: 0,
     total: 0,
   });
+  const [showSummary, setShowSummary] = useState(false);
 
   const form = useForm<PremiumCalculatorFormValues>({
     resolver: zodResolver(premiumCalculatorSchema),
@@ -52,31 +53,27 @@ export default function PremiumCalculator() {
     },
   });
 
-  const numberOfPersons = form.watch("numberOfPersons");
-  const outpatientOption = form.watch("outpatientOption");
-  const catastropheLevel2 = form.watch("catastropheLevel2");
-  const catastropheLevel3 = form.watch("catastropheLevel3");
-
-  useEffect(() => {
-    if (numberOfPersons < 1 || isNaN(numberOfPersons)) { // Added isNaN check for robustness
+  function onSubmit(values: PremiumCalculatorFormValues) {
+    if (values.numberOfPersons < 1 || isNaN(values.numberOfPersons)) {
         setCalculatedCosts({ inpatient: 0, outpatient: 0, catastropheLevel1: 0, catastropheLevel2: 0, catastropheLevel3: 0, total: 0 });
+        setShowSummary(true); // Still show summary, but it will reflect zero costs
         return;
     }
 
-    const numPersons = Number(numberOfPersons); // Ensure it's a number
+    const numPersons = Number(values.numberOfPersons);
 
     const inpatientCost = numPersons * PREMIUMS.inpatient;
     const catastropheLevel1Cost = numPersons * PREMIUMS.catastropheLevel1;
 
     let outpatientCost = 0;
-    if (outpatientOption === "option1") {
+    if (values.outpatientOption === "option1") {
       outpatientCost = numPersons * PREMIUMS.outpatientOption1;
-    } else if (outpatientOption === "option2") {
+    } else if (values.outpatientOption === "option2") {
       outpatientCost = numPersons * PREMIUMS.outpatientOption2;
     }
 
-    const catastropheLevel2Cost = catastropheLevel2 ? numPersons * PREMIUMS.catastropheLevel2 : 0;
-    const catastropheLevel3Cost = catastropheLevel3 ? numPersons * PREMIUMS.catastropheLevel3 : 0;
+    const catastropheLevel2Cost = values.catastropheLevel2 ? numPersons * PREMIUMS.catastropheLevel2 : 0;
+    const catastropheLevel3Cost = values.catastropheLevel3 ? numPersons * PREMIUMS.catastropheLevel3 : 0;
 
     const totalCost = inpatientCost + outpatientCost + catastropheLevel1Cost + catastropheLevel2Cost + catastropheLevel3Cost;
 
@@ -89,18 +86,17 @@ export default function PremiumCalculator() {
       total: totalCost,
     });
 
-  }, [numberOfPersons, outpatientOption, catastropheLevel2, catastropheLevel3]);
+    setShowSummary(true);
 
-  function onSubmit(values: PremiumCalculatorFormValues) {
     toast({
       title: "Premium Calculation Summary",
       description: (
         <pre className="mt-2 w-[340px] rounded-md bg-slate-950 p-4">
-          <code className="text-white">{JSON.stringify({ ...values, totalPremium: calculatedCosts.total }, null, 2)}</code>
+          <code className="text-white">{JSON.stringify({ ...values, totalPremium: totalCost }, null, 2)}</code>
         </pre>
       ),
     });
-    console.log({ ...values, totalPremium: calculatedCosts.total });
+    console.log({ ...values, totalPremium: totalCost });
   }
 
   return (
@@ -146,7 +142,7 @@ export default function PremiumCalculator() {
                     <FormControl>
                     <RadioGroup
                         onValueChange={field.onChange}
-                        value={field.value} // Changed from defaultValue to value
+                        value={field.value} 
                         className="flex flex-col space-y-1"
                     >
                         <FormItem className="flex items-center space-x-3 space-y-0">
@@ -233,44 +229,55 @@ export default function PremiumCalculator() {
             </form>
         </Form>
 
-        <div className="space-y-6 bg-gray-800 p-6 rounded-lg border border-gray-700">
-            <h3 className="text-2xl font-semibold text-primary">Premium Summary</h3>
-            <div className="space-y-3">
-            <div className="flex justify-between">
-                <span>Number of Persons:</span>
-                <span>{form.getValues("numberOfPersons") >= 1 ? form.getValues("numberOfPersons") : 0}</span>
-            </div>
-            <Separator className="bg-gray-700" />
-            <p className="font-medium text-gray-300">Compulsory Covers:</p>
-            <div className="flex justify-between text-sm">
-                <span>Inpatient Cover:</span>
-                <span>Rs {calculatedCosts.inpatient.toLocaleString()}</span>
-            </div>
-            <div className="flex justify-between text-sm">
-                <span>Catastrophe Cover Level 1:</span>
-                <span>Rs {calculatedCosts.catastropheLevel1.toLocaleString()}</span>
-            </div>
-            <Separator className="bg-gray-700" />
-            <p className="font-medium text-gray-300">Optional Covers:</p>
+        {showSummary && (
+            <div className="space-y-6 bg-gray-800 p-6 rounded-lg border border-gray-700">
+                <h3 className="text-2xl font-semibold text-primary">Premium Summary</h3>
+                <div className="space-y-3">
+                <div className="flex justify-between">
+                    <span>Number of Persons:</span>
+                    <span>{form.getValues("numberOfPersons") >= 1 ? form.getValues("numberOfPersons") : 0}</span>
+                </div>
+                <Separator className="bg-gray-700" />
+                <p className="font-medium text-gray-300">Compulsory Covers:</p>
                 <div className="flex justify-between text-sm">
-                <span>Outpatient Cover:</span>
-                <span>Rs {calculatedCosts.outpatient.toLocaleString()}</span>
-            </div>
+                    <span>Inpatient Cover:</span>
+                    <span>Rs {calculatedCosts.inpatient.toLocaleString()}</span>
+                </div>
                 <div className="flex justify-between text-sm">
-                <span>Catastrophe Cover Level 2:</span>
-                <span>Rs {calculatedCosts.catastropheLevel2.toLocaleString()}</span>
+                    <span>Catastrophe Cover Level 1:</span>
+                    <span>Rs {calculatedCosts.catastropheLevel1.toLocaleString()}</span>
+                </div>
+                <Separator className="bg-gray-700" />
+                <p className="font-medium text-gray-300">Optional Covers:</p>
+                    {form.getValues("outpatientOption") !== "none" && (
+                        <div className="flex justify-between text-sm">
+                            <span>Outpatient Cover ({form.getValues("outpatientOption")?.replace('option', 'Option ')}):</span>
+                            <span>Rs {calculatedCosts.outpatient.toLocaleString()}</span>
+                        </div>
+                    )}
+                    {form.getValues("catastropheLevel2") && (
+                        <div className="flex justify-between text-sm">
+                        <span>Catastrophe Cover Level 2:</span>
+                        <span>Rs {calculatedCosts.catastropheLevel2.toLocaleString()}</span>
+                        </div>
+                    )}
+                    {form.getValues("catastropheLevel3") && (
+                        <div className="flex justify-between text-sm">
+                        <span>Catastrophe Cover Level 3:</span>
+                        <span>Rs {calculatedCosts.catastropheLevel3.toLocaleString()}</span>
+                        </div>
+                    )}
+                    {(form.getValues("outpatientOption") === "none" && !form.getValues("catastropheLevel2") && !form.getValues("catastropheLevel3")) && (
+                         <p className="text-sm text-gray-500">No optional covers selected.</p>
+                    )}
+                <Separator className="my-4 bg-gray-600" />
+                <div className="flex justify-between text-xl font-bold text-accent">
+                    <span>Estimated Total Monthly Premium:</span>
+                    <span>Rs {calculatedCosts.total.toLocaleString()}</span>
+                </div>
+                </div>
             </div>
-                <div className="flex justify-between text-sm">
-                <span>Catastrophe Cover Level 3:</span>
-                <span>Rs {calculatedCosts.catastropheLevel3.toLocaleString()}</span>
-            </div>
-            <Separator className="my-4 bg-gray-600" />
-            <div className="flex justify-between text-xl font-bold text-accent">
-                <span>Estimated Total Monthly Premium:</span>
-                <span>Rs {calculatedCosts.total.toLocaleString()}</span>
-            </div>
-            </div>
-        </div>
+        )}
         </CardContent>
     </Card>
   );
