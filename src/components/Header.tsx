@@ -19,6 +19,7 @@ import {
   DialogTitle,
   DialogClose,
   DialogFooter,
+  DialogTrigger, // Added DialogTrigger import
 } from '@/components/ui/dialog';
 import {
   Tabs,
@@ -134,7 +135,7 @@ export default function Header() {
     <header className="sticky top-0 z-50 w-full border-b bg-black border-gray-800">
       <div className="container mx-auto px-4 flex h-14 items-center">
         <Link href="/" className="flex items-center group mr-auto">
-          <span role="img" aria-label="Medical symbol" className="text-2xl text-primary mr-2">⚕️</span>
+           <span role="img" aria-label="Medical symbol" className="text-2xl text-primary mr-2">⚕️</span>
           <VisuallyHidden>
             <span className="font-bold sm:inline-block text-white transition-colors group-hover:text-accent group-hover:drop-shadow-[0_0_8px_hsl(var(--accent))] text-xl">
               MediCare Finder
