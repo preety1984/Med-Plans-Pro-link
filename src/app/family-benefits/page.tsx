@@ -46,7 +46,7 @@ export default function FamilyBenefitsPage() {
       <div className="container mx-auto px-4">
         <header className="text-center mb-10">
           <h1 className="text-4xl font-bold text-primary mb-2">TABLE OF BENEFITS 2024-2025</h1>
-          <p className="text-2xl font-semibold text-gray-300">FAMILY SCHEME</p>
+          <p className="text-2xl font-semibold text-gray-300">FAMILY MEMBERSHIP</p>
         </header>
 
         <Card className="mb-8 bg-gray-900 border-gray-700">
