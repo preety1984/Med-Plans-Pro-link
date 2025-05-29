@@ -18,10 +18,36 @@ import {
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
-import { renewalFormSchema, type RenewalFormValues } from "@/schemas/renewalFormSchema"; // Using the more comprehensive schema
+import { renewalFormSchema, type RenewalFormValues } from "@/schemas/renewalFormSchema";
 import { plans } from '@/lib/plansData';
 import { ArrowLeft } from "lucide-react";
+
+// Premium data (can be moved to a separate file if it grows)
+const PREMIUMS_INDIVIDUAL = {
+  inpatient: 513,
+  outpatientOption1: 638,
+  outpatientOption2: 819,
+  catastropheLevel1: 400,
+};
+
+const individualOption1Total = PREMIUMS_INDIVIDUAL.inpatient + PREMIUMS_INDIVIDUAL.outpatientOption1 + PREMIUMS_INDIVIDUAL.catastropheLevel1;
+const individualOption2Total = PREMIUMS_INDIVIDUAL.inpatient + PREMIUMS_INDIVIDUAL.outpatientOption2 + PREMIUMS_INDIVIDUAL.catastropheLevel1;
+
+const individualPremiumsTableData = [
+  { category: "Per Person (Incl. Inpatient, Outpatient, Cat. Lvl 1)", option1: `Rs ${individualOption1Total.toLocaleString()}`, option2: `Rs ${individualOption2Total.toLocaleString()}` },
+];
+
+const monthlyPremiumFamily = [
+  { category: "Main Member", option1: "Rs 1,875", option2: "Rs 2,625" },
+  { category: "Main Member + 1 Dependent", option1: "Rs 2,625", option2: "Rs 3,675" },
+  { category: "Main Member + 2 Dependents", option1: "Rs 3,000", option2: "Rs 4,200" },
+  { category: "Main Member + 3 Dependents", option1: "Rs 3,750", option2: "Rs 5,250" },
+  { category: "Main Member + 4 Dependents", option1: "Rs 4,031", option2: "Rs 5,644" },
+  { category: "Main Member + 5 Dependents", option1: "Rs 4,125", option2: "Rs 5,775" },
+];
+
 
 export default function HealthRenewalPage() {
   const router = useRouter();
@@ -35,15 +61,17 @@ export default function HealthRenewalPage() {
       address: "",
       email: "",
       phoneNumber: "",
-      planSelection: "", // No default plan selected for general renewal
+      planSelection: "",
+      premiumSummaryType: undefined,
     },
   });
+
+  const selectedPremiumSummaryType = form.watch("premiumSummaryType");
 
   async function onSubmit(values: RenewalFormValues) {
     setIsSubmitting(true);
     console.log("General Health Renewal Form Values:", values);
 
-    // Simulate submission
     await new Promise(resolve => setTimeout(resolve, 1000));
 
     toast({
@@ -144,6 +172,85 @@ export default function HealthRenewalPage() {
                     </FormItem>
                   )}
                 />
+
+                <FormField
+                  control={form.control}
+                  name="premiumSummaryType"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Premium Summary Type</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value} value={field.value || undefined}>
+                        <FormControl>
+                          <SelectTrigger className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary">
+                            <SelectValue placeholder="Select summary type to view" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent className="bg-gray-800 text-white border-gray-700">
+                          <SelectItem value="individual" className="hover:bg-gray-700 focus:bg-gray-700">Individual Membership</SelectItem>
+                          <SelectItem value="family" className="hover:bg-gray-700 focus:bg-gray-700">Family Scheme</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                {selectedPremiumSummaryType === "individual" && (
+                  <Card className="bg-gray-800 border-gray-700 mt-4">
+                    <CardHeader>
+                      <CardTitle className="text-xl text-primary">Individual Membership Premiums</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead className="text-gray-300">Category</TableHead>
+                            <TableHead className="text-right text-gray-300">Option 1 Monthly</TableHead>
+                            <TableHead className="text-right text-gray-300">Option 2 Monthly</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {individualPremiumsTableData.map((item, index) => (
+                            <TableRow key={index} className="border-gray-700">
+                              <TableCell className="text-gray-400">{item.category}</TableCell>
+                              <TableCell className="text-right text-gray-400">{item.option1}</TableCell>
+                              <TableCell className="text-right text-gray-400">{item.option2}</TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </CardContent>
+                  </Card>
+                )}
+
+                {selectedPremiumSummaryType === "family" && (
+                  <Card className="bg-gray-800 border-gray-700 mt-4">
+                    <CardHeader>
+                      <CardTitle className="text-xl text-primary">Family Scheme Premiums</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead className="text-gray-300">Category</TableHead>
+                            <TableHead className="text-right text-gray-300">Option 1 Monthly</TableHead>
+                            <TableHead className="text-right text-gray-300">Option 2 Monthly</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {monthlyPremiumFamily.map((item, index) => (
+                            <TableRow key={index} className="border-gray-700">
+                              <TableCell className="text-gray-400">{item.category}</TableCell>
+                              <TableCell className="text-right text-gray-400">{item.option1}</TableCell>
+                              <TableCell className="text-right text-gray-400">{item.option2}</TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </CardContent>
+                  </Card>
+                )}
+
                 <Button type="submit" className="w-full bg-gradient-to-r from-[hsl(var(--btn-gradient-start))] to-[hsl(var(--btn-gradient-end))] text-primary-foreground hover:from-[hsl(var(--btn-gradient-start-hover))] hover:to-[hsl(var(--btn-gradient-end-hover))] shadow-md hover:shadow-lg rounded-md" size="lg" disabled={isSubmitting}>
                   {isSubmitting ? "Submitting..." : "Submit Renewal Application"}
                 </Button>

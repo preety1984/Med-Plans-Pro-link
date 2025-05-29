@@ -20,6 +20,7 @@ export const renewalFormSchema = z.object({
   planSelection: z.string().refine(value => planIds.includes(value), {
     message: "Please select a valid plan.",
   }),
+  premiumSummaryType: z.enum(["individual", "family"]).optional(),
 });
 
 export type RenewalFormValues = z.infer<typeof renewalFormSchema>;
