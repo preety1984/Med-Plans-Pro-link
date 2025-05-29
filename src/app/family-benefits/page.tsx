@@ -167,10 +167,9 @@ export default function FamilyBenefitsPage() {
           </CardHeader>
           <CardContent>
             <ul className="list-decimal list-inside space-y-2 text-gray-400">
-              <li>Inpatient cover is compulsory.</li>
-              <li>Outpatient cover is optional. Member may choose either Option 1 or Option 2.</li>
-              <li>Level 1 of the Catastrophe cover is compulsory.</li>
+              <li>Benefits are Shared among family members</li>
               <li>Premium excludes an annual policy fee of Rs 200.</li>
+              <li>Terms and conditions are as per policy wordings</li>
             </ul>
           </CardContent>
         </Card>
