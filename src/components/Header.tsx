@@ -8,7 +8,7 @@ import {
   Sheet,
   SheetContent,
   SheetHeader,
-  SheetTitle,
+  SheetTitle, // SheetTitle is for the Sheet component itself
   SheetTrigger,
 } from '@/components/ui/sheet';
 import {
@@ -16,10 +16,10 @@ import {
   DialogContent,
   DialogDescription,
   DialogHeader,
-  DialogTitle,
   DialogClose,
   DialogFooter,
-  DialogTrigger, // Added DialogTrigger import
+  DialogTrigger, // Ensured DialogTrigger is imported
+  DialogTitle,   // Ensured DialogTitle is imported
 } from '@/components/ui/dialog';
 import {
   Tabs,
@@ -43,12 +43,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Menu, Hospital } from 'lucide-react';
+import { Menu } from 'lucide-react'; // Removed Hospital icon as it's not used here
 import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import React, { useState }
-from 'react';
+import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useToast } from "@/hooks/use-toast";
 
@@ -95,7 +94,7 @@ export default function Header() {
 
   async function onLoginSubmit(values: LoginValues) {
     setIsLoginSubmitting(true);
-    await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate API call
+    await new Promise(resolve => setTimeout(resolve, 1000)); 
 
     if (values.email === "admin@example.com" && values.password === "password") {
       toast({
@@ -103,7 +102,7 @@ export default function Header() {
         description: "Redirecting to plans...",
         variant: "default",
       });
-      setIsModalOpen(false); // Close modal on success
+      setIsModalOpen(false); 
       router.push('/plans');
     } else {
       toast({
@@ -117,7 +116,7 @@ export default function Header() {
 
   async function onRegisterSubmit(values: ModalRegisterFormValues) {
     setIsRegisterSubmitting(true);
-    await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate API call
+    await new Promise(resolve => setTimeout(resolve, 1000)); 
     
     console.log("Simulated registration data:", values);
     toast({
@@ -125,7 +124,7 @@ export default function Header() {
       description: "Your account has been created. Redirecting to plans...",
       variant: "default",
     });
-    setIsModalOpen(false); // Close modal on success
+    setIsModalOpen(false); 
     registerForm.reset();
     router.push('/plans');
     setIsRegisterSubmitting(false);
@@ -136,11 +135,9 @@ export default function Header() {
       <div className="container mx-auto px-4 flex h-14 items-center">
         <Link href="/" className="flex items-center group mr-auto">
            <span role="img" aria-label="Medical symbol" className="text-2xl text-primary mr-2">⚕️</span>
-          <VisuallyHidden>
-            <span className="font-bold sm:inline-block text-white transition-colors group-hover:text-accent group-hover:drop-shadow-[0_0_8px_hsl(var(--accent))] text-xl">
+           <span className="font-bold sm:inline-block text-white transition-colors group-hover:text-accent group-hover:drop-shadow-[0_0_8px_hsl(var(--accent))] text-xl">
               MediCare Finder
-            </span>
-          </VisuallyHidden>
+           </span>
         </Link>
 
         <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
@@ -371,15 +368,12 @@ export default function Header() {
             </SheetTrigger>
             <SheetContent side="left" className="pr-0 w-[250px] sm:w-[300px] bg-black text-white border-gray-800">
               <SheetHeader className="mb-6 text-left pl-6 pt-6">
-                <SheetTitle>
-                  <VisuallyHidden>Mobile Navigation Menu</VisuallyHidden>
+                <SheetTitle> {/* SheetTitle for the mobile menu title */}
                   <Link href="/" className="flex items-center group">
                      <span role="img" aria-label="Medical symbol" className="text-2xl text-primary mr-2">⚕️</span>
-                    <VisuallyHidden>
                       <span className="font-bold text-white transition-colors group-hover:text-accent group-hover:drop-shadow-[0_0_8px_hsl(var(--accent))] text-xl">
                         MediCare Finder
                       </span>
-                    </VisuallyHidden>
                   </Link>
                 </SheetTitle>
               </SheetHeader>
@@ -399,7 +393,6 @@ export default function Header() {
                       Login
                     </Button>
                   </DialogTrigger>
-                  {/* DialogContent for mobile login/register can be the same as desktop or a simplified version */}
                    <DialogContent className="sm:max-w-[425px] bg-gray-900 border-gray-700 text-white">
                     <DialogHeader>
                         <DialogTitle className="text-primary text-center text-2xl">Welcome</DialogTitle>
@@ -450,7 +443,6 @@ export default function Header() {
                         <TabsContent value="register" className="pt-6">
                          <Form {...registerForm}>
                             <form onSubmit={registerForm.handleSubmit(onRegisterSubmit)} className="space-y-4">
-                            {/* Replicated Register Form Fields for Mobile Dialog */}
                             <div className="grid grid-cols-2 gap-4">
                                 <FormField control={registerForm.control} name="firstName" render={({ field }) => ( <FormItem><FormLabel>First Name</FormLabel><FormControl><Input placeholder="John" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" /></FormControl><FormMessage /></FormItem>)} />
                                 <FormField control={registerForm.control} name="lastName" render={({ field }) => ( <FormItem><FormLabel>Last Name</FormLabel><FormControl><Input placeholder="Doe" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" /></FormControl><FormMessage /></FormItem>)} />
