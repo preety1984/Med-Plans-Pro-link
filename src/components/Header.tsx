@@ -8,7 +8,7 @@ import {
   Sheet,
   SheetContent,
   SheetHeader,
-  SheetTitle, // SheetTitle is for the Sheet component itself
+  SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
 import {
@@ -18,8 +18,8 @@ import {
   DialogHeader,
   DialogClose,
   DialogFooter,
-  DialogTrigger, // Ensured DialogTrigger is imported
-  DialogTitle,   // Ensured DialogTitle is imported
+  DialogTrigger, // Ensured DialogTrigger is explicitly imported
+  DialogTitle,   // Ensured DialogTitle is explicitly imported
 } from '@/components/ui/dialog';
 import {
   Tabs,
@@ -43,7 +43,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Menu } from 'lucide-react'; // Removed Hospital icon as it's not used here
+import { Menu } from 'lucide-react';
 import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -57,6 +57,7 @@ import { modalRegisterFormSchema, type ModalRegisterFormValues } from "@/schemas
 
 const navLinks = [
   { href: '/', label: 'Home' },
+  { href: '/why-choose-us', label: 'Why Choose Us' },
   { href: '/plans', label: 'Plans' },
   { href: '/health-renewal', label: 'Renew' },
   { href: '/contact', label: 'Contact Us' },
@@ -135,7 +136,7 @@ export default function Header() {
       <div className="container mx-auto px-4 flex h-14 items-center">
         <Link href="/" className="flex items-center group mr-auto">
            <span role="img" aria-label="Medical symbol" className="text-2xl text-primary mr-2">⚕️</span>
-           <span className="font-bold sm:inline-block text-white transition-colors group-hover:text-accent group-hover:drop-shadow-[0_0_8px_hsl(var(--accent))] text-xl">
+           <span className="font-bold sm:inline-block text-white transition-colors group-hover:text-accent hover:drop-shadow-[0_0_8px_hsl(var(--accent))] text-xl">
               MediCare Finder
            </span>
         </Link>
@@ -368,7 +369,7 @@ export default function Header() {
             </SheetTrigger>
             <SheetContent side="left" className="pr-0 w-[250px] sm:w-[300px] bg-black text-white border-gray-800">
               <SheetHeader className="mb-6 text-left pl-6 pt-6">
-                <SheetTitle> {/* SheetTitle for the mobile menu title */}
+                <SheetTitle> 
                   <Link href="/" className="flex items-center group">
                      <span role="img" aria-label="Medical symbol" className="text-2xl text-primary mr-2">⚕️</span>
                       <span className="font-bold text-white transition-colors group-hover:text-accent group-hover:drop-shadow-[0_0_8px_hsl(var(--accent))] text-xl">
@@ -478,3 +479,4 @@ export default function Header() {
     </header>
   );
 }
+
