@@ -88,14 +88,6 @@ export default function PremiumCalculator() {
 
     setShowSummary(true);
 
-    toast({
-      title: "Premium Calculation Summary",
-      description: (
-        <pre className="mt-2 w-[340px] rounded-md bg-slate-950 p-4">
-          <code className="text-white">{JSON.stringify({ ...values, totalPremium: totalCost }, null, 2)}</code>
-        </pre>
-      ),
-    });
     console.log({ ...values, totalPremium: totalCost });
   }
 
