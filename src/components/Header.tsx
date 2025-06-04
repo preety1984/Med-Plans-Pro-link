@@ -18,8 +18,8 @@ import {
   DialogHeader,
   DialogClose,
   DialogFooter,
-  DialogTrigger, // Ensured DialogTrigger is explicitly imported
-  DialogTitle,   // Ensured DialogTitle is explicitly imported
+  DialogTrigger,
+  DialogTitle,
 } from '@/components/ui/dialog';
 import {
   Tabs,
@@ -57,7 +57,6 @@ import { modalRegisterFormSchema, type ModalRegisterFormValues } from "@/schemas
 
 const navLinks = [
   { href: '/', label: 'Home' },
-  { href: '/why-choose-us', label: 'Why Choose Us' },
   { href: '/plans', label: 'Plans' },
   { href: '/health-renewal', label: 'Renew' },
   { href: '/contact', label: 'Contact Us' },

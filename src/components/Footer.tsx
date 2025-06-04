@@ -53,7 +53,6 @@ export default function Footer() {
             <h4 className="font-semibold mb-3 text-gray-200">Quick Links</h4>
             <ul className="space-y-2 text-sm">
                <li><Link href="/" className="hover:text-white">Home</Link></li>
-               <li><Link href="/why-choose-us" className="hover:text-white">Why Choose Us</Link></li>
               <li><Link href="/plans" className="hover:text-white">Plans</Link></li>
               <li><Link href="/health-renewal" className="hover:text-white">Renew</Link></li>
             </ul>
