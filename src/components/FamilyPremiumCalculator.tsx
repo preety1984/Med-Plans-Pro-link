@@ -50,7 +50,7 @@ export default function FamilyPremiumCalculator() {
 
   function onSubmit(values: FamilyPremiumCalculatorFormValues) {
     let currentPremium = 0;
-    const fixedDependentCategory = "Main Member"; // Family size is now fixed
+    const fixedDependentCategory = "Main Member"; 
 
     if (values.planPackage) {
       const selectedPremiumData = familyPremiumsData.find(p => p.category === fixedDependentCategory);
@@ -67,116 +67,109 @@ export default function FamilyPremiumCalculator() {
   return (
     <Card className="bg-gray-900 border-gray-700 text-white shadow-2xl w-full">
       <CardHeader>
-        <CardTitle className="text-3xl font-bold text-center text-primary">Family Scheme Premium Calculator & Table</CardTitle>
+        <CardTitle className="text-3xl font-bold text-center text-primary">Family Scheme Premium Calculator</CardTitle>
         <CardDescription className="text-center text-gray-400 pt-2">
-          Select your plan package to estimate the monthly premium for a Main Member. Refer to the table for all family sizes.
+          Select a plan package (Option 1 or Option 2) for the 'Main Member' directly from the table below.
+          The calculated premium will be for the 'Main Member'. Other rows are for informational purposes.
         </CardDescription>
       </CardHeader>
-      <CardContent className="grid md:grid-cols-2 gap-8 p-6 items-start">
-        <div>
-          <h3 className="text-2xl font-semibold text-primary mb-4">Monthly Premium Table</h3>
-          <Table>
-            <TableHeader>
-              <TableRow className="border-gray-700">
-                <TableHead className="text-gray-300">CATEGORY</TableHead>
-                <TableHead className="text-right text-gray-300">Option 1 (Rs)</TableHead>
-                <TableHead className="text-right text-gray-300">Option 2 (Rs)</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rawMonthlyPremiums.map((item, index) => (
-                <TableRow key={index} className="border-gray-700">
-                  <TableCell className="text-gray-400">{item.category}</TableCell>
-                  <TableCell className="text-right text-gray-400">{item.option1}</TableCell>
-                  <TableCell className="text-right text-gray-400">{item.option2}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-           <p className="text-xs text-gray-500 mt-2 text-right">Premiums exclude an annual policy fee of Rs 200.</p>
-        </div>
-
-        <div>
-          <h3 className="text-2xl font-semibold text-primary mb-4">Calculator for Main Member</h3>
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-              
-              <div className="space-y-2">
-                <FormLabel>Family Size</FormLabel>
-                <p className="text-gray-300">Main Member</p>
-                <FormDescription>
-                  This calculator is configured for the "Main Member" family size.
-                </FormDescription>
-              </div>
-
+      <CardContent className="p-6">
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+            <div>
+              <h3 className="text-2xl font-semibold text-primary mb-4">Monthly Premium Table</h3>
               <FormField
                 control={form.control}
                 name="planPackage"
                 render={({ field }) => (
-                  <FormItem className="space-y-3">
-                    <FormLabel>Plan Package</FormLabel>
-                    <FormControl>
-                      <RadioGroup
-                        onValueChange={field.onChange}
-                        value={field.value}
-                        className="flex flex-col space-y-1"
-                      >
-                        <FormItem className="flex items-center space-x-3 space-y-0">
-                          <FormControl>
-                            <RadioGroupItem value="option1" id="fam-pkg-opt1" className="border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground" />
-                          </FormControl>
-                          <FormLabel htmlFor="fam-pkg-opt1" className="font-normal cursor-pointer">
-                            Option 1 Package
-                          </FormLabel>
-                        </FormItem>
-                        <FormItem className="flex items-center space-x-3 space-y-0">
-                          <FormControl>
-                            <RadioGroupItem value="option2" id="fam-pkg-opt2" className="border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground" />
-                          </FormControl>
-                          <FormLabel htmlFor="fam-pkg-opt2" className="font-normal cursor-pointer">
-                            Option 2 Package
-                          </FormLabel>
-                        </FormItem>
-                      </RadioGroup>
-                    </FormControl>
-                    <FormDescription>
-                      Refer to the Table of Benefits for details on what each package option includes.
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
+                  <>
+                    <RadioGroup
+                      onValueChange={field.onChange}
+                      value={field.value}
+                      className="w-full"
+                    >
+                      <Table>
+                        <TableHeader>
+                          <TableRow className="border-gray-700">
+                            <TableHead className="text-gray-300 w-1/2">CATEGORY</TableHead>
+                            <TableHead className="text-center text-gray-300 w-1/4">Option 1 (Rs)</TableHead>
+                            <TableHead className="text-center text-gray-300 w-1/4">Option 2 (Rs)</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {rawMonthlyPremiums.map((item, index) => (
+                            <TableRow key={index} className="border-gray-700 hover:bg-gray-800/50">
+                              <TableCell className="text-gray-400 align-middle">{item.category}</TableCell>
+                              {item.category === "Main Member" ? (
+                                <>
+                                  <TableCell className="text-center text-gray-400 align-middle">
+                                    <FormItem className="flex items-center justify-center space-x-2 py-2">
+                                      <FormControl>
+                                        <RadioGroupItem value="option1" id={`tbl-mmpkg-opt1-${index}`} className="border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground" />
+                                      </FormControl>
+                                      <FormLabel htmlFor={`tbl-mmpkg-opt1-${index}`} className="font-normal cursor-pointer">
+                                        {item.option1}
+                                      </FormLabel>
+                                    </FormItem>
+                                  </TableCell>
+                                  <TableCell className="text-center text-gray-400 align-middle">
+                                    <FormItem className="flex items-center justify-center space-x-2 py-2">
+                                      <FormControl>
+                                        <RadioGroupItem value="option2" id={`tbl-mmpkg-opt2-${index}`} className="border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground" />
+                                      </FormControl>
+                                      <FormLabel htmlFor={`tbl-mmpkg-opt2-${index}`} className="font-normal cursor-pointer">
+                                        {item.option2}
+                                      </FormLabel>
+                                    </FormItem>
+                                  </TableCell>
+                                </>
+                              ) : (
+                                <>
+                                  <TableCell className="text-center text-gray-400">{item.option1}</TableCell>
+                                  <TableCell className="text-center text-gray-400">{item.option2}</TableCell>
+                                </>
+                              )}
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </RadioGroup>
+                    <FormMessage className="pt-2 text-red-400" /> 
+                  </>
                 )}
               />
-              
-              <Button type="submit" className="w-full bg-gradient-to-r from-[hsl(var(--btn-gradient-start))] to-[hsl(var(--btn-gradient-end))] text-primary-foreground hover:from-[hsl(var(--btn-gradient-start-hover))] hover:to-[hsl(var(--btn-gradient-end-hover))] shadow-md hover:shadow-lg rounded-md" size="lg">
-                Calculate Premium
-              </Button>
-            </form>
-          </Form>
+              <p className="text-xs text-gray-500 mt-2 text-right">Premiums exclude an annual policy fee of Rs 200.</p>
+            </div>
+            
+            <Button type="submit" className="w-full bg-gradient-to-r from-[hsl(var(--btn-gradient-start))] to-[hsl(var(--btn-gradient-end))] text-primary-foreground hover:from-[hsl(var(--btn-gradient-start-hover))] hover:to-[hsl(var(--btn-gradient-end-hover))] shadow-md hover:shadow-lg rounded-md" size="lg">
+              Calculate Premium for Main Member
+            </Button>
+          </form>
+        </Form>
 
-          {showFamilySummary && (
-              <div className="mt-8 space-y-6 bg-gray-800 p-6 rounded-lg border border-gray-700">
-              <h3 className="text-xl font-semibold text-primary">Premium Summary (Main Member)</h3>
-              <div className="space-y-3">
-                  <div className="flex justify-between">
-                  <span className="text-gray-300">Family Size:</span>
-                  <span className="text-gray-200">Main Member</span>
-                  </div>
-                  <div className="flex justify-between">
-                  <span className="text-gray-300">Plan Package:</span>
-                  <span className="text-gray-200">{form.getValues("planPackage") ? `Option ${form.getValues("planPackage")?.replace('option', '')}` : "Not selected"}</span>
-                  </div>
-                  <Separator className="my-4 bg-gray-600" />
-                  <div className="flex justify-between text-xl font-bold text-accent">
-                  <span>Estimated Total Monthly Premium:</span>
-                  <span>Rs {calculatedPremium.toLocaleString()}</span>
-                  </div>
-                  <p className="text-xs text-gray-400 mt-2">
-                  Premium excludes an annual policy fee of Rs 200.
-                  </p>
-              </div>
-              </div>
-          )}
-        </div>
+        {showFamilySummary && (
+            <div className="mt-8 space-y-6 bg-gray-800 p-6 rounded-lg border border-gray-700">
+            <h3 className="text-xl font-semibold text-primary">Premium Summary (Main Member)</h3>
+            <div className="space-y-3">
+                <div className="flex justify-between">
+                <span className="text-gray-300">Family Size:</span>
+                <span className="text-gray-200">Main Member</span>
+                </div>
+                <div className="flex justify-between">
+                <span className="text-gray-300">Selected Plan Package:</span>
+                <span className="text-gray-200">{form.getValues("planPackage") ? `Option ${form.getValues("planPackage")?.replace('option', '')}` : "Not selected"}</span>
+                </div>
+                <Separator className="my-4 bg-gray-600" />
+                <div className="flex justify-between text-xl font-bold text-accent">
+                <span>Estimated Total Monthly Premium:</span>
+                <span>Rs {calculatedPremium.toLocaleString()}</span>
+                </div>
+                <p className="text-xs text-gray-400 mt-2">
+                Premium excludes an annual policy fee of Rs 200.
+                </p>
+            </div>
+            </div>
+        )}
       </CardContent>
     </Card>
   );
