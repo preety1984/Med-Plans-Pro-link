@@ -24,12 +24,14 @@ import { renewalFormSchema, type RenewalFormValues } from "@/schemas/renewalForm
 import { plans } from '@/lib/plansData';
 import { ArrowLeft } from "lucide-react";
 
-// Premium data (can be moved to a separate file if it grows)
+// Premium data
 const PREMIUMS_INDIVIDUAL = {
   inpatient: 513,
   outpatientOption1: 638,
   outpatientOption2: 819,
   catastropheLevel1: 400,
+  catastropheLevel2: 575, // Added
+  catastropheLevel3: 675, // Added
 };
 
 const individualOption1Total = PREMIUMS_INDIVIDUAL.inpatient + PREMIUMS_INDIVIDUAL.outpatientOption1 + PREMIUMS_INDIVIDUAL.catastropheLevel1;
@@ -37,6 +39,11 @@ const individualOption2Total = PREMIUMS_INDIVIDUAL.inpatient + PREMIUMS_INDIVIDU
 
 const individualPremiumsTableData = [
   { category: "Per Person (Incl. Inpatient, Outpatient, Cat. Lvl 1)", option1: `Rs ${individualOption1Total.toLocaleString()}`, option2: `Rs ${individualOption2Total.toLocaleString()}` },
+];
+
+const catastropheCoverOptionalData = [
+    { level: "Level 2", premium: `Rs ${PREMIUMS_INDIVIDUAL.catastropheLevel2.toLocaleString()}` },
+    { level: "Level 3", premium: `Rs ${PREMIUMS_INDIVIDUAL.catastropheLevel3.toLocaleString()}` },
 ];
 
 const monthlyPremiumFamily = [
@@ -196,31 +203,62 @@ export default function HealthRenewalPage() {
                 />
 
                 {selectedPremiumSummaryType === "individual" && (
-                  <Card className="bg-gray-800 border-gray-700 mt-4">
-                    <CardHeader>
-                      <CardTitle className="text-xl text-primary">Individual Membership Premiums</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <Table>
-                        <TableHeader>
-                          <TableRow>
-                            <TableHead className="text-gray-300">Category</TableHead>
-                            <TableHead className="text-right text-gray-300">Option 1 Monthly</TableHead>
-                            <TableHead className="text-right text-gray-300">Option 2 Monthly</TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {individualPremiumsTableData.map((item, index) => (
-                            <TableRow key={index} className="border-gray-700">
-                              <TableCell className="text-gray-400">{item.category}</TableCell>
-                              <TableCell className="text-right text-gray-400">{item.option1}</TableCell>
-                              <TableCell className="text-right text-gray-400">{item.option2}</TableCell>
+                  <>
+                    <Card className="bg-gray-800 border-gray-700 mt-4">
+                      <CardHeader>
+                        <CardTitle className="text-xl text-primary">Individual Membership Premiums</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <Table>
+                          <TableHeader>
+                            <TableRow>
+                              <TableHead className="text-gray-300">Category</TableHead>
+                              <TableHead className="text-right text-gray-300">Option 1 Monthly</TableHead>
+                              <TableHead className="text-right text-gray-300">Option 2 Monthly</TableHead>
                             </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
-                    </CardContent>
-                  </Card>
+                          </TableHeader>
+                          <TableBody>
+                            {individualPremiumsTableData.map((item, index) => (
+                              <TableRow key={index} className="border-gray-700">
+                                <TableCell className="text-gray-400">{item.category}</TableCell>
+                                <TableCell className="text-right text-gray-400">{item.option1}</TableCell>
+                                <TableCell className="text-right text-gray-400">{item.option2}</TableCell>
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
+                      </CardContent>
+                    </Card>
+
+                    <Card className="bg-gray-800 border-gray-700 mt-4">
+                      <CardHeader>
+                        <CardTitle className="text-xl text-primary">Catastrophe Cover (Optional Add-ons)</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <p className="text-sm text-gray-400 mb-4">
+                          Level 1 (Rs {PREMIUMS_INDIVIDUAL.catastropheLevel1.toLocaleString()}/person) is compulsory and included in the main premium table above.
+                          <br />
+                          Levels 2 and 3 are optional additions per person.
+                        </p>
+                        <Table>
+                          <TableHeader>
+                            <TableRow>
+                              <TableHead className="text-gray-300">Optional Level</TableHead>
+                              <TableHead className="text-right text-gray-300">Additional Monthly Premium (Per Person)</TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {catastropheCoverOptionalData.map((item, index) => (
+                                <TableRow key={index} className="border-gray-700">
+                                <TableCell className="text-gray-400">{item.level}</TableCell>
+                                <TableCell className="text-right text-gray-400">{item.premium}</TableCell>
+                                </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
+                      </CardContent>
+                    </Card>
+                  </>
                 )}
 
                 {selectedPremiumSummaryType === "family" && (
@@ -267,3 +305,6 @@ export default function HealthRenewalPage() {
     </div>
   );
 }
+
+
+    
