@@ -9,7 +9,6 @@ import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -24,7 +23,6 @@ import {
 } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Separator } from "@/components/ui/separator";
 
 const monthlyPremiumFamilyData = [
@@ -63,7 +61,6 @@ export default function FamilyPremiumCalculator() {
       } else if (values.planPackage === "option2") {
         premium = selectedData.option2;
       }
-      // If values.planPackage is "none", premium remains 0 as initialized
     }
     setCalculatedFamilyTotal(premium);
     setShowSummary(true);
@@ -79,74 +76,70 @@ export default function FamilyPremiumCalculator() {
         </CardDescription>
         </CardHeader>
         <CardContent className="p-6">
-            <div className="grid md:grid-cols-2 gap-8 items-start">
-                <Form {...form}>
-                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-                        <FormField
-                            control={form.control}
-                            name="familyCategory"
-                            render={({ field }) => (
-                                <FormItem>
-                                <FormLabel>Family Category</FormLabel>
-                                <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                    <FormControl>
-                                    <SelectTrigger className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary">
-                                        <SelectValue placeholder="Select family category" />
-                                    </SelectTrigger>
-                                    </FormControl>
-                                    <SelectContent className="bg-gray-800 text-white border-gray-700">
-                                    {familyCategoryValues.map((category) => (
-                                        <SelectItem key={category} value={category} className="hover:bg-gray-700 focus:bg-gray-700">
-                                        {category}
-                                        </SelectItem>
-                                    ))}
-                                    </SelectContent>
-                                </Select>
-                                <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-
-                        <FormField
-                            control={form.control}
-                            name="planPackage"
-                            render={({ field }) => (
-                                <FormItem className="space-y-3">
-                                <FormLabel>Plan Package Option</FormLabel>
+            <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+                    <FormField
+                        control={form.control}
+                        name="familyCategory"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Family Category</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
                                 <FormControl>
-                                    <RadioGroup
-                                    onValueChange={field.onChange}
-                                    value={field.value}
-                                    className="flex flex-col space-y-1"
-                                    >
-                                    <FormItem className="flex items-center space-x-3 space-y-0">
-                                        <FormControl><RadioGroupItem value="none" id="fam-pkg-none" /></FormControl>
-                                        <FormLabel htmlFor="fam-pkg-none" className="font-normal">None</FormLabel>
-                                    </FormItem>
-                                    <FormItem className="flex items-center space-x-3 space-y-0">
-                                        <FormControl><RadioGroupItem value="option1" id="fam-pkg-opt1" /></FormControl>
-                                        <FormLabel htmlFor="fam-pkg-opt1" className="font-normal">Option 1</FormLabel>
-                                    </FormItem>
-                                    <FormItem className="flex items-center space-x-3 space-y-0">
-                                        <FormControl><RadioGroupItem value="option2" id="fam-pkg-opt2" /></FormControl>
-                                        <FormLabel htmlFor="fam-pkg-opt2" className="font-normal">Option 2</FormLabel>
-                                    </FormItem>
-                                    </RadioGroup>
+                                <SelectTrigger className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary">
+                                    <SelectValue placeholder="Select family category" />
+                                </SelectTrigger>
                                 </FormControl>
-                                <FormMessage />
+                                <SelectContent className="bg-gray-800 text-white border-gray-700">
+                                {familyCategoryValues.map((category) => (
+                                    <SelectItem key={category} value={category} className="hover:bg-gray-700 focus:bg-gray-700">
+                                    {category}
+                                    </SelectItem>
+                                ))}
+                                </SelectContent>
+                            </Select>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+
+                    <FormField
+                        control={form.control}
+                        name="planPackage"
+                        render={({ field }) => (
+                            <FormItem className="space-y-3">
+                            <FormLabel>Plan Package Option</FormLabel>
+                            <FormControl>
+                                <RadioGroup
+                                onValueChange={field.onChange}
+                                value={field.value}
+                                className="flex flex-col space-y-1"
+                                >
+                                <FormItem className="flex items-center space-x-3 space-y-0">
+                                    <FormControl><RadioGroupItem value="none" id="fam-pkg-none" /></FormControl>
+                                    <FormLabel htmlFor="fam-pkg-none" className="font-normal">None</FormLabel>
                                 </FormItem>
-                            )}
-                        />
-                        
-                        <Button type="submit" className="w-full bg-gradient-to-r from-[hsl(var(--btn-gradient-start))] to-[hsl(var(--btn-gradient-end))] text-primary-foreground hover:from-[hsl(var(--btn-gradient-start-hover))] hover:to-[hsl(var(--btn-gradient-end-hover))] shadow-md hover:shadow-lg rounded-md" size="lg">
-                            Calculate Family Premium
-                        </Button>
-                    </form>
-                </Form>
-                
-                <div className="space-y-4">
+                                <FormItem className="flex items-center space-x-3 space-y-0">
+                                    <FormControl><RadioGroupItem value="option1" id="fam-pkg-opt1" /></FormControl>
+                                    <FormLabel htmlFor="fam-pkg-opt1" className="font-normal">Option 1</FormLabel>
+                                </FormItem>
+                                <FormItem className="flex items-center space-x-3 space-y-0">
+                                    <FormControl><RadioGroupItem value="option2" id="fam-pkg-opt2" /></FormControl>
+                                    <FormLabel htmlFor="fam-pkg-opt2" className="font-normal">Option 2</FormLabel>
+                                </FormItem>
+                                </RadioGroup>
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    
+                    <Button type="submit" className="w-full bg-gradient-to-r from-[hsl(var(--btn-gradient-start))] to-[hsl(var(--btn-gradient-end))] text-primary-foreground hover:from-[hsl(var(--btn-gradient-start-hover))] hover:to-[hsl(var(--btn-gradient-end-hover))] shadow-md hover:shadow-lg rounded-md" size="lg">
+                        Calculate Family Premium
+                    </Button>
+
                     {showSummary && calculatedFamilyTotal !== null && (
-                        <div className="bg-gray-800 p-6 rounded-lg border border-gray-700">
+                        <div className="bg-gray-800 p-6 rounded-lg border border-gray-700 mt-6">
                             <h3 className="text-2xl font-semibold text-primary">Premium Estimate</h3>
                             <div className="flex justify-between items-center mt-2">
                                 <span className="text-gray-300">Selected Category:</span>
@@ -166,29 +159,8 @@ export default function FamilyPremiumCalculator() {
                             </p>
                         </div>
                     )}
-                    <div className="mt-6 md:mt-0">
-                        <h3 className="text-xl font-semibold text-primary mb-3 pt-4">Monthly Premium Table (Inpatient & Outpatient)</h3>
-                        <Table>
-                            <TableHeader>
-                                <TableRow className="border-gray-700">
-                                <TableHead className="text-gray-300">CATEGORY</TableHead>
-                                <TableHead className="text-right text-gray-300">Option 1 (Rs)</TableHead>
-                                <TableHead className="text-right text-gray-300">Option 2 (Rs)</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {monthlyPremiumFamilyData.map((item) => (
-                                <TableRow key={item.category} className="border-gray-700">
-                                    <TableCell className="text-gray-400">{item.category}</TableCell>
-                                    <TableCell className="text-right text-gray-400">{item.option1.toLocaleString()}</TableCell>
-                                    <TableCell className="text-right text-gray-400">{item.option2.toLocaleString()}</TableCell>
-                                </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
-                    </div>
-                </div>
-            </div>
+                </form>
+            </Form>
             
             <div className="mt-10 pt-6 border-t border-gray-700">
                 <h4 className="text-lg font-semibold text-primary mb-3">Notes</h4>
