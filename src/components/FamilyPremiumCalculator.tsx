@@ -50,20 +50,24 @@ export default function FamilyPremiumCalculator() {
     resolver: zodResolver(familyPremiumCalculatorSchema),
     defaultValues: {
       familyCategory: undefined,
-      planPackage: undefined,
+      planPackage: "none",
     },
   });
 
   function onSubmit(values: FamilyPremiumCalculatorFormValues) {
     const selectedData = monthlyPremiumFamilyData.find(item => item.category === values.familyCategory);
+    let premium = 0;
     if (selectedData) {
-      const premium = values.planPackage === "option1" ? selectedData.option1 : selectedData.option2;
-      setCalculatedFamilyTotal(premium);
-    } else {
-      setCalculatedFamilyTotal(null);
+      if (values.planPackage === "option1") {
+        premium = selectedData.option1;
+      } else if (values.planPackage === "option2") {
+        premium = selectedData.option2;
+      }
+      // If values.planPackage is "none", premium remains 0 as initialized
     }
+    setCalculatedFamilyTotal(premium);
     setShowSummary(true);
-    console.log("Family Premium Calculation:", { ...values, totalPremium: calculatedFamilyTotal });
+    console.log("Family Premium Calculation:", { ...values, totalPremium: premium });
   }
 
   return (
@@ -116,6 +120,10 @@ export default function FamilyPremiumCalculator() {
                                     className="flex flex-col space-y-1"
                                     >
                                     <FormItem className="flex items-center space-x-3 space-y-0">
+                                        <FormControl><RadioGroupItem value="none" id="fam-pkg-none" /></FormControl>
+                                        <FormLabel htmlFor="fam-pkg-none" className="font-normal">None</FormLabel>
+                                    </FormItem>
+                                    <FormItem className="flex items-center space-x-3 space-y-0">
                                         <FormControl><RadioGroupItem value="option1" id="fam-pkg-opt1" /></FormControl>
                                         <FormLabel htmlFor="fam-pkg-opt1" className="font-normal">Option 1</FormLabel>
                                     </FormItem>
@@ -136,49 +144,50 @@ export default function FamilyPremiumCalculator() {
                     </form>
                 </Form>
                 
-                {showSummary && calculatedFamilyTotal !== null && (
-                    <div className="space-y-4 bg-gray-800 p-6 rounded-lg border border-gray-700 mt-8 md:mt-0">
-                        <h3 className="text-2xl font-semibold text-primary">Premium Estimate</h3>
-                        <div className="flex justify-between items-center">
-                            <span className="text-gray-300">Selected Category:</span>
-                            <span className="font-medium">{form.getValues("familyCategory")}</span>
+                <div className="space-y-4">
+                    {showSummary && calculatedFamilyTotal !== null && (
+                        <div className="bg-gray-800 p-6 rounded-lg border border-gray-700">
+                            <h3 className="text-2xl font-semibold text-primary">Premium Estimate</h3>
+                            <div className="flex justify-between items-center mt-2">
+                                <span className="text-gray-300">Selected Category:</span>
+                                <span className="font-medium">{form.getValues("familyCategory")}</span>
+                            </div>
+                            <div className="flex justify-between items-center mt-1">
+                                <span className="text-gray-300">Selected Package:</span>
+                                <span className="font-medium">{form.getValues("planPackage") === "none" ? "None" : form.getValues("planPackage") === "option1" ? "Option 1" : "Option 2"}</span>
+                            </div>
+                            <Separator className="my-3 bg-gray-700" />
+                            <div className="flex justify-between text-xl font-bold text-accent">
+                                <span>Estimated Monthly Premium:</span>
+                                <span>Rs {calculatedFamilyTotal.toLocaleString()}</span>
+                            </div>
+                            <p className="text-xs text-gray-400 mt-1">
+                                This estimate excludes the annual policy fee of Rs 200.
+                            </p>
                         </div>
-                        <div className="flex justify-between items-center">
-                            <span className="text-gray-300">Selected Package:</span>
-                            <span className="font-medium">{form.getValues("planPackage") === "option1" ? "Option 1" : "Option 2"}</span>
-                        </div>
-                        <Separator className="my-2 bg-gray-700" />
-                        <div className="flex justify-between text-xl font-bold text-accent">
-                            <span>Estimated Monthly Premium:</span>
-                            <span>Rs {calculatedFamilyTotal.toLocaleString()}</span>
-                        </div>
-                         <p className="text-xs text-gray-400 mt-1">
-                            This estimate excludes the annual policy fee of Rs 200.
-                        </p>
+                    )}
+                    <div className="mt-6 md:mt-0">
+                        <h3 className="text-xl font-semibold text-primary mb-3 pt-4">Monthly Premium Table (Inpatient & Outpatient)</h3>
+                        <Table>
+                            <TableHeader>
+                                <TableRow className="border-gray-700">
+                                <TableHead className="text-gray-300">CATEGORY</TableHead>
+                                <TableHead className="text-right text-gray-300">Option 1 (Rs)</TableHead>
+                                <TableHead className="text-right text-gray-300">Option 2 (Rs)</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {monthlyPremiumFamilyData.map((item) => (
+                                <TableRow key={item.category} className="border-gray-700">
+                                    <TableCell className="text-gray-400">{item.category}</TableCell>
+                                    <TableCell className="text-right text-gray-400">{item.option1.toLocaleString()}</TableCell>
+                                    <TableCell className="text-right text-gray-400">{item.option2.toLocaleString()}</TableCell>
+                                </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
                     </div>
-                )}
-            </div>
-
-            <div className="mt-12">
-                <h3 className="text-xl font-semibold text-primary mb-3">Monthly Premium Table (Inpatient & Outpatient)</h3>
-                <Table>
-                    <TableHeader>
-                        <TableRow className="border-gray-700">
-                        <TableHead className="text-gray-300">CATEGORY</TableHead>
-                        <TableHead className="text-right text-gray-300">Option 1 (Rs)</TableHead>
-                        <TableHead className="text-right text-gray-300">Option 2 (Rs)</TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {monthlyPremiumFamilyData.map((item) => (
-                        <TableRow key={item.category} className="border-gray-700">
-                            <TableCell className="text-gray-400">{item.category}</TableCell>
-                            <TableCell className="text-right text-gray-400">{item.option1.toLocaleString()}</TableCell>
-                            <TableCell className="text-right text-gray-400">{item.option2.toLocaleString()}</TableCell>
-                        </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
+                </div>
             </div>
             
             <div className="mt-10 pt-6 border-t border-gray-700">
