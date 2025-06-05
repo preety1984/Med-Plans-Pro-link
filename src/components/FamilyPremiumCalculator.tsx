@@ -4,7 +4,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import React, { useState } from 'react';
-import { familyPremiumCalculatorSchema, type FamilyPremiumCalculatorFormValues, dependentCategories } from "@/schemas/familyPremiumCalculatorSchema";
+import { familyPremiumCalculatorSchema, type FamilyPremiumCalculatorFormValues } from "@/schemas/familyPremiumCalculatorSchema";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -16,7 +16,6 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { Separator } from "@/components/ui/separator";
@@ -46,15 +45,16 @@ export default function FamilyPremiumCalculator() {
   const form = useForm<FamilyPremiumCalculatorFormValues>({
     resolver: zodResolver(familyPremiumCalculatorSchema),
     defaultValues: {
-      dependentCategory: undefined, 
-      planPackage: undefined, 
+      planPackage: undefined,
     },
   });
 
   function onSubmit(values: FamilyPremiumCalculatorFormValues) {
     let currentPremium = 0;
-    if (values.dependentCategory && values.planPackage) {
-      const selectedPremiumData = familyPremiumsData.find(p => p.category === values.dependentCategory);
+    const fixedDependentCategory = "Main Member"; // Family size is now fixed
+
+    if (values.planPackage) {
+      const selectedPremiumData = familyPremiumsData.find(p => p.category === fixedDependentCategory);
       if (selectedPremiumData) {
         currentPremium = values.planPackage === 'option1' ? selectedPremiumData.option1 : selectedPremiumData.option2;
       }
@@ -66,11 +66,11 @@ export default function FamilyPremiumCalculator() {
       title: "Family Premium Calculation Summary",
       description: (
         <pre className="mt-2 w-[340px] rounded-md bg-slate-950 p-4">
-          <code className="text-white">{JSON.stringify({ ...values, totalPremium: currentPremium }, null, 2)}</code>
+          <code className="text-white">{JSON.stringify({ dependentCategory: fixedDependentCategory, ...values, totalPremium: currentPremium }, null, 2)}</code>
         </pre>
       ),
     });
-    console.log({ ...values, totalPremium: currentPremium });
+    console.log({ dependentCategory: fixedDependentCategory, ...values, totalPremium: currentPremium });
   }
 
   return (
@@ -78,36 +78,20 @@ export default function FamilyPremiumCalculator() {
       <CardHeader>
         <CardTitle className="text-3xl font-bold text-center text-primary">Family Scheme Premium Calculator</CardTitle>
         <CardDescription className="text-center text-gray-400 pt-2">
-          Select your family size and plan package to see an estimated monthly premium.
+          Select your plan package to see an estimated monthly premium for a Main Member.
         </CardDescription>
       </CardHeader>
       <CardContent className="grid md:grid-cols-2 gap-8 p-6">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-            <FormField
-              control={form.control}
-              name="dependentCategory"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Family Size</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value} value={field.value || undefined}>
-                    <FormControl>
-                      <SelectTrigger className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary">
-                        <SelectValue placeholder="Select family size" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent className="bg-gray-800 text-white border-gray-700">
-                      {dependentCategories.map((category) => (
-                        <SelectItem key={category} value={category} className="hover:bg-gray-700 focus:bg-gray-700">
-                          {category}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            
+            <div className="space-y-2">
+              <FormLabel>Family Size</FormLabel>
+              <p className="text-gray-300">Main Member</p>
+              <FormDescription>
+                This calculator is configured for the "Main Member" family size.
+              </FormDescription>
+            </div>
 
             <FormField
               control={form.control}
@@ -159,7 +143,7 @@ export default function FamilyPremiumCalculator() {
             <div className="space-y-3">
                 <div className="flex justify-between">
                 <span>Family Size:</span>
-                <span>{form.getValues("dependentCategory") || "Not selected"}</span>
+                <span>Main Member</span>
                 </div>
                 <div className="flex justify-between">
                 <span>Plan Package:</span>
