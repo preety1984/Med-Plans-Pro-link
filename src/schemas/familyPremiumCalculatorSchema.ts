@@ -1,13 +1,13 @@
 
 import { z } from "zod";
 
-// The dependentCategory field and its related enum/array are removed
-// as family size will be fixed to "Main Member" in the calculator.
-
 export const familyPremiumCalculatorSchema = z.object({
-  planPackage: z.enum(["option1", "option2"], {
-    required_error: "You must select a plan package (Option 1 or Option 2).",
-  }),
+  numberOfPersons: z.number().int().min(1, { message: "At least one person must be covered." }).default(1),
+  outpatientOption: z.enum(["none", "option1", "option2"], {
+    errorMap: () => ({ message: "Please select a valid outpatient option." })
+  }).default("none"),
+  catastropheLevel2: z.boolean().default(false),
+  catastropheLevel3: z.boolean().default(false),
 });
 
 export type FamilyPremiumCalculatorFormValues = z.infer<typeof familyPremiumCalculatorSchema>;
