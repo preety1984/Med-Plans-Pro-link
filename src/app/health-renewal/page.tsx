@@ -49,6 +49,7 @@ const monthlyPremiumFamily = [
   { category: "Main Member + 4 Dependents", option1: "Rs 4,031", option2: "Rs 5,644" },
   { category: "Main Member + 5 Dependents", option1: "Rs 4,125", option2: "Rs 5,775" },
 ];
+const familyCategoryLabels = monthlyPremiumFamily.map(item => item.category);
 
 
 export default function HealthRenewalPage() {
@@ -56,6 +57,7 @@ export default function HealthRenewalPage() {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [calculatedIndividualTotal, setCalculatedIndividualTotal] = useState(0);
+  const [calculatedFamilyTotal, setCalculatedFamilyTotal] = useState(0);
 
   const form = useForm<RenewalFormValues>({
     resolver: zodResolver(renewalFormSchema),
@@ -69,6 +71,8 @@ export default function HealthRenewalPage() {
       individualPlanOption: undefined,
       catastropheLevel2Selected: false,
       catastropheLevel3Selected: false,
+      familyDependentCategory: undefined,
+      familyPlanPackage: "none",
     },
   });
 
@@ -76,25 +80,58 @@ export default function HealthRenewalPage() {
   const individualPlanOption = form.watch("individualPlanOption");
   const catastropheLevel2Selected = form.watch("catastropheLevel2Selected");
   const catastropheLevel3Selected = form.watch("catastropheLevel3Selected");
+  const familyDependentCategory = form.watch("familyDependentCategory");
+  const familyPlanPackage = form.watch("familyPlanPackage");
 
   useEffect(() => {
     if (selectedPremiumSummaryType === "individual") {
-      let currentTotal = 0;
-      if (individualPlanOption === "option1") {
-        currentTotal = individualOption1Total;
-      } else if (individualPlanOption === "option2") {
-        currentTotal = individualOption2Total;
-      }
+        // Reset family fields to their initial defaults or undefined
+        form.setValue("familyDependentCategory", undefined);
+        form.setValue("familyPlanPackage", "none");
+        setCalculatedFamilyTotal(0);
 
-      if (catastropheLevel2Selected) {
-        currentTotal += PREMIUMS_INDIVIDUAL.catastropheLevel2;
-      }
-      if (catastropheLevel3Selected) {
-        currentTotal += PREMIUMS_INDIVIDUAL.catastropheLevel3;
-      }
-      setCalculatedIndividualTotal(currentTotal);
+        let currentTotal = 0;
+        if (individualPlanOption === "option1") currentTotal = individualOption1Total;
+        else if (individualPlanOption === "option2") currentTotal = individualOption2Total;
+        if (catastropheLevel2Selected) currentTotal += PREMIUMS_INDIVIDUAL.catastropheLevel2;
+        if (catastropheLevel3Selected) currentTotal += PREMIUMS_INDIVIDUAL.catastropheLevel3;
+        setCalculatedIndividualTotal(currentTotal);
+
+    } else if (selectedPremiumSummaryType === "family") {
+        // Reset individual fields to their initial defaults or undefined
+        form.setValue("individualPlanOption", undefined);
+        form.setValue("catastropheLevel2Selected", false);
+        form.setValue("catastropheLevel3Selected", false);
+        setCalculatedIndividualTotal(0);
+        
+        const selectedCatData = monthlyPremiumFamily.find(p => p.category === familyDependentCategory);
+        let currentFamTotal = 0;
+        if (selectedCatData && familyPlanPackage && familyPlanPackage !== 'none') {
+            const opt1 = parseInt(selectedCatData.option1.replace(/Rs |,|\s/g, ''), 10);
+            const opt2 = parseInt(selectedCatData.option2.replace(/Rs |,|\s/g, ''), 10);
+            if (familyPlanPackage === "option1") currentFamTotal = opt1;
+            else if (familyPlanPackage === "option2") currentFamTotal = opt2;
+        }
+        setCalculatedFamilyTotal(currentFamTotal);
+    } else {
+        // Reset all if no type is selected
+        form.setValue("familyDependentCategory", undefined);
+        form.setValue("familyPlanPackage", "none");
+        form.setValue("individualPlanOption", undefined);
+        form.setValue("catastropheLevel2Selected", false);
+        form.setValue("catastropheLevel3Selected", false);
+        setCalculatedIndividualTotal(0);
+        setCalculatedFamilyTotal(0);
     }
-  }, [selectedPremiumSummaryType, individualPlanOption, catastropheLevel2Selected, catastropheLevel3Selected]);
+  }, [
+    selectedPremiumSummaryType, 
+    individualPlanOption, 
+    catastropheLevel2Selected, 
+    catastropheLevel3Selected, 
+    familyDependentCategory, 
+    familyPlanPackage,
+    form // form is a dependency for setValue
+  ]);
 
 
   async function onSubmit(values: RenewalFormValues) {
@@ -109,9 +146,9 @@ export default function HealthRenewalPage() {
       description: "Your health insurance renewal application has been received. This is a demonstration and no data was saved.",
       variant: "default",
     });
-    form.reset();
+    form.reset(); // This will reset all fields to defaultValues specified in useForm
     setIsSubmitting(false);
-    setCalculatedIndividualTotal(0); // Reset calculated total on form reset
+    // Totals will be reset by useEffect reacting to form.reset()
   }
 
   function handleIndividualSelectionsSubmit() {
@@ -128,6 +165,21 @@ export default function HealthRenewalPage() {
       variant: "default",
     });
   }
+
+  function handleFamilySelectionsSubmit() {
+    const selections = {
+      familyDependentCategory: form.getValues("familyDependentCategory"),
+      familyPlanPackage: form.getValues("familyPlanPackage"),
+      calculatedTotal: calculatedFamilyTotal,
+    };
+    console.log("Family Selections:", selections);
+    toast({
+      title: "Family Selections Submitted",
+      description: "Your family health insurance option selections have been noted.",
+      variant: "default",
+    });
+  }
+
 
   return (
     <div className="bg-black text-white min-h-[calc(100vh-var(--header-height)-var(--footer-height))] py-16 flex items-center justify-center" style={{'--header-height': '56px', '--footer-height': '180px'} as React.CSSProperties}>
@@ -310,7 +362,7 @@ export default function HealthRenewalPage() {
                       </CardContent>
                     </Card>
 
-                    {individualPlanOption && (
+                    {(individualPlanOption || calculatedIndividualTotal > 0) && (
                       <div className="mt-6 p-4 bg-gray-850 border border-gray-700 rounded-lg shadow-md">
                         <div className="flex justify-between items-center">
                           <span className="text-lg font-semibold text-gray-200">Estimated Total Monthly Premium:</span>
@@ -325,41 +377,94 @@ export default function HealthRenewalPage() {
                     )}
 
                     <Button type="button" onClick={handleIndividualSelectionsSubmit} className="w-full bg-accent hover:bg-accent/90 text-accent-foreground shadow-md hover:shadow-lg rounded-md mt-4">
-                      Submit Selections
+                      Submit Individual Selections
                     </Button>
                   </div>
                 )}
 
                 {selectedPremiumSummaryType === "family" && (
-                  <Card className="bg-gray-800 border-gray-700 mt-4">
-                    <CardHeader>
-                      <CardTitle className="text-xl text-primary">Family Scheme Premiums</CardTitle>
-                      <CardDescription className="text-gray-400">Monthly premium based on family size.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <Table>
-                        <TableHeader>
-                          <TableRow className="border-gray-700">
-                            <TableHead className="text-gray-300">Category</TableHead>
-                            <TableHead className="text-right text-gray-300">Option 1 Monthly</TableHead>
-                            <TableHead className="text-right text-gray-300">Option 2 Monthly</TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {monthlyPremiumFamily.map((item, index) => (
-                            <TableRow key={index} className="border-gray-700">
-                              <TableCell className="text-gray-400">{item.category}</TableCell>
-                              <TableCell className="text-right text-gray-400">{item.option1}</TableCell>
-                              <TableCell className="text-right text-gray-400">{item.option2}</TableCell>
-                            </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
-                       <p className="text-xs text-gray-400 mt-4">
-                            Premiums exclude an annual policy fee of Rs 200.
+                  <div className="space-y-6">
+                    <Card className="bg-gray-800 border-gray-700 mt-4">
+                        <CardHeader>
+                            <CardTitle className="text-xl text-primary">Family Scheme Premium Options</CardTitle>
+                            <CardDescription className="text-gray-400">Select your family category and plan package.</CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            <FormField
+                                control={form.control}
+                                name="familyDependentCategory"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Family Category</FormLabel>
+                                        <Select onValueChange={field.onChange} value={field.value || undefined}>
+                                            <FormControl>
+                                                <SelectTrigger className="bg-gray-700 border-gray-600 placeholder-gray-400">
+                                                    <SelectValue placeholder="Select family category" />
+                                                </SelectTrigger>
+                                            </FormControl>
+                                            <SelectContent className="bg-gray-800 text-white border-gray-700">
+                                                {familyCategoryLabels.map((category) => (
+                                                    <SelectItem key={category} value={category} className="hover:bg-gray-700 focus:bg-gray-700">
+                                                        {category}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={form.control}
+                                name="familyPlanPackage"
+                                render={({ field }) => (
+                                    <FormItem className="space-y-2">
+                                        <FormLabel>Plan Package</FormLabel>
+                                        <FormControl>
+                                            <RadioGroup
+                                                onValueChange={field.onChange}
+                                                value={field.value}
+                                                className="flex flex-col space-y-1"
+                                            >
+                                                <FormItem className="flex items-center space-x-3">
+                                                    <FormControl><RadioGroupItem value="none" id="fam-pkg-none-form" className="border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground" /></FormControl>
+                                                    <FormLabel htmlFor="fam-pkg-none-form" className="font-normal text-gray-300 cursor-pointer">None</FormLabel>
+                                                </FormItem>
+                                                <FormItem className="flex items-center space-x-3">
+                                                    <FormControl><RadioGroupItem value="option1" id="fam-pkg-opt1-form" className="border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground" /></FormControl>
+                                                    <FormLabel htmlFor="fam-pkg-opt1-form" className="font-normal text-gray-300 cursor-pointer">Option 1</FormLabel>
+                                                </FormItem>
+                                                <FormItem className="flex items-center space-x-3">
+                                                    <FormControl><RadioGroupItem value="option2" id="fam-pkg-opt2-form" className="border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground" /></FormControl>
+                                                    <FormLabel htmlFor="fam-pkg-opt2-form" className="font-normal text-gray-300 cursor-pointer">Option 2</FormLabel>
+                                                </FormItem>
+                                            </RadioGroup>
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                        </CardContent>
+                    </Card>
+                    
+                    {(familyDependentCategory || calculatedFamilyTotal > 0) && (
+                      <div className="mt-6 p-4 bg-gray-850 border border-gray-700 rounded-lg shadow-md">
+                        <div className="flex justify-between items-center">
+                          <span className="text-lg font-semibold text-gray-200">Estimated Total Monthly Premium:</span>
+                          <span className="text-xl font-bold text-accent">
+                            Rs {calculatedFamilyTotal.toLocaleString()}
+                          </span>
+                        </div>
+                         <p className="text-xs text-gray-400 mt-1">
+                            Annual policy fee of Rs 200 is not included.
                         </p>
-                    </CardContent>
-                  </Card>
+                      </div>
+                    )}
+
+                     <Button type="button" onClick={handleFamilySelectionsSubmit} className="w-full bg-accent hover:bg-accent/90 text-accent-foreground shadow-md hover:shadow-lg rounded-md mt-4">
+                      Submit Family Selections
+                    </Button>
+                  </div>
                 )}
                 
                 <Separator className="my-8 bg-gray-700" />
@@ -380,4 +485,3 @@ export default function HealthRenewalPage() {
     </div>
   );
 }
-
