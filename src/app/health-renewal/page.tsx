@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -19,6 +20,8 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { renewalFormSchema, type RenewalFormValues } from "@/schemas/renewalFormSchema";
 import { plans } from '@/lib/plansData';
@@ -30,21 +33,12 @@ const PREMIUMS_INDIVIDUAL = {
   outpatientOption1: 638,
   outpatientOption2: 819,
   catastropheLevel1: 400,
-  catastropheLevel2: 575, // Added
-  catastropheLevel3: 675, // Added
+  catastropheLevel2: 575,
+  catastropheLevel3: 675,
 };
 
 const individualOption1Total = PREMIUMS_INDIVIDUAL.inpatient + PREMIUMS_INDIVIDUAL.outpatientOption1 + PREMIUMS_INDIVIDUAL.catastropheLevel1;
 const individualOption2Total = PREMIUMS_INDIVIDUAL.inpatient + PREMIUMS_INDIVIDUAL.outpatientOption2 + PREMIUMS_INDIVIDUAL.catastropheLevel1;
-
-const individualPremiumsTableData = [
-  { category: "Per Person (Incl. Inpatient, Outpatient, Cat. Lvl 1)", option1: `Rs ${individualOption1Total.toLocaleString()}`, option2: `Rs ${individualOption2Total.toLocaleString()}` },
-];
-
-const catastropheCoverOptionalData = [
-    { level: "Level 2", premium: `Rs ${PREMIUMS_INDIVIDUAL.catastropheLevel2.toLocaleString()}` },
-    { level: "Level 3", premium: `Rs ${PREMIUMS_INDIVIDUAL.catastropheLevel3.toLocaleString()}` },
-];
 
 const monthlyPremiumFamily = [
   { category: "Main Member", option1: "Rs 1,875", option2: "Rs 2,625" },
@@ -70,6 +64,9 @@ export default function HealthRenewalPage() {
       phoneNumber: "",
       planSelection: "",
       premiumSummaryType: undefined,
+      individualPlanOption: undefined,
+      catastropheLevel2Selected: false,
+      catastropheLevel3Selected: false,
     },
   });
 
@@ -88,6 +85,20 @@ export default function HealthRenewalPage() {
     });
     form.reset();
     setIsSubmitting(false);
+  }
+
+  function handleIndividualSelectionsSubmit() {
+    const selections = {
+      individualPlanOption: form.getValues("individualPlanOption"),
+      catastropheLevel2Selected: form.getValues("catastropheLevel2Selected"),
+      catastropheLevel3Selected: form.getValues("catastropheLevel3Selected"),
+    };
+    console.log("Individual Selections:", selections);
+    toast({
+      title: "Selections Submitted",
+      description: "Your individual health insurance option selections have been noted.",
+      variant: "default",
+    });
   }
 
   return (
@@ -203,62 +214,77 @@ export default function HealthRenewalPage() {
                 />
 
                 {selectedPremiumSummaryType === "individual" && (
-                  <>
+                  <div className="space-y-6">
                     <Card className="bg-gray-800 border-gray-700 mt-4">
                       <CardHeader>
                         <CardTitle className="text-xl text-primary">Individual Membership Premiums</CardTitle>
+                        <CardDescription className="text-gray-400">Per Person (Incl. Inpatient, Outpatient, Cat. Lvl 1)</CardDescription>
                       </CardHeader>
                       <CardContent>
-                        <Table>
-                          <TableHeader>
-                            <TableRow>
-                              <TableHead className="text-gray-300">Category</TableHead>
-                              <TableHead className="text-right text-gray-300">Option 1 Monthly</TableHead>
-                              <TableHead className="text-right text-gray-300">Option 2 Monthly</TableHead>
-                            </TableRow>
-                          </TableHeader>
-                          <TableBody>
-                            {individualPremiumsTableData.map((item, index) => (
-                              <TableRow key={index} className="border-gray-700">
-                                <TableCell className="text-gray-400">{item.category}</TableCell>
-                                <TableCell className="text-right text-gray-400">{item.option1}</TableCell>
-                                <TableCell className="text-right text-gray-400">{item.option2}</TableCell>
-                              </TableRow>
-                            ))}
-                          </TableBody>
-                        </Table>
+                        <FormField
+                          control={form.control}
+                          name="individualPlanOption"
+                          render={({ field }) => (
+                            <FormItem className="space-y-3">
+                              <FormControl>
+                                <RadioGroup
+                                  onValueChange={field.onChange}
+                                  value={field.value}
+                                  className="flex flex-col space-y-2"
+                                >
+                                  <FormItem className="flex items-center space-x-3">
+                                    <FormControl><RadioGroupItem value="option1" id="ind-opt1" className="border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground" /></FormControl>
+                                    <FormLabel htmlFor="ind-opt1" className="font-normal text-gray-300 cursor-pointer">Option 1 – Rs {individualOption1Total.toLocaleString()}</FormLabel>
+                                  </FormItem>
+                                  <FormItem className="flex items-center space-x-3">
+                                    <FormControl><RadioGroupItem value="option2" id="ind-opt2" className="border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground" /></FormControl>
+                                    <FormLabel htmlFor="ind-opt2" className="font-normal text-gray-300 cursor-pointer">Option 2 – Rs {individualOption2Total.toLocaleString()}</FormLabel>
+                                  </FormItem>
+                                </RadioGroup>
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
                       </CardContent>
                     </Card>
 
                     <Card className="bg-gray-800 border-gray-700 mt-4">
                       <CardHeader>
                         <CardTitle className="text-xl text-primary">Catastrophe Cover (Optional Add-ons)</CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <p className="text-sm text-gray-400 mb-4">
-                          Level 1 (Rs {PREMIUMS_INDIVIDUAL.catastropheLevel1.toLocaleString()}/person) is compulsory and included in the main premium table above.
+                         <CardDescription className="text-sm text-gray-400">
+                          Level 1 (Rs {PREMIUMS_INDIVIDUAL.catastropheLevel1.toLocaleString()}/person) is compulsory and included in the main premium choices above.
                           <br />
                           Levels 2 and 3 are optional additions per person.
-                        </p>
-                        <Table>
-                          <TableHeader>
-                            <TableRow>
-                              <TableHead className="text-gray-300">Optional Level</TableHead>
-                              <TableHead className="text-right text-gray-300">Additional Monthly Premium (Per Person)</TableHead>
-                            </TableRow>
-                          </TableHeader>
-                          <TableBody>
-                            {catastropheCoverOptionalData.map((item, index) => (
-                                <TableRow key={index} className="border-gray-700">
-                                <TableCell className="text-gray-400">{item.level}</TableCell>
-                                <TableCell className="text-right text-gray-400">{item.premium}</TableCell>
-                                </TableRow>
-                            ))}
-                          </TableBody>
-                        </Table>
+                        </CardDescription>
+                      </CardHeader>
+                      <CardContent className="space-y-3">
+                        <FormField
+                          control={form.control}
+                          name="catastropheLevel2Selected"
+                          render={({ field }) => (
+                            <FormItem className="flex flex-row items-center space-x-3">
+                              <FormControl><Checkbox checked={field.value} onCheckedChange={field.onChange} id="cat-level2" className="border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground" /></FormControl>
+                              <FormLabel htmlFor="cat-level2" className="font-normal text-gray-300 cursor-pointer">Level 2 – Additional Rs {PREMIUMS_INDIVIDUAL.catastropheLevel2.toLocaleString()} / person</FormLabel>
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name="catastropheLevel3Selected"
+                          render={({ field }) => (
+                            <FormItem className="flex flex-row items-center space-x-3">
+                              <FormControl><Checkbox checked={field.value} onCheckedChange={field.onChange} id="cat-level3" className="border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground" /></FormControl>
+                              <FormLabel htmlFor="cat-level3" className="font-normal text-gray-300 cursor-pointer">Level 3 – Additional Rs {PREMIUMS_INDIVIDUAL.catastropheLevel3.toLocaleString()} / person</FormLabel>
+                            </FormItem>
+                          )}
+                        />
                       </CardContent>
                     </Card>
-                  </>
+                    <Button type="button" onClick={handleIndividualSelectionsSubmit} className="w-full bg-accent hover:bg-accent/90 text-accent-foreground shadow-md hover:shadow-lg rounded-md">
+                      Submit Selections
+                    </Button>
+                  </div>
                 )}
 
                 {selectedPremiumSummaryType === "family" && (
@@ -305,6 +331,3 @@ export default function HealthRenewalPage() {
     </div>
   );
 }
-
-
-    
