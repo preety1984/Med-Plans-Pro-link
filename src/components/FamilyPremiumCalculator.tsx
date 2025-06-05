@@ -69,15 +69,13 @@ export default function FamilyPremiumCalculator() {
       <CardHeader>
         <CardTitle className="text-3xl font-bold text-center text-primary">Family Scheme Premium Calculator</CardTitle>
         <CardDescription className="text-center text-gray-400 pt-2">
-          Select a plan package (Option 1 or Option 2) for the 'Main Member' directly from the table below.
-          The calculated premium will be for the 'Main Member'. Other rows are for informational purposes.
+          Select a plan package for the 'Main Member' category in the table to calculate your estimated monthly premium.
         </CardDescription>
       </CardHeader>
       <CardContent className="p-6">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
             <div>
-              <h3 className="text-2xl font-semibold text-primary mb-4">Monthly Premium Table</h3>
               <FormField
                 control={form.control}
                 name="planPackage"
@@ -138,7 +136,6 @@ export default function FamilyPremiumCalculator() {
                   </>
                 )}
               />
-              <p className="text-xs text-gray-500 mt-2 text-right">Premiums exclude an annual policy fee of Rs 200.</p>
             </div>
             
             <Button type="submit" className="w-full bg-gradient-to-r from-[hsl(var(--btn-gradient-start))] to-[hsl(var(--btn-gradient-end))] text-primary-foreground hover:from-[hsl(var(--btn-gradient-start-hover))] hover:to-[hsl(var(--btn-gradient-end-hover))] shadow-md hover:shadow-lg rounded-md" size="lg">
@@ -149,27 +146,36 @@ export default function FamilyPremiumCalculator() {
 
         {showFamilySummary && (
             <div className="mt-8 space-y-6 bg-gray-800 p-6 rounded-lg border border-gray-700">
-            <h3 className="text-xl font-semibold text-primary">Premium Summary (Main Member)</h3>
-            <div className="space-y-3">
-                <div className="flex justify-between">
-                <span className="text-gray-300">Family Size:</span>
-                <span className="text-gray-200">Main Member</span>
+                <h3 className="text-xl font-semibold text-primary">Premium Summary (Main Member)</h3>
+                <div className="space-y-3">
+                    <div className="flex justify-between">
+                    <span className="text-gray-300">Family Size:</span>
+                    <span className="text-gray-200">Main Member</span>
+                    </div>
+                    <div className="flex justify-between">
+                    <span className="text-gray-300">Selected Plan Package:</span>
+                    <span className="text-gray-200">{form.getValues("planPackage") ? `Option ${form.getValues("planPackage")?.replace('option', '')}` : "Not selected"}</span>
+                    </div>
+                    <Separator className="my-4 bg-gray-600" />
+                    <div className="flex justify-between text-xl font-bold text-accent">
+                    <span>Estimated Total Monthly Premium:</span>
+                    <span>Rs {calculatedPremium.toLocaleString()}</span>
+                    </div>
+                    <p className="text-xs text-gray-400 mt-1">
+                    Premium excludes an annual policy fee of Rs 200.
+                    </p>
                 </div>
-                <div className="flex justify-between">
-                <span className="text-gray-300">Selected Plan Package:</span>
-                <span className="text-gray-200">{form.getValues("planPackage") ? `Option ${form.getValues("planPackage")?.replace('option', '')}` : "Not selected"}</span>
-                </div>
-                <Separator className="my-4 bg-gray-600" />
-                <div className="flex justify-between text-xl font-bold text-accent">
-                <span>Estimated Total Monthly Premium:</span>
-                <span>Rs {calculatedPremium.toLocaleString()}</span>
-                </div>
-                <p className="text-xs text-gray-400 mt-2">
-                Premium excludes an annual policy fee of Rs 200.
-                </p>
-            </div>
             </div>
         )}
+
+        <div className="mt-8 pt-6 border-t border-gray-700">
+          <h4 className="text-lg font-semibold text-primary mb-3">Notes</h4>
+          <ul className="list-decimal list-inside space-y-2 text-gray-400 text-sm">
+            <li>Benefits are Shared among family members</li>
+            <li>Premium excludes an annual policy fee of Rs 200.</li>
+            <li>Terms and conditions are as per policy wordings</li>
+          </ul>
+        </div>
       </CardContent>
     </Card>
   );
