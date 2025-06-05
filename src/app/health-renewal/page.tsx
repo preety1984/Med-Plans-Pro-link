@@ -3,7 +3,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
@@ -26,15 +26,16 @@ import { useToast } from "@/hooks/use-toast";
 import { renewalFormSchema, type RenewalFormValues } from "@/schemas/renewalFormSchema";
 import { plans } from '@/lib/plansData';
 import { ArrowLeft } from "lucide-react";
+import { Separator } from "@/components/ui/separator";
 
 // Premium data
 const PREMIUMS_INDIVIDUAL = {
   inpatient: 513,
   outpatientOption1: 638,
   outpatientOption2: 819,
-  catastropheLevel1: 400,
-  catastropheLevel2: 575,
-  catastropheLevel3: 675,
+  catastropheLevel1: 400, // Compulsory, included in individualOption totals
+  catastropheLevel2: 575, // Optional add-on
+  catastropheLevel3: 675, // Optional add-on
 };
 
 const individualOption1Total = PREMIUMS_INDIVIDUAL.inpatient + PREMIUMS_INDIVIDUAL.outpatientOption1 + PREMIUMS_INDIVIDUAL.catastropheLevel1;
@@ -54,6 +55,7 @@ export default function HealthRenewalPage() {
   const router = useRouter();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [calculatedIndividualTotal, setCalculatedIndividualTotal] = useState(0);
 
   const form = useForm<RenewalFormValues>({
     resolver: zodResolver(renewalFormSchema),
@@ -71,11 +73,35 @@ export default function HealthRenewalPage() {
   });
 
   const selectedPremiumSummaryType = form.watch("premiumSummaryType");
+  const individualPlanOption = form.watch("individualPlanOption");
+  const catastropheLevel2Selected = form.watch("catastropheLevel2Selected");
+  const catastropheLevel3Selected = form.watch("catastropheLevel3Selected");
+
+  useEffect(() => {
+    if (selectedPremiumSummaryType === "individual") {
+      let currentTotal = 0;
+      if (individualPlanOption === "option1") {
+        currentTotal = individualOption1Total;
+      } else if (individualPlanOption === "option2") {
+        currentTotal = individualOption2Total;
+      }
+
+      if (catastropheLevel2Selected) {
+        currentTotal += PREMIUMS_INDIVIDUAL.catastropheLevel2;
+      }
+      if (catastropheLevel3Selected) {
+        currentTotal += PREMIUMS_INDIVIDUAL.catastropheLevel3;
+      }
+      setCalculatedIndividualTotal(currentTotal);
+    }
+  }, [selectedPremiumSummaryType, individualPlanOption, catastropheLevel2Selected, catastropheLevel3Selected]);
+
 
   async function onSubmit(values: RenewalFormValues) {
     setIsSubmitting(true);
     console.log("General Health Renewal Form Values:", values);
 
+    // Simulate submission as backend is removed
     await new Promise(resolve => setTimeout(resolve, 1000));
 
     toast({
@@ -85,6 +111,7 @@ export default function HealthRenewalPage() {
     });
     form.reset();
     setIsSubmitting(false);
+    setCalculatedIndividualTotal(0); // Reset calculated total on form reset
   }
 
   function handleIndividualSelectionsSubmit() {
@@ -92,6 +119,7 @@ export default function HealthRenewalPage() {
       individualPlanOption: form.getValues("individualPlanOption"),
       catastropheLevel2Selected: form.getValues("catastropheLevel2Selected"),
       catastropheLevel3Selected: form.getValues("catastropheLevel3Selected"),
+      calculatedTotal: calculatedIndividualTotal,
     };
     console.log("Individual Selections:", selections);
     toast({
@@ -281,7 +309,22 @@ export default function HealthRenewalPage() {
                         />
                       </CardContent>
                     </Card>
-                    <Button type="button" onClick={handleIndividualSelectionsSubmit} className="w-full bg-accent hover:bg-accent/90 text-accent-foreground shadow-md hover:shadow-lg rounded-md">
+
+                    {individualPlanOption && (
+                      <div className="mt-6 p-4 bg-gray-850 border border-gray-700 rounded-lg shadow-md">
+                        <div className="flex justify-between items-center">
+                          <span className="text-lg font-semibold text-gray-200">Estimated Total Monthly Premium:</span>
+                          <span className="text-xl font-bold text-accent">
+                            Rs {calculatedIndividualTotal.toLocaleString()}
+                          </span>
+                        </div>
+                         <p className="text-xs text-gray-400 mt-1">
+                            Annual policy fee of Rs 200 is not included.
+                        </p>
+                      </div>
+                    )}
+
+                    <Button type="button" onClick={handleIndividualSelectionsSubmit} className="w-full bg-accent hover:bg-accent/90 text-accent-foreground shadow-md hover:shadow-lg rounded-md mt-4">
                       Submit Selections
                     </Button>
                   </div>
@@ -291,11 +334,12 @@ export default function HealthRenewalPage() {
                   <Card className="bg-gray-800 border-gray-700 mt-4">
                     <CardHeader>
                       <CardTitle className="text-xl text-primary">Family Scheme Premiums</CardTitle>
+                      <CardDescription className="text-gray-400">Monthly premium based on family size.</CardDescription>
                     </CardHeader>
                     <CardContent>
                       <Table>
                         <TableHeader>
-                          <TableRow>
+                          <TableRow className="border-gray-700">
                             <TableHead className="text-gray-300">Category</TableHead>
                             <TableHead className="text-right text-gray-300">Option 1 Monthly</TableHead>
                             <TableHead className="text-right text-gray-300">Option 2 Monthly</TableHead>
@@ -311,9 +355,14 @@ export default function HealthRenewalPage() {
                           ))}
                         </TableBody>
                       </Table>
+                       <p className="text-xs text-gray-400 mt-4">
+                            Premiums exclude an annual policy fee of Rs 200.
+                        </p>
                     </CardContent>
                   </Card>
                 )}
+                
+                <Separator className="my-8 bg-gray-700" />
 
                 <Button type="submit" className="w-full bg-gradient-to-r from-[hsl(var(--btn-gradient-start))] to-[hsl(var(--btn-gradient-end))] text-primary-foreground hover:from-[hsl(var(--btn-gradient-start-hover))] hover:to-[hsl(var(--btn-gradient-end-hover))] shadow-md hover:shadow-lg rounded-md" size="lg" disabled={isSubmitting}>
                   {isSubmitting ? "Submitting..." : "Submit Renewal Application"}
@@ -331,3 +380,4 @@ export default function HealthRenewalPage() {
     </div>
   );
 }
+
