@@ -15,12 +15,12 @@ if (typeof window !== "undefined") {
 }
 
 const initialPlanShowcaseItems = [
-  { title: "Individual Medical Health Insurance", src: "https://placehold.co/300x200.png", hint: "person medical" },
-  { title: "Family Floater Health Insurance", src: "https://placehold.co/300x200.png", hint: "family health" },
-  { title: "Corporate Health Insurance", src: "https://placehold.co/300x200.png", hint: "corporate team" },
-  { title: "Educators Health Insurance", src: "https://placehold.co/300x200.png", hint: "teacher education" },
-  { title: "Prison Officers Health Insurance", src: "https://placehold.co/300x200.png", hint: "officer security" },
-  { title: "Firefighters Health Insurance", src: "https://placehold.co/300x200.png", hint: "firefighter emergency" },
+  { title: "Individual Medical Health Insurance", src: "https://placehold.co/300x200.png", hint: "person medical symbol" },
+  { title: "Family Floater Health Insurance", src: "https://placehold.co/300x200.png", hint: "family health shield" },
+  { title: "Corporate Health Insurance", src: "https://placehold.co/300x200.png", hint: "corporate professionals health" },
+  { title: "Educators Health Insurance", src: "https://placehold.co/300x200.png", hint: "teacher classroom health" },
+  { title: "Prison Officers Health Insurance", src: "https://placehold.co/300x200.png", hint: "officer badge health" },
+  { title: "Firefighters Health Insurance", src: "https://placehold.co/300x200.png", hint: "firefighter first aid" },
 ];
 
 const whyChooseUsFeaturesData = [
@@ -52,8 +52,7 @@ export default function HomePage() {
   const whyChooseUsCardsRef = useRef<(HTMLDivElement | null)[]>([]);
 
   const [planImages, setPlanImages] = useState<Record<string, string>>({});
-  const [planShowcaseItems, setPlanShowcaseItems] = useState(initialPlanShowcaseItems);
-
+  // Removed planShowcaseItems from state, as initialPlanShowcaseItems is static for this purpose.
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -170,7 +169,7 @@ export default function HomePage() {
       }
 
       // AI Image Generation for plan cards
-      planShowcaseItems.forEach(async (item) => {
+      initialPlanShowcaseItems.forEach(async (item) => {
         if (item.src.startsWith('https://placehold.co') && !planImages[item.title]) {
           try {
             const input: GeneratePlanImageInput = { planTitle: item.title, planHint: item.hint };
@@ -180,15 +179,21 @@ export default function HomePage() {
                 ...prevImages,
                 [item.title]: result.imageDataUri,
               }));
+            } else if (result.error) {
+              console.error(`Image generation failed for ${item.title}: ${result.error}`);
+              // Placeholder remains, error logged on client
             }
           } catch (error) {
-            console.error(`Failed to generate image for ${item.title}:`, error);
-            // Keep placeholder if generation fails
+            // This catch block handles errors if generatePlanImage itself throws
+            // (which it shouldn't with the new implementation, but good for robustness)
+            console.error(`Error calling generatePlanImage for ${item.title}:`, error);
           }
         }
       });
     }
-  }, [planShowcaseItems, planImages]); // Rerun if planShowcaseItems changes or planImages gets updated
+  // Removed planImages from dependency array to prevent re-triggering image generation upon state update.
+  // Generation is one-shot per placeholder.
+  }, []); 
 
   const protectionFeatures = [
     {
@@ -280,7 +285,7 @@ export default function HomePage() {
 
           {/* Plan Showcase Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
-            {planShowcaseItems.map((item, index) => (
+            {initialPlanShowcaseItems.map((item, index) => (
               <div 
                 key={item.title} 
                 ref={el => planShowcaseCardsRef.current[index] = el}
@@ -293,8 +298,8 @@ export default function HomePage() {
                     layout="fill"
                     objectFit="cover"
                     className="rounded-t-lg"
-                    data-ai-hint={item.hint} // Keep original hint for potential future use
-                    unoptimized={!!planImages[item.title]} // Useful for data URIs if optimization is an issue
+                    data-ai-hint={item.hint} 
+                    unoptimized={!!planImages[item.title]} 
                   />
                 </div>
                 <div className="p-6">
@@ -345,3 +350,4 @@ export default function HomePage() {
     </>
   );
 }
+

@@ -26,7 +26,9 @@ export type GeneratePlanImageInput = z.infer<
 const GeneratePlanImageOutputSchema = z.object({
   imageDataUri: z
     .string()
+    .optional() // Make imageDataUri optional
     .describe('The generated image as a data URI (e.g., data:image/png;base64,...).'),
+  error: z.string().optional().describe('An error message if image generation failed.'), // Add error field
 });
 export type GeneratePlanImageOutput = z.infer<
   typeof GeneratePlanImageOutputSchema
@@ -44,7 +46,7 @@ const generatePlanImageFlow = ai.defineFlow(
     inputSchema: GeneratePlanImageInputSchema,
     outputSchema: GeneratePlanImageOutputSchema,
   },
-  async (input: GeneratePlanImageInput) => {
+  async (input: GeneratePlanImageInput): Promise<GeneratePlanImageOutput> => {
     const prompt = `Generate a professional and visually appealing image for a medical insurance plan card. The plan is titled '${input.planTitle}'. The image should evoke feelings of security, care, and trust, and be relevant to the hint: '${input.planHint}'. The image must not contain any text or words. It should be a clean, modern illustration or a symbolic representation, suitable for a 300x200px card.`;
 
     try {
@@ -57,19 +59,20 @@ const generatePlanImageFlow = ai.defineFlow(
       });
 
       if (!media?.url) {
-        throw new Error('Image generation failed or did not return a media URL.');
+        // This case might indicate an unexpected response structure rather than a quota error
+        const errorMessage = `Image generation for ${input.planTitle} did not return a media URL.`;
+        console.error(errorMessage);
+        return { error: errorMessage };
       }
 
       return {imageDataUri: media.url};
     } catch (error) {
-      console.error('Error generating plan image:', error);
-      // Fallback or rethrow, depending on desired error handling
-      // For now, let's rethrow to indicate failure
-      throw new Error(
-        `Failed to generate image for ${input.planTitle}: ${
-          error instanceof Error ? error.message : String(error)
-        }`
-      );
+      const errorMessage = `Failed to generate image for ${input.planTitle}: ${
+        error instanceof Error ? error.message : String(error)
+      }`;
+      console.error('Error in generatePlanImageFlow:', errorMessage); // Server-side log
+      return { error: errorMessage }; // Return error object instead of throwing
     }
   }
 );
+
