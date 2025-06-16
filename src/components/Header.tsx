@@ -55,7 +55,6 @@ import { modalRegisterFormSchema, type ModalRegisterFormValues } from "@/schemas
 
 
 const navLinks = [
-  { href: '/', label: 'Home' },
   { href: '/plans', label: 'Plans' },
   { href: '/health-renewal', label: 'Renew' },
   { href: '/contact', label: 'Contact Us' },
