@@ -180,13 +180,13 @@ export default function HomePage() {
                 [item.title]: result.imageDataUri,
               }));
             } else if (result.error) {
-              console.error(`Image generation failed for ${item.title}: ${result.error}`);
+              console.warn(`Image generation failed for ${item.title}: ${result.error}`);
               // Placeholder remains, error logged on client
             }
           } catch (error) {
             // This catch block handles errors if generatePlanImage itself throws
             // (which it shouldn't with the new implementation, but good for robustness)
-            console.error(`Error calling generatePlanImage for ${item.title}:`, error);
+            console.warn(`Error calling generatePlanImage for ${item.title}:`, error);
           }
         }
       });
