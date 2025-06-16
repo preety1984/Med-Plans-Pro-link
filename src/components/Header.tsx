@@ -2,7 +2,6 @@
 'use client';
 
 import Link from 'next/link';
-import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -43,16 +42,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Menu } from 'lucide-react';
-import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
+import { Menu, LogOut } from 'lucide-react'; // Added LogOut icon
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import React, { useState } from 'react';
+import React from 'react'; // No longer need useState for modal, using context
 import { useRouter } from 'next/navigation';
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from '@/context/AuthContext'; // Import useAuth
 
-import { loginSchema, type LoginValues } from "@/schemas/loginSchema";
-import { modalRegisterFormSchema, type ModalRegisterFormValues } from "@/schemas/modalRegisterFormSchema";
+import { loginSchema, type LoginValues } from "@/schemas/loginSchema"; // Keeping for modal
+import { modalRegisterFormSchema, type ModalRegisterFormValues } from "@/schemas/modalRegisterFormSchema"; // Keeping for modal
 
 
 const navLinks = [
@@ -65,15 +64,17 @@ const navLinks = [
 export default function Header() {
   const router = useRouter();
   const { toast } = useToast();
-  const [isLoginSubmitting, setIsLoginSubmitting] = useState(false);
-  const [isRegisterSubmitting, setIsRegisterSubmitting] = useState(false);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const auth = useAuth(); // Use auth context
+
+  const [isLoginSubmitting, setIsLoginSubmitting] = React.useState(false);
+  const [isRegisterSubmitting, setIsRegisterSubmitting] = React.useState(false);
 
   const loginForm = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
       email: "",
       password: "",
+      rememberMe: false, // Added to match schema
     },
   });
 
@@ -94,17 +95,38 @@ export default function Header() {
 
   async function onLoginSubmit(values: LoginValues) {
     setIsLoginSubmitting(true);
-    await new Promise(resolve => setTimeout(resolve, 1000)); 
-
-    if (values.email === "admin@example.com" && values.password === "password") {
-      toast({
-        title: "Login Successful (Simulated)",
-        description: "Redirecting to plans...",
-        variant: "default",
-      });
-      setIsModalOpen(false); 
-      router.push('/plans');
-    } else {
+    try {
+      // Simulate API call
+      await new Promise(resolve => setTimeout(resolve, 1000)); 
+      if (values.email === "admin@example.com" && values.password === "password") {
+        auth.login({ 
+          id: 'admin001', 
+          email: values.email, 
+          name: 'Admin User', 
+          isAdmin: true 
+        }); // Pass user data to context login
+        toast({
+          title: "Login Successful (Simulated)",
+          description: "Redirecting...",
+          variant: "default",
+        });
+      } else if (values.email && values.password) {
+         auth.login({ 
+          id: String(Date.now()), 
+          email: values.email, 
+          name: values.email.split('@')[0],
+          isAdmin: false 
+        }); // Pass user data to context login
+        toast({
+          title: "Login Successful (Simulated)",
+          description: "Redirecting...",
+          variant: "default",
+        });
+      }
+      else {
+        throw new Error("Invalid credentials");
+      }
+    } catch (error) {
       toast({
         title: "Login Failed (Simulated)",
         description: "Invalid email or password.",
@@ -116,19 +138,45 @@ export default function Header() {
 
   async function onRegisterSubmit(values: ModalRegisterFormValues) {
     setIsRegisterSubmitting(true);
-    await new Promise(resolve => setTimeout(resolve, 1000)); 
-    
-    console.log("Simulated registration data:", values);
-    toast({
-      title: "Registration Successful (Simulated)",
-      description: "Your account has been created. Redirecting to plans...",
-      variant: "default",
-    });
-    setIsModalOpen(false); 
-    registerForm.reset();
-    router.push('/plans');
+    try {
+      await new Promise(resolve => setTimeout(resolve, 1000)); 
+      console.log("Simulated registration data:", values);
+      // Simulate user creation and login
+      auth.login({
+        id: String(Date.now()),
+        email: values.email,
+        name: `${values.firstName} ${values.lastName}`,
+        isAdmin: false
+      });
+      toast({
+        title: "Registration Successful (Simulated)",
+        description: "Your account has been created. Redirecting...",
+        variant: "default",
+      });
+      registerForm.reset();
+    } catch (error) {
+       toast({
+        title: "Registration Failed",
+        description: "Could not create your account. Please try again.",
+        variant: "destructive",
+      });
+    }
     setIsRegisterSubmitting(false);
   }
+  
+  const handlePlansClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!auth.user) {
+      event.preventDefault();
+      toast({
+        title: "Authentication Required",
+        description: "Please log in or register to view available insurance plans.",
+        variant: "destructive"
+      });
+      auth.openLoginModal('/plans'); // Request /plans after login
+    }
+    // If user is authenticated, default Link behavior proceeds
+  };
+
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-black border-gray-800">
@@ -145,212 +193,108 @@ export default function Header() {
             <Link
               key={link.href}
               href={link.href}
+              onClick={link.href === '/plans' ? handlePlansClick : undefined}
               className="transition-colors text-gray-300 hover:text-accent hover:drop-shadow-[0_0_8px_hsl(var(--accent))]"
             >
               {link.label}
             </Link>
           ))}
-          <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-            <DialogTrigger asChild>
-              <Button className="ml-6 bg-gradient-to-r from-[hsl(var(--btn-gradient-start))] to-[hsl(var(--btn-gradient-end))] text-primary-foreground hover:from-[hsl(var(--btn-gradient-start-hover))] hover:to-[hsl(var(--btn-gradient-end-hover))] shadow-md hover:shadow-lg rounded-md">
-                Login
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px] bg-gray-900 border-gray-700 text-white">
-              <DialogHeader>
-                <DialogTitle className="text-primary text-center text-2xl">Welcome</DialogTitle>
-                <DialogDescription className="text-center text-gray-400">
-                  Access your MediCare Finder account or create a new one.
-                </DialogDescription>
-              </DialogHeader>
-              <Tabs defaultValue="signin" className="w-full">
-                <TabsList className="grid w-full grid-cols-2 bg-gray-800">
-                  <TabsTrigger value="signin" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Sign In</TabsTrigger>
-                  <TabsTrigger value="register" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Register</TabsTrigger>
-                </TabsList>
-                <TabsContent value="signin" className="pt-6">
-                  <Form {...loginForm}>
-                    <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="space-y-6">
-                      <FormField
-                        control={loginForm.control}
-                        name="email"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Email</FormLabel>
-                            <FormControl>
-                              <Input placeholder="your@email.com" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={loginForm.control}
-                        name="password"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Password</FormLabel>
-                            <FormControl>
-                              <Input type="password" placeholder="Your password" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <Button type="submit" className="w-full bg-gradient-to-r from-[hsl(var(--btn-gradient-start))] to-[hsl(var(--btn-gradient-end))] text-primary-foreground hover:from-[hsl(var(--btn-gradient-start-hover))] hover:to-[hsl(var(--btn-gradient-end-hover))] shadow-md hover:shadow-lg rounded-md" disabled={isLoginSubmitting}>
-                        {isLoginSubmitting ? "Signing In..." : "Sign In"}
-                      </Button>
-                    </form>
-                  </Form>
-                </TabsContent>
-                <TabsContent value="register" className="pt-6">
-                  <Form {...registerForm}>
-                    <form onSubmit={registerForm.handleSubmit(onRegisterSubmit)} className="space-y-4">
-                      <div className="grid grid-cols-2 gap-4">
+          {auth.user ? (
+            <Button 
+              onClick={auth.logout} 
+              variant="outline"
+              className="ml-6 bg-transparent border-destructive text-destructive hover:bg-destructive/10 hover:text-destructive rounded-md"
+            >
+              <LogOut className="mr-2 h-4 w-4" />
+              Logout
+            </Button>
+          ) : (
+            <Dialog open={auth.isLoginModalOpen} onOpenChange={(isOpen) => {
+              if (isOpen) auth.openLoginModal(); else auth.closeLoginModal();
+            }}>
+              <DialogTrigger asChild>
+                <Button className="ml-6 bg-gradient-to-r from-[hsl(var(--btn-gradient-start))] to-[hsl(var(--btn-gradient-end))] text-primary-foreground hover:from-[hsl(var(--btn-gradient-start-hover))] hover:to-[hsl(var(--btn-gradient-end-hover))] shadow-md hover:shadow-lg rounded-md">
+                  Login
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[425px] bg-gray-900 border-gray-700 text-white">
+                <DialogHeader>
+                  <DialogTitle className="text-primary text-center text-2xl">Welcome</DialogTitle>
+                  <DialogDescription className="text-center text-gray-400">
+                    Access your MediCare Finder account or create a new one.
+                  </DialogDescription>
+                </DialogHeader>
+                <Tabs defaultValue="signin" className="w-full">
+                  <TabsList className="grid w-full grid-cols-2 bg-gray-800">
+                    <TabsTrigger value="signin" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Sign In</TabsTrigger>
+                    <TabsTrigger value="register" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Register</TabsTrigger>
+                  </TabsList>
+                  <TabsContent value="signin" className="pt-6">
+                    <Form {...loginForm}>
+                      <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="space-y-6">
                         <FormField
-                          control={registerForm.control}
-                          name="firstName"
+                          control={loginForm.control}
+                          name="email"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>First Name</FormLabel>
+                              <FormLabel>Email</FormLabel>
                               <FormControl>
-                                <Input placeholder="John" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" />
+                                <Input placeholder="your@email.com" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
                           )}
                         />
                         <FormField
-                          control={registerForm.control}
-                          name="lastName"
+                          control={loginForm.control}
+                          name="password"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>Last Name</FormLabel>
+                              <FormLabel>Password</FormLabel>
                               <FormControl>
-                                <Input placeholder="Doe" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" />
+                                <Input type="password" placeholder="Your password" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
                           )}
                         />
-                      </div>
-                       <FormField
-                          control={registerForm.control}
-                          name="age"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Age</FormLabel>
-                              <FormControl>
-                                <Input type="number" placeholder="Your age" {...field} onChange={e => field.onChange(parseInt(e.target.value,10) || undefined)} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                        <FormField
-                          control={registerForm.control}
-                          name="gender"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Gender</FormLabel>
-                               <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                <FormControl>
-                                  <SelectTrigger className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary">
-                                    <SelectValue placeholder="Select gender" />
-                                  </SelectTrigger>
-                                </FormControl>
-                                <SelectContent className="bg-gray-800 text-white border-gray-700">
-                                  <SelectItem value="male" className="hover:bg-gray-700 focus:bg-gray-700">Male</SelectItem>
-                                  <SelectItem value="female" className="hover:bg-gray-700 focus:bg-gray-700">Female</SelectItem>
-                                  <SelectItem value="other" className="hover:bg-gray-700 focus:bg-gray-700">Other</SelectItem>
-                                  <SelectItem value="prefer_not_to_say" className="hover:bg-gray-700 focus:bg-gray-700">Prefer not to say</SelectItem>
-                                </SelectContent>
-                              </Select>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                      <FormField
-                        control={registerForm.control}
-                        name="address"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Address</FormLabel>
-                            <FormControl>
-                              <Input placeholder="123 Main St" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={registerForm.control}
-                        name="city"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>City</FormLabel>
-                            <FormControl>
-                              <Input placeholder="Anytown" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={registerForm.control}
-                        name="email"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Email</FormLabel>
-                            <FormControl>
-                              <Input type="email" placeholder="your@email.com" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={registerForm.control}
-                        name="password"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Password</FormLabel>
-                            <FormControl>
-                              <Input type="password" placeholder="Create a password" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={registerForm.control}
-                        name="confirmPassword"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Confirm Password</FormLabel>
-                            <FormControl>
-                              <Input type="password" placeholder="Confirm your password" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <Button type="submit" className="w-full bg-gradient-to-r from-[hsl(var(--btn-gradient-start))] to-[hsl(var(--btn-gradient-end))] text-primary-foreground hover:from-[hsl(var(--btn-gradient-start-hover))] hover:to-[hsl(var(--btn-gradient-end-hover))] shadow-md hover:shadow-lg rounded-md" disabled={isRegisterSubmitting}>
-                        {isRegisterSubmitting ? "Registering..." : "Register"}
-                      </Button>
-                    </form>
-                  </Form>
-                </TabsContent>
-              </Tabs>
-               <DialogFooter className="sm:justify-start pt-4">
-                <DialogClose asChild>
-                  <Button type="button" variant="outline" className="bg-gray-700 hover:bg-gray-600 border-gray-600 text-white">
-                    Close
-                  </Button>
-                </DialogClose>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
+                        <Button type="submit" className="w-full bg-gradient-to-r from-[hsl(var(--btn-gradient-start))] to-[hsl(var(--btn-gradient-end))] text-primary-foreground hover:from-[hsl(var(--btn-gradient-start-hover))] hover:to-[hsl(var(--btn-gradient-end-hover))] shadow-md hover:shadow-lg rounded-md" disabled={isLoginSubmitting}>
+                          {isLoginSubmitting ? "Signing In..." : "Sign In"}
+                        </Button>
+                      </form>
+                    </Form>
+                  </TabsContent>
+                  <TabsContent value="register" className="pt-6">
+                    <Form {...registerForm}>
+                      <form onSubmit={registerForm.handleSubmit(onRegisterSubmit)} className="space-y-4">
+                        <div className="grid grid-cols-2 gap-4">
+                          <FormField control={registerForm.control} name="firstName" render={({ field }) => ( <FormItem><FormLabel>First Name</FormLabel><FormControl><Input placeholder="John" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" /></FormControl><FormMessage /></FormItem>)} />
+                          <FormField control={registerForm.control} name="lastName" render={({ field }) => ( <FormItem><FormLabel>Last Name</FormLabel><FormControl><Input placeholder="Doe" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" /></FormControl><FormMessage /></FormItem>)} />
+                        </div>
+                         <FormField control={registerForm.control} name="age" render={({ field }) => ( <FormItem><FormLabel>Age</FormLabel><FormControl><Input type="number" placeholder="Your age" {...field} onChange={e => field.onChange(parseInt(e.target.value,10) || undefined)} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" /></FormControl><FormMessage /></FormItem>)} />
+                          <FormField control={registerForm.control} name="gender" render={({ field }) => ( <FormItem><FormLabel>Gender</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary"><SelectValue placeholder="Select gender" /></SelectTrigger></FormControl><SelectContent className="bg-gray-800 text-white border-gray-700"><SelectItem value="male" className="hover:bg-gray-700 focus:bg-gray-700">Male</SelectItem><SelectItem value="female" className="hover:bg-gray-700 focus:bg-gray-700">Female</SelectItem><SelectItem value="other" className="hover:bg-gray-700 focus:bg-gray-700">Other</SelectItem><SelectItem value="prefer_not_to_say" className="hover:bg-gray-700 focus:bg-gray-700">Prefer not to say</SelectItem></SelectContent></Select><FormMessage /></FormItem>)} />
+                        <FormField control={registerForm.control} name="address" render={({ field }) => ( <FormItem><FormLabel>Address</FormLabel><FormControl><Input placeholder="123 Main St" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" /></FormControl><FormMessage /></FormItem>)} />
+                        <FormField control={registerForm.control} name="city" render={({ field }) => ( <FormItem><FormLabel>City</FormLabel><FormControl><Input placeholder="Anytown" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" /></FormControl><FormMessage /></FormItem>)} />
+                        <FormField control={registerForm.control} name="email" render={({ field }) => ( <FormItem><FormLabel>Email</FormLabel><FormControl><Input type="email" placeholder="your@email.com" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" /></FormControl><FormMessage /></FormItem>)} />
+                        <FormField control={registerForm.control} name="password" render={({ field }) => ( <FormItem><FormLabel>Password</FormLabel><FormControl><Input type="password" placeholder="Create a password" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" /></FormControl><FormMessage /></FormItem>)} />
+                        <FormField control={registerForm.control} name="confirmPassword" render={({ field }) => ( <FormItem><FormLabel>Confirm Password</FormLabel><FormControl><Input type="password" placeholder="Confirm your password" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" /></FormControl><FormMessage /></FormItem>)} />
+                        <Button type="submit" className="w-full bg-gradient-to-r from-[hsl(var(--btn-gradient-start))] to-[hsl(var(--btn-gradient-end))] text-primary-foreground hover:from-[hsl(var(--btn-gradient-start-hover))] hover:to-[hsl(var(--btn-gradient-end-hover))] shadow-md hover:shadow-lg rounded-md" disabled={isRegisterSubmitting}>
+                          {isRegisterSubmitting ? "Registering..." : "Register"}
+                        </Button>
+                      </form>
+                    </Form>
+                  </TabsContent>
+                </Tabs>
+                 <DialogFooter className="sm:justify-start pt-4">
+                  <DialogClose asChild>
+                    <Button type="button" variant="outline" className="bg-gray-700 hover:bg-gray-600 border-gray-600 text-white">
+                      Close
+                    </Button>
+                  </DialogClose>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          )}
         </nav>
 
         {/* Mobile Navigation */}
@@ -382,94 +326,84 @@ export default function Header() {
                   <Link
                     key={link.href}
                     href={link.href}
+                    onClick={link.href === '/plans' ? handlePlansClick : undefined}
                     className="text-lg transition-colors text-gray-300 hover:text-accent hover:drop-shadow-[0_0_8px_hsl(var(--accent))]"
                   >
                     {link.label}
                   </Link>
                 ))}
-                <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-                  <DialogTrigger asChild>
-                    <Button className="mt-6 self-start bg-gradient-to-r from-[hsl(var(--btn-gradient-start))] to-[hsl(var(--btn-gradient-end))] text-primary-foreground hover:from-[hsl(var(--btn-gradient-start-hover))] hover:to-[hsl(var(--btn-gradient-end-hover))] shadow-md hover:shadow-lg rounded-md">
-                      Login
-                    </Button>
-                  </DialogTrigger>
-                   <DialogContent className="sm:max-w-[425px] bg-gray-900 border-gray-700 text-white">
-                    <DialogHeader>
-                        <DialogTitle className="text-primary text-center text-2xl">Welcome</DialogTitle>
-                        <DialogDescription className="text-center text-gray-400">
-                        Access your MediCare Finder account or create a new one.
-                        </DialogDescription>
-                    </DialogHeader>
-                    <Tabs defaultValue="signin" className="w-full">
-                        <TabsList className="grid w-full grid-cols-2 bg-gray-800">
-                        <TabsTrigger value="signin" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Sign In</TabsTrigger>
-                        <TabsTrigger value="register" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Register</TabsTrigger>
-                        </TabsList>
-                        <TabsContent value="signin" className="pt-6">
-                        <Form {...loginForm}>
-                            <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="space-y-6">
-                            <FormField
-                                control={loginForm.control}
-                                name="email"
-                                render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Email</FormLabel>
-                                    <FormControl>
-                                    <Input placeholder="your@email.com" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" />
-                                    </FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                                )}
-                            />
-                            <FormField
-                                control={loginForm.control}
-                                name="password"
-                                render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Password</FormLabel>
-                                    <FormControl>
-                                    <Input type="password" placeholder="Your password" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" />
-                                    </FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                                )}
-                            />
-                            <Button type="submit" className="w-full bg-gradient-to-r from-[hsl(var(--btn-gradient-start))] to-[hsl(var(--btn-gradient-end))] text-primary-foreground hover:from-[hsl(var(--btn-gradient-start-hover))] hover:to-[hsl(var(--btn-gradient-end-hover))] shadow-md hover:shadow-lg rounded-md" disabled={isLoginSubmitting}>
-                                {isLoginSubmitting ? "Signing In..." : "Sign In"}
-                            </Button>
-                            </form>
-                        </Form>
-                        </TabsContent>
-                        <TabsContent value="register" className="pt-6">
-                         <Form {...registerForm}>
-                            <form onSubmit={registerForm.handleSubmit(onRegisterSubmit)} className="space-y-4">
-                            <div className="grid grid-cols-2 gap-4">
-                                <FormField control={registerForm.control} name="firstName" render={({ field }) => ( <FormItem><FormLabel>First Name</FormLabel><FormControl><Input placeholder="John" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" /></FormControl><FormMessage /></FormItem>)} />
-                                <FormField control={registerForm.control} name="lastName" render={({ field }) => ( <FormItem><FormLabel>Last Name</FormLabel><FormControl><Input placeholder="Doe" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" /></FormControl><FormMessage /></FormItem>)} />
-                            </div>
-                            <FormField control={registerForm.control} name="age" render={({ field }) => ( <FormItem><FormLabel>Age</FormLabel><FormControl><Input type="number" placeholder="Your age" {...field} onChange={e => field.onChange(parseInt(e.target.value,10) || undefined)} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" /></FormControl><FormMessage /></FormItem>)} />
-                            <FormField control={registerForm.control} name="gender" render={({ field }) => ( <FormItem><FormLabel>Gender</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary"><SelectValue placeholder="Select gender" /></SelectTrigger></FormControl><SelectContent className="bg-gray-800 text-white border-gray-700"><SelectItem value="male" className="hover:bg-gray-700 focus:bg-gray-700">Male</SelectItem><SelectItem value="female" className="hover:bg-gray-700 focus:bg-gray-700">Female</SelectItem><SelectItem value="other" className="hover:bg-gray-700 focus:bg-gray-700">Other</SelectItem><SelectItem value="prefer_not_to_say" className="hover:bg-gray-700 focus:bg-gray-700">Prefer not to say</SelectItem></SelectContent></Select><FormMessage /></FormItem>)} />
-                            <FormField control={registerForm.control} name="address" render={({ field }) => ( <FormItem><FormLabel>Address</FormLabel><FormControl><Input placeholder="123 Main St" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" /></FormControl><FormMessage /></FormItem>)} />
-                            <FormField control={registerForm.control} name="city" render={({ field }) => ( <FormItem><FormLabel>City</FormLabel><FormControl><Input placeholder="Anytown" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" /></FormControl><FormMessage /></FormItem>)} />
-                            <FormField control={registerForm.control} name="email" render={({ field }) => ( <FormItem><FormLabel>Email</FormLabel><FormControl><Input type="email" placeholder="your@email.com" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" /></FormControl><FormMessage /></FormItem>)} />
-                            <FormField control={registerForm.control} name="password" render={({ field }) => ( <FormItem><FormLabel>Password</FormLabel><FormControl><Input type="password" placeholder="Create a password" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" /></FormControl><FormMessage /></FormItem>)} />
-                            <FormField control={registerForm.control} name="confirmPassword" render={({ field }) => ( <FormItem><FormLabel>Confirm Password</FormLabel><FormControl><Input type="password" placeholder="Confirm your password" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" /></FormControl><FormMessage /></FormItem>)} />
-                            <Button type="submit" className="w-full bg-gradient-to-r from-[hsl(var(--btn-gradient-start))] to-[hsl(var(--btn-gradient-end))] text-primary-foreground hover:from-[hsl(var(--btn-gradient-start-hover))] hover:to-[hsl(var(--btn-gradient-end-hover))] shadow-md hover:shadow-lg rounded-md" disabled={isRegisterSubmitting}>
-                                {isRegisterSubmitting ? "Registering..." : "Register"}
-                            </Button>
-                            </form>
-                        </Form>
-                        </TabsContent>
-                    </Tabs>
-                    <DialogFooter className="sm:justify-start pt-4">
-                        <DialogClose asChild>
-                        <Button type="button" variant="outline" className="bg-gray-700 hover:bg-gray-600 border-gray-600 text-white">
-                            Close
-                        </Button>
-                        </DialogClose>
-                    </DialogFooter>
-                  </DialogContent>
-                </Dialog>
+                {auth.user ? (
+                  <Button 
+                    onClick={auth.logout} 
+                    variant="outline"
+                    className="mt-6 self-start bg-transparent border-destructive text-destructive hover:bg-destructive/10 hover:text-destructive rounded-md"
+                  >
+                     <LogOut className="mr-2 h-4 w-4" />
+                    Logout
+                  </Button>
+                ) : (
+                  <Dialog open={auth.isLoginModalOpen} onOpenChange={(isOpen) => {
+                     if (isOpen) auth.openLoginModal(); else auth.closeLoginModal();
+                  }}>
+                    <DialogTrigger asChild>
+                      <Button className="mt-6 self-start bg-gradient-to-r from-[hsl(var(--btn-gradient-start))] to-[hsl(var(--btn-gradient-end))] text-primary-foreground hover:from-[hsl(var(--btn-gradient-start-hover))] hover:to-[hsl(var(--btn-gradient-end-hover))] shadow-md hover:shadow-lg rounded-md">
+                        Login
+                      </Button>
+                    </DialogTrigger>
+                     <DialogContent className="sm:max-w-[425px] bg-gray-900 border-gray-700 text-white">
+                      <DialogHeader>
+                          <DialogTitle className="text-primary text-center text-2xl">Welcome</DialogTitle>
+                          <DialogDescription className="text-center text-gray-400">
+                          Access your MediCare Finder account or create a new one.
+                          </DialogDescription>
+                      </DialogHeader>
+                      <Tabs defaultValue="signin" className="w-full">
+                          <TabsList className="grid w-full grid-cols-2 bg-gray-800">
+                          <TabsTrigger value="signin" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Sign In</TabsTrigger>
+                          <TabsTrigger value="register" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Register</TabsTrigger>
+                          </TabsList>
+                          <TabsContent value="signin" className="pt-6">
+                          <Form {...loginForm}>
+                              <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="space-y-6">
+                              <FormField control={loginForm.control} name="email" render={({ field }) => ( <FormItem><FormLabel>Email</FormLabel><FormControl><Input placeholder="your@email.com" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" /></FormControl><FormMessage /></FormItem>)} />
+                              <FormField control={loginForm.control} name="password" render={({ field }) => ( <FormItem><FormLabel>Password</FormLabel><FormControl><Input type="password" placeholder="Your password" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" /></FormControl><FormMessage /></FormItem>)} />
+                              <Button type="submit" className="w-full bg-gradient-to-r from-[hsl(var(--btn-gradient-start))] to-[hsl(var(--btn-gradient-end))] text-primary-foreground hover:from-[hsl(var(--btn-gradient-start-hover))] hover:to-[hsl(var(--btn-gradient-end-hover))] shadow-md hover:shadow-lg rounded-md" disabled={isLoginSubmitting}>
+                                  {isLoginSubmitting ? "Signing In..." : "Sign In"}
+                              </Button>
+                              </form>
+                          </Form>
+                          </TabsContent>
+                          <TabsContent value="register" className="pt-6">
+                           <Form {...registerForm}>
+                              <form onSubmit={registerForm.handleSubmit(onRegisterSubmit)} className="space-y-4">
+                              <div className="grid grid-cols-2 gap-4">
+                                  <FormField control={registerForm.control} name="firstName" render={({ field }) => ( <FormItem><FormLabel>First Name</FormLabel><FormControl><Input placeholder="John" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" /></FormControl><FormMessage /></FormItem>)} />
+                                  <FormField control={registerForm.control} name="lastName" render={({ field }) => ( <FormItem><FormLabel>Last Name</FormLabel><FormControl><Input placeholder="Doe" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" /></FormControl><FormMessage /></FormItem>)} />
+                              </div>
+                              <FormField control={registerForm.control} name="age" render={({ field }) => ( <FormItem><FormLabel>Age</FormLabel><FormControl><Input type="number" placeholder="Your age" {...field} onChange={e => field.onChange(parseInt(e.target.value,10) || undefined)} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" /></FormControl><FormMessage /></FormItem>)} />
+                              <FormField control={registerForm.control} name="gender" render={({ field }) => ( <FormItem><FormLabel>Gender</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary"><SelectValue placeholder="Select gender" /></SelectTrigger></FormControl><SelectContent className="bg-gray-800 text-white border-gray-700"><SelectItem value="male" className="hover:bg-gray-700 focus:bg-gray-700">Male</SelectItem><SelectItem value="female" className="hover:bg-gray-700 focus:bg-gray-700">Female</SelectItem><SelectItem value="other" className="hover:bg-gray-700 focus:bg-gray-700">Other</SelectItem><SelectItem value="prefer_not_to_say" className="hover:bg-gray-700 focus:bg-gray-700">Prefer not to say</SelectItem></SelectContent></Select><FormMessage /></FormItem>)} />
+                              <FormField control={registerForm.control} name="address" render={({ field }) => ( <FormItem><FormLabel>Address</FormLabel><FormControl><Input placeholder="123 Main St" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" /></FormControl><FormMessage /></FormItem>)} />
+                              <FormField control={registerForm.control} name="city" render={({ field }) => ( <FormItem><FormLabel>City</FormLabel><FormControl><Input placeholder="Anytown" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" /></FormControl><FormMessage /></FormItem>)} />
+                              <FormField control={registerForm.control} name="email" render={({ field }) => ( <FormItem><FormLabel>Email</FormLabel><FormControl><Input type="email" placeholder="your@email.com" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" /></FormControl><FormMessage /></FormItem>)} />
+                              <FormField control={registerForm.control} name="password" render={({ field }) => ( <FormItem><FormLabel>Password</FormLabel><FormControl><Input type="password" placeholder="Create a password" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" /></FormControl><FormMessage /></FormItem>)} />
+                              <FormField control={registerForm.control} name="confirmPassword" render={({ field }) => ( <FormItem><FormLabel>Confirm Password</FormLabel><FormControl><Input type="password" placeholder="Confirm your password" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" /></FormControl><FormMessage /></FormItem>)} />
+                              <Button type="submit" className="w-full bg-gradient-to-r from-[hsl(var(--btn-gradient-start))] to-[hsl(var(--btn-gradient-end))] text-primary-foreground hover:from-[hsl(var(--btn-gradient-start-hover))] hover:to-[hsl(var(--btn-gradient-end-hover))] shadow-md hover:shadow-lg rounded-md" disabled={isRegisterSubmitting}>
+                                  {isRegisterSubmitting ? "Registering..." : "Register"}
+                              </Button>
+                              </form>
+                          </Form>
+                          </TabsContent>
+                      </Tabs>
+                      <DialogFooter className="sm:justify-start pt-4">
+                          <DialogClose asChild>
+                          <Button type="button" variant="outline" className="bg-gray-700 hover:bg-gray-600 border-gray-600 text-white">
+                              Close
+                          </Button>
+                          </DialogClose>
+                      </DialogFooter>
+                    </DialogContent>
+                  </Dialog>
+                )}
               </div>
             </SheetContent>
           </Sheet>

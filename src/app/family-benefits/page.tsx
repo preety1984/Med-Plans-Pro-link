@@ -1,7 +1,13 @@
 
+'use client';
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import FamilyPremiumCalculator from "@/components/FamilyPremiumCalculator";
+import { useAuth } from "@/context/AuthContext";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { useToast } from "@/hooks/use-toast";
 
 const inpatientBenefitsFamily = [
   { benefit: "Inpatient Cover", limit1: "500,000", limit2: "500,000" },
@@ -41,6 +47,30 @@ const monthlyPremiumFamily = [
 ];
 
 export default function FamilyBenefitsPage() {
+  const auth = useAuth();
+  const router = useRouter();
+  const { toast } = useToast();
+
+  useEffect(() => {
+    if (!auth.isLoading && !auth.user) {
+      toast({
+        title: "Authentication Required",
+        description: "Please log in or register to view this page.",
+        variant: "destructive",
+      });
+      auth.openLoginModal(router.pathname);
+      router.push('/');
+    }
+  }, [auth.isLoading, auth.user, auth.openLoginModal, router, toast]);
+
+  if (auth.isLoading || (!auth.isLoading && !auth.user)) {
+    return (
+      <div className="bg-black text-white min-h-[calc(100vh-var(--header-height)-var(--footer-height))] py-12 flex items-center justify-center" style={{'--header-height': '56px', '--footer-height': '180px'} as React.CSSProperties}>
+        <p>Loading family benefits information...</p>
+      </div>
+    );
+  }
+
   return (
     <div className="bg-black text-white min-h-[calc(100vh-var(--header-height)-var(--footer-height))] py-12" style={{'--header-height': '56px', '--footer-height': '180px'} as React.CSSProperties}>
       <div className="container mx-auto px-4">
