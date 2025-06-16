@@ -14,12 +14,12 @@ if (typeof window !== "undefined") {
 }
 
 const planShowcaseItems = [
-  { title: "Individual Medical Health Insurance", hint: "person health" },
-  { title: "Family Floater Health Insurance", hint: "family outdoors" },
-  { title: "Corporate Health Insurance", hint: "office building" },
-  { title: "Educators Health Insurance", hint: "teacher classroom" },
-  { title: "Prison Officers Health Insurance", hint: "security guard" },
-  { title: "Firefighters Health Insurance", hint: "firefighter action" },
+  { title: "Individual Medical Health Insurance", hint: "person medical" },
+  { title: "Family Floater Health Insurance", hint: "family protection" },
+  { title: "Corporate Health Insurance", hint: "corporate health" },
+  { title: "Educators Health Insurance", hint: "teacher health" },
+  { title: "Prison Officers Health Insurance", hint: "officer health" },
+  { title: "Firefighters Health Insurance", hint: "firefighter health" },
 ];
 
 const whyChooseUsFeaturesData = [
@@ -265,9 +265,19 @@ export default function HomePage() {
               <div 
                 key={item.title} 
                 ref={el => planShowcaseCardsRef.current[index] = el}
-                className="bg-gray-800 rounded-lg shadow-xl overflow-hidden transform transition-all duration-300 hover:scale-105 opacity-0 p-6"
+                className="bg-gray-800 rounded-lg shadow-xl overflow-hidden transform transition-all duration-300 hover:scale-105 opacity-0 flex flex-col"
               >
-                <div className="p-0">
+                <div className="relative w-full h-48">
+                  <Image
+                    src={`https://placehold.co/300x200.png`}
+                    alt={item.title}
+                    layout="fill"
+                    objectFit="cover"
+                    className="rounded-t-lg"
+                    data-ai-hint={item.hint}
+                  />
+                </div>
+                <div className="p-6">
                   <h3 className="text-xl font-semibold text-white mb-2">{item.title}</h3>
                 </div>
               </div>
@@ -315,3 +325,4 @@ export default function HomePage() {
     </>
   );
 }
+
