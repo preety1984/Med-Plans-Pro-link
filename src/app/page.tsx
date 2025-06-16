@@ -15,7 +15,7 @@ if (typeof window !== "undefined") {
 
 const planShowcaseItems = [
   { title: "Individual Medical Health Insurance", src: "https://placehold.co/300x200.png", hint: "person medical" },
-  { title: "Family Floater Health Insurance", src: "https://storage.googleapis.com/projectx-dev-images-input/9a40d3e0-5b33-481b-a954-997576b13a38.png", hint: "family health" },
+  { title: "Family Floater Health Insurance", src: "https://placehold.co/300x200.png", hint: "family health" },
   { title: "Corporate Health Insurance", src: "https://placehold.co/300x200.png", hint: "corporate team" },
   { title: "Educators Health Insurance", src: "https://placehold.co/300x200.png", hint: "teacher education" },
   { title: "Prison Officers Health Insurance", src: "https://placehold.co/300x200.png", hint: "officer security" },
@@ -325,3 +325,4 @@ export default function HomePage() {
     </>
   );
 }
+
