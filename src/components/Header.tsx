@@ -46,14 +46,14 @@ import {
 import { Menu, LogOut } from 'lucide-react';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import React, { useEffect, useState } from 'react'; // Added useEffect, useState
+import React from 'react'; // Removed useState, useEffect for local logo
 import { useRouter } from 'next/navigation';
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from '@/context/AuthContext';
 
-import { loginSchema, type LoginValues } from "@/schemas/loginSchema";
+import { loginSchema, type LoginValues } from "@/schemas/loginSchema"; // Assuming this is for the modal
 import { modalRegisterFormSchema, type ModalRegisterFormValues } from "@/schemas/modalRegisterFormSchema";
-import { generateLogo } from '@/ai/flows/generate-logo-flow'; // Import the logo generation flow
+// Removed local import for generateLogo as it's now in AuthContext
 
 const navLinks = [
   { href: '/plans', label: 'Plans' },
@@ -64,37 +64,18 @@ const navLinks = [
 export default function Header() {
   const router = useRouter();
   const { toast } = useToast();
-  const auth = useAuth();
+  const auth = useAuth(); // Consumes AuthContext, including logoSrc and isLogoLoading
 
   const [isLoginSubmitting, setIsLoginSubmitting] = React.useState(false);
   const [isRegisterSubmitting, setIsRegisterSubmitting] = React.useState(false);
-  const [logoSrc, setLogoSrc] = useState<string | null>(null);
-
-  useEffect(() => {
-    async function fetchLogo() {
-      try {
-        const result = await generateLogo(); // Call without params for default
-        if (result.imageDataUri) {
-          setLogoSrc(result.imageDataUri);
-        } else if (result.error) {
-          console.warn(`Header: Logo generation failed: ${result.error}`);
-        }
-      } catch (error) {
-        console.warn(`Header: Error calling generateLogo:`, error);
-      }
-    }
-    if (typeof window !== "undefined") { // Ensure this runs only on client
-        fetchLogo();
-    }
-  }, []);
-
+  // Local logoSrc and useEffect for logo generation removed
 
   const loginForm = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
       email: "",
       password: "",
-      rememberMe: false,
+      // rememberMe: false, // Assuming loginSchema might not have rememberMe for modal
     },
   });
 
@@ -117,34 +98,22 @@ export default function Header() {
     setIsLoginSubmitting(true);
     try {
       await new Promise(resolve => setTimeout(resolve, 1000)); 
-      if (values.email === "admin@example.com" && values.password === "password") {
-        auth.login({ 
-          id: 'admin001', 
-          email: values.email, 
-          name: 'Admin User', 
-          isAdmin: true 
-        });
-        toast({
-          title: "Login Successful (Simulated)",
-          description: "Redirecting...",
-          variant: "default",
-        });
-      } else if (values.email && values.password) {
-         auth.login({ 
-          id: String(Date.now()), 
-          email: values.email, 
-          name: values.email.split('@')[0],
-          isAdmin: false 
-        });
-        toast({
-          title: "Login Successful (Simulated)",
-          description: "Redirecting...",
-          variant: "default",
-        });
-      }
-      else {
-        throw new Error("Invalid credentials");
-      }
+      // Simulate login based on email; can be expanded
+      const isAdmin = values.email === "admin@example.com";
+      const simulatedUser = { 
+        id: String(Date.now()), 
+        email: values.email, 
+        name: values.email.split('@')[0],
+        isAdmin: isAdmin
+      };
+      auth.login(simulatedUser, auth.isLoginModalOpen ? router.pathname : '/plans'); // Pass current path or default
+      
+      toast({
+        title: "Login Successful (Simulated)",
+        description: "Redirecting...",
+        variant: "default",
+      });
+      // Modal closure and redirection handled by auth.login
     } catch (error) {
       toast({
         title: "Login Failed (Simulated)",
@@ -160,18 +129,21 @@ export default function Header() {
     try {
       await new Promise(resolve => setTimeout(resolve, 1000)); 
       console.log("Simulated registration data:", values);
-      auth.login({
+      const simulatedUser = {
         id: String(Date.now()),
         email: values.email,
         name: `${values.firstName} ${values.lastName}`,
         isAdmin: false
-      });
+      };
+      auth.login(simulatedUser, auth.isLoginModalOpen ? router.pathname : '/plans'); // Pass current path or default
+      
       toast({
         title: "Registration Successful (Simulated)",
         description: "Your account has been created. Redirecting...",
         variant: "default",
       });
       registerForm.reset();
+      // Modal closure and redirection handled by auth.login
     } catch (error) {
        toast({
         title: "Registration Failed",
@@ -190,7 +162,7 @@ export default function Header() {
         description: "Please log in or register to view available insurance plans.",
         variant: "destructive"
       });
-      auth.openLoginModal('/plans');
+      auth.openLoginModal('/plans'); // Request /plans after login
     }
   };
 
@@ -200,13 +172,13 @@ export default function Header() {
       <div className="container mx-auto px-4 flex h-14 items-center">
         <Link href="/" className="flex items-center group mr-auto">
            <Image
-            src={logoSrc || 'https://placehold.co/40x40/777/ccc.png?text=MF'}
+            src={auth.isLogoLoading ? 'https://placehold.co/30x30.png' : auth.logoSrc || 'https://placehold.co/30x30/777/ccc.png?text=MF'}
             alt="MediCare Finder Logo"
             width={30}
             height={30}
             className="mr-2 rounded-sm"
-            data-ai-hint="company logo health"
-            unoptimized={!!logoSrc && logoSrc.startsWith('data:')}
+            data-ai-hint="company logo health" // data-ai-hint remains useful for initial placeholder or if generation fails
+            unoptimized={!!auth.logoSrc && auth.logoSrc.startsWith('data:')} // Use unoptimized for data URIs
           />
            <span className="font-bold sm:inline-block text-white transition-colors group-hover:text-accent hover:drop-shadow-[0_0_8px_hsl(var(--accent))] text-xl">
               MediCare Finder
@@ -340,13 +312,13 @@ export default function Header() {
                 <SheetTitle> 
                   <Link href="/" className="flex items-center group">
                      <Image
-                        src={logoSrc || 'https://placehold.co/40x40/777/ccc.png?text=MF'}
+                        src={auth.isLogoLoading ? 'https://placehold.co/30x30.png' : auth.logoSrc || 'https://placehold.co/30x30/777/ccc.png?text=MF'}
                         alt="MediCare Finder Logo"
                         width={30}
                         height={30}
                         className="mr-2 rounded-sm"
                         data-ai-hint="company logo health"
-                        unoptimized={!!logoSrc && logoSrc.startsWith('data:')}
+                        unoptimized={!!auth.logoSrc && auth.logoSrc.startsWith('data:')}
                       />
                       <span className="font-bold text-white transition-colors group-hover:text-accent group-hover:drop-shadow-[0_0_8px_hsl(var(--accent))] text-xl">
                         MediCare Finder

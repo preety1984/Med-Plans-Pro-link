@@ -1,12 +1,12 @@
 
-'use client'; // Add 'use client' for useState and useEffect
+'use client'; 
 
 import Link from 'next/link';
 import Image from 'next/image';
 import { Facebook, Linkedin, Instagram, Youtube } from 'lucide-react';
 import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
-import React, { useState, useEffect } from 'react'; // Import useState and useEffect
-import { generateLogo } from '@/ai/flows/generate-logo-flow'; // Import the logo generation flow
+import React from 'react'; // Removed useState, useEffect for local logo
+import { useAuth } from '@/context/AuthContext'; // Import useAuth
 
 // Inline SVG for WhatsApp as it's not directly in Lucide
 const WhatsAppIcon = ({ className }: { className?: string }) => (
@@ -29,25 +29,8 @@ const WhatsAppIcon = ({ className }: { className?: string }) => (
 
 
 export default function Footer() {
-  const [logoSrc, setLogoSrc] = useState<string | null>(null);
-
-  useEffect(() => {
-    async function fetchLogo() {
-      try {
-        const result = await generateLogo();
-        if (result.imageDataUri) {
-          setLogoSrc(result.imageDataUri);
-        } else if (result.error) {
-          console.warn(`Footer: Logo generation failed: ${result.error}`);
-        }
-      } catch (error) {
-        console.warn(`Footer: Error calling generateLogo:`, error);
-      }
-    }
-    if (typeof window !== "undefined") { // Ensure this runs only on client
-        fetchLogo();
-    }
-  }, []);
+  const { logoSrc, isLogoLoading } = useAuth(); // Consume logo from AuthContext
+  // Local logoSrc state and useEffect for logo generation removed
 
   return (
     <footer className="border-t bg-black border-gray-800 text-gray-400">
@@ -56,7 +39,7 @@ export default function Footer() {
           <div>
             <Link href="/" className="flex items-center group mb-4">
                 <Image
-                  src={logoSrc || 'https://placehold.co/120x30/777/ccc.png?text=Logo'}
+                  src={isLogoLoading ? 'https://placehold.co/120x30.png' : logoSrc || 'https://placehold.co/120x30/777/ccc.png?text=Logo'}
                   alt="MediCare Finder Logo"
                   width={120}
                   height={30}
