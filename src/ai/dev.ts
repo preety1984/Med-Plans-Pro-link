@@ -4,3 +4,4 @@
 // Removed import for the contact form flow
 
 import './flows/generate-plan-image-flow';
+import './flows/generate-logo-flow';

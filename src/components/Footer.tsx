@@ -1,8 +1,12 @@
 
+'use client'; // Add 'use client' for useState and useEffect
+
 import Link from 'next/link';
 import Image from 'next/image';
 import { Facebook, Linkedin, Instagram, Youtube } from 'lucide-react';
 import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
+import React, { useState, useEffect } from 'react'; // Import useState and useEffect
+import { generateLogo } from '@/ai/flows/generate-logo-flow'; // Import the logo generation flow
 
 // Inline SVG for WhatsApp as it's not directly in Lucide
 const WhatsAppIcon = ({ className }: { className?: string }) => (
@@ -25,6 +29,26 @@ const WhatsAppIcon = ({ className }: { className?: string }) => (
 
 
 export default function Footer() {
+  const [logoSrc, setLogoSrc] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function fetchLogo() {
+      try {
+        const result = await generateLogo();
+        if (result.imageDataUri) {
+          setLogoSrc(result.imageDataUri);
+        } else if (result.error) {
+          console.warn(`Footer: Logo generation failed: ${result.error}`);
+        }
+      } catch (error) {
+        console.warn(`Footer: Error calling generateLogo:`, error);
+      }
+    }
+    if (typeof window !== "undefined") { // Ensure this runs only on client
+        fetchLogo();
+    }
+  }, []);
+
   return (
     <footer className="border-t bg-black border-gray-800 text-gray-400">
       <div className="container mx-auto px-4 py-8">
@@ -32,12 +56,13 @@ export default function Footer() {
           <div>
             <Link href="/" className="flex items-center group mb-4">
                 <Image
-                  src="https://placehold.co/120x30.png?text=MediCare+Finder"
+                  src={logoSrc || 'https://placehold.co/120x30/777/ccc.png?text=Logo'}
                   alt="MediCare Finder Logo"
                   width={120}
                   height={30}
-                  className="mr-2"
-                  data-ai-hint="company logo"
+                  className="mr-2 rounded-sm"
+                  data-ai-hint="company logo health dark"
+                  unoptimized={!!logoSrc && logoSrc.startsWith('data:')}
                 />
                 <VisuallyHidden>
                   <span className="font-bold text-lg text-white transition-colors group-hover:text-accent group-hover:drop-shadow-[0_0_8px_hsl(var(--accent))]">

@@ -2,6 +2,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image'; // Import next/image
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -42,17 +43,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Menu, LogOut } from 'lucide-react'; // Added LogOut icon
+import { Menu, LogOut } from 'lucide-react';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import React from 'react'; // No longer need useState for modal, using context
+import React, { useEffect, useState } from 'react'; // Added useEffect, useState
 import { useRouter } from 'next/navigation';
 import { useToast } from "@/hooks/use-toast";
-import { useAuth } from '@/context/AuthContext'; // Import useAuth
+import { useAuth } from '@/context/AuthContext';
 
-import { loginSchema, type LoginValues } from "@/schemas/loginSchema"; // Keeping for modal
-import { modalRegisterFormSchema, type ModalRegisterFormValues } from "@/schemas/modalRegisterFormSchema"; // Keeping for modal
-
+import { loginSchema, type LoginValues } from "@/schemas/loginSchema";
+import { modalRegisterFormSchema, type ModalRegisterFormValues } from "@/schemas/modalRegisterFormSchema";
+import { generateLogo } from '@/ai/flows/generate-logo-flow'; // Import the logo generation flow
 
 const navLinks = [
   { href: '/plans', label: 'Plans' },
@@ -63,17 +64,37 @@ const navLinks = [
 export default function Header() {
   const router = useRouter();
   const { toast } = useToast();
-  const auth = useAuth(); // Use auth context
+  const auth = useAuth();
 
   const [isLoginSubmitting, setIsLoginSubmitting] = React.useState(false);
   const [isRegisterSubmitting, setIsRegisterSubmitting] = React.useState(false);
+  const [logoSrc, setLogoSrc] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function fetchLogo() {
+      try {
+        const result = await generateLogo(); // Call without params for default
+        if (result.imageDataUri) {
+          setLogoSrc(result.imageDataUri);
+        } else if (result.error) {
+          console.warn(`Header: Logo generation failed: ${result.error}`);
+        }
+      } catch (error) {
+        console.warn(`Header: Error calling generateLogo:`, error);
+      }
+    }
+    if (typeof window !== "undefined") { // Ensure this runs only on client
+        fetchLogo();
+    }
+  }, []);
+
 
   const loginForm = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
       email: "",
       password: "",
-      rememberMe: false, // Added to match schema
+      rememberMe: false,
     },
   });
 
@@ -95,7 +116,6 @@ export default function Header() {
   async function onLoginSubmit(values: LoginValues) {
     setIsLoginSubmitting(true);
     try {
-      // Simulate API call
       await new Promise(resolve => setTimeout(resolve, 1000)); 
       if (values.email === "admin@example.com" && values.password === "password") {
         auth.login({ 
@@ -103,7 +123,7 @@ export default function Header() {
           email: values.email, 
           name: 'Admin User', 
           isAdmin: true 
-        }); // Pass user data to context login
+        });
         toast({
           title: "Login Successful (Simulated)",
           description: "Redirecting...",
@@ -115,7 +135,7 @@ export default function Header() {
           email: values.email, 
           name: values.email.split('@')[0],
           isAdmin: false 
-        }); // Pass user data to context login
+        });
         toast({
           title: "Login Successful (Simulated)",
           description: "Redirecting...",
@@ -140,7 +160,6 @@ export default function Header() {
     try {
       await new Promise(resolve => setTimeout(resolve, 1000)); 
       console.log("Simulated registration data:", values);
-      // Simulate user creation and login
       auth.login({
         id: String(Date.now()),
         email: values.email,
@@ -171,9 +190,8 @@ export default function Header() {
         description: "Please log in or register to view available insurance plans.",
         variant: "destructive"
       });
-      auth.openLoginModal('/plans'); // Request /plans after login
+      auth.openLoginModal('/plans');
     }
-    // If user is authenticated, default Link behavior proceeds
   };
 
 
@@ -181,7 +199,15 @@ export default function Header() {
     <header className="sticky top-0 z-50 w-full border-b bg-black border-gray-800">
       <div className="container mx-auto px-4 flex h-14 items-center">
         <Link href="/" className="flex items-center group mr-auto">
-           <span role="img" aria-label="Medical symbol" className="text-2xl text-primary mr-2">⚕️</span>
+           <Image
+            src={logoSrc || 'https://placehold.co/40x40/777/ccc.png?text=MF'}
+            alt="MediCare Finder Logo"
+            width={30}
+            height={30}
+            className="mr-2 rounded-sm"
+            data-ai-hint="company logo health"
+            unoptimized={!!logoSrc && logoSrc.startsWith('data:')}
+          />
            <span className="font-bold sm:inline-block text-white transition-colors group-hover:text-accent hover:drop-shadow-[0_0_8px_hsl(var(--accent))] text-xl">
               MediCare Finder
            </span>
@@ -313,7 +339,15 @@ export default function Header() {
               <SheetHeader className="mb-6 text-left pl-6 pt-6">
                 <SheetTitle> 
                   <Link href="/" className="flex items-center group">
-                     <span role="img" aria-label="Medical symbol" className="text-2xl text-primary mr-2">⚕️</span>
+                     <Image
+                        src={logoSrc || 'https://placehold.co/40x40/777/ccc.png?text=MF'}
+                        alt="MediCare Finder Logo"
+                        width={30}
+                        height={30}
+                        className="mr-2 rounded-sm"
+                        data-ai-hint="company logo health"
+                        unoptimized={!!logoSrc && logoSrc.startsWith('data:')}
+                      />
                       <span className="font-bold text-white transition-colors group-hover:text-accent group-hover:drop-shadow-[0_0_8px_hsl(var(--accent))] text-xl">
                         MediCare Finder
                       </span>
