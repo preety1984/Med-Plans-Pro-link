@@ -7,13 +7,14 @@ import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { generatePlanImage, type GeneratePlanImageInput } from '@/ai/flows/generate-plan-image-flow';
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-const planShowcaseItems = [
+const initialPlanShowcaseItems = [
   { title: "Individual Medical Health Insurance", src: "https://placehold.co/300x200.png", hint: "person medical" },
   { title: "Family Floater Health Insurance", src: "https://placehold.co/300x200.png", hint: "family health" },
   { title: "Corporate Health Insurance", src: "https://placehold.co/300x200.png", hint: "corporate team" },
@@ -49,6 +50,9 @@ export default function HomePage() {
   const whyChooseUsSectionRef = useRef<HTMLElement>(null);
   const whyChooseUsHeadingRef = useRef<HTMLDivElement>(null);
   const whyChooseUsCardsRef = useRef<(HTMLDivElement | null)[]>([]);
+
+  const [planImages, setPlanImages] = useState<Record<string, string>>({});
+  const [planShowcaseItems, setPlanShowcaseItems] = useState(initialPlanShowcaseItems);
 
 
   useEffect(() => {
@@ -91,7 +95,6 @@ export default function HomePage() {
         }
       });
 
-      // Animations for "Why Choose Us" section
       if (whyChooseUsSectionRef.current && whyChooseUsHeadingRef.current) {
         gsap.fromTo(whyChooseUsHeadingRef.current.children,
           { y: 50, opacity: 0 },
@@ -122,7 +125,6 @@ export default function HomePage() {
         }
       });
 
-      // Animations for "Medical Insurance Plans" section
       if (plansSectionRef.current && plansHeadingRef.current) {
         gsap.fromTo(plansHeadingRef.current.children,
           { y: 50, opacity: 0 },
@@ -137,7 +139,6 @@ export default function HomePage() {
         );
       }
 
-      // Animations for plan showcase cards
       planShowcaseCardsRef.current.forEach((el, index) => {
         if (el) {
           gsap.fromTo(el,
@@ -168,8 +169,26 @@ export default function HomePage() {
         );
       }
 
+      // AI Image Generation for plan cards
+      planShowcaseItems.forEach(async (item) => {
+        if (item.src.startsWith('https://placehold.co') && !planImages[item.title]) {
+          try {
+            const input: GeneratePlanImageInput = { planTitle: item.title, planHint: item.hint };
+            const result = await generatePlanImage(input);
+            if (result.imageDataUri) {
+              setPlanImages(prevImages => ({
+                ...prevImages,
+                [item.title]: result.imageDataUri,
+              }));
+            }
+          } catch (error) {
+            console.error(`Failed to generate image for ${item.title}:`, error);
+            // Keep placeholder if generation fails
+          }
+        }
+      });
     }
-  }, []);
+  }, [planShowcaseItems, planImages]); // Rerun if planShowcaseItems changes or planImages gets updated
 
   const protectionFeatures = [
     {
@@ -269,12 +288,13 @@ export default function HomePage() {
               >
                 <div className="relative w-full h-48">
                   <Image
-                    src={item.src}
+                    src={planImages[item.title] || item.src}
                     alt={item.title}
                     layout="fill"
                     objectFit="cover"
                     className="rounded-t-lg"
-                    data-ai-hint={item.hint}
+                    data-ai-hint={item.hint} // Keep original hint for potential future use
+                    unoptimized={!!planImages[item.title]} // Useful for data URIs if optimization is an issue
                   />
                 </div>
                 <div className="p-6">
@@ -325,4 +345,3 @@ export default function HomePage() {
     </>
   );
 }
-
