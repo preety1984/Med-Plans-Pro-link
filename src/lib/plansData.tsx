@@ -67,7 +67,7 @@ export const plans: Plan[] = [
         'Option to add new family members.',
     ],
     icon: FamilyEmojiIcon,
-    learnMoreLink: '/family-benefits' // Updated link
+    learnMoreLink: '/family-benefits'
   },
   {
     id: 'corporate-health-insurance',
@@ -86,9 +86,10 @@ export const plans: Plan[] = [
     description: 'Tailored to meet the needs of teachers and education staff, offering affordable health benefits.',
     features: [
       'Comprehensive Coverage – Includes preventive care, hospitalization, and specialist consultations.',
+      'Mental health support and wellness programs for educators.'
     ],
     icon: BooksEmojiIcon,
-    learnMoreLink: '/renew/educators-health-insurance'
+    learnMoreLink: '/educators-benefits'
   },
   {
     id: 'prison-officers-health-insurance',
@@ -113,4 +114,3 @@ export const plans: Plan[] = [
     learnMoreLink: '/renew/firefighters-health-insurance'
   },
 ];
-
