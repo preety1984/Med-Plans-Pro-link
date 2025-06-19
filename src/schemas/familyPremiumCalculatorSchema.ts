@@ -3,11 +3,6 @@ import { z } from "zod";
 
 export const familyCategoryValues = [
   "Main Member",
-  "Main Member + 1 Dependent",
-  "Main Member + 2 Dependents",
-  "Main Member + 3 Dependents",
-  "Main Member + 4 Dependents",
-  "Main Member + 5 Dependents"
 ] as const;
 
 export const familyPremiumCalculatorSchema = z.object({

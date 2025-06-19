@@ -39,11 +39,6 @@ const excessTreatmentFamily = [
 
 const monthlyPremiumFamily = [
     { category: "Main Member", option1: "1,875", option2: "2,625" },
-    { category: "Main Member + 1 Dependent", option1: "2,625", option2: "3,675" },
-    { category: "Main Member + 2 Dependents", option1: "3,000", option2: "4,200" },
-    { category: "Main Member + 3 Dependents", option1: "3,750", option2: "5,250" },
-    { category: "Main Member + 4 Dependents", option1: "4,031", option2: "5,644" },
-    { category: "Main Member + 5 Dependents", option1: "4,125", option2: "5,775" },
 ];
 
 export default function FamilyBenefitsPage() {

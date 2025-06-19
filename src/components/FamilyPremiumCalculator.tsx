@@ -27,11 +27,6 @@ import { Separator } from "@/components/ui/separator";
 
 const monthlyPremiumFamilyData = [
   { category: "Main Member", option1: 1875, option2: 2625 },
-  { category: "Main Member + 1 Dependent", option1: 2625, option2: 3675 },
-  { category: "Main Member + 2 Dependents", option1: 3000, option2: 4200 },
-  { category: "Main Member + 3 Dependents", option1: 3750, option2: 5250 },
-  { category: "Main Member + 4 Dependents", option1: 4031, option2: 5644 },
-  { category: "Main Member + 5 Dependents", option1: 4125, option2: 5775 },
 ];
 
 const notes = [
