@@ -1,21 +1,20 @@
 
 import { z } from "zod";
-import { plans } from "@/lib/plansData.tsx"; // Assuming this contains the plan IDs
+import { plans } from '@/lib/plansData.tsx';
 
-// Data for family categories - typically this might come from a shared constants file or API
-// For now, mirroring what's in health-renewal/page.tsx for consistency
+// Data for family categories
 const monthlyPremiumFamilyDataForSchema = [
   { category: "Main Member", option1: "Rs 1,875", option2: "Rs 2,625" },
-  { category: "Main Member + 1 Dependent", option1: "Rs 2,625", option2: "Rs 3,675" },
-  { category: "Main Member + 2 Dependents", option1: "Rs 3,000", option2: "Rs 4,200" },
-  { category: "Main Member + 3 Dependents", option1: "Rs 3,750", option2: "Rs 5,250" },
-  { category: "Main Member + 4 Dependents", option1: "Rs 4,031", option2: "Rs 5,644" },
-  { category: "Main Member + 5 Dependents", option1: "Rs 4,125", option2: "Rs 5,775" },
+  // Other family categories removed as per previous request
 ];
 const familyCategoryValues = monthlyPremiumFamilyDataForSchema.map(p => p.category) as [string, ...string[]];
 
+const planIds = plans.map(plan => plan.id) as [string, ...string[]];
 
-const planIds = plans.map(plan => plan.id);
+// For Prison Officer schema parts
+export const prisonOfficerPlanOptionValues = ["Option 1", "Option 2", "Option 3"] as const;
+export const prisonOfficerCatastropheCoverValues = ["None", "Level 1", "Level 2", "Level 3", "Level 4"] as const;
+
 
 export const renewalFormSchema = z.object({
   fullName: z.string().min(2, {
@@ -30,10 +29,10 @@ export const renewalFormSchema = z.object({
   phoneNumber: z.string().min(10, {
     message: "Phone number must be at least 10 digits.",
   }).regex(/^\+?[1-9]\d{1,14}$/, { message: "Please enter a valid phone number."}),
-  planSelection: z.string().refine(value => planIds.includes(value), {
-    message: "Please select a valid plan.",
+  planSelection: z.enum(planIds, { // Ensure planSelection is an enum of valid plan IDs
+    errorMap: () => ({ message: "Please select a valid plan." }),
   }),
-  premiumSummaryType: z.enum(["individual", "family"]).optional(),
+  premiumSummaryType: z.enum(["individual", "family", "prison_officer"]).optional(),
   
   // Individual Membership Fields
   individualPlanOption: z.enum(["option1", "option2"]).optional(),
@@ -41,8 +40,28 @@ export const renewalFormSchema = z.object({
   catastropheLevel3Selected: z.boolean().optional().default(false),
 
   // Family Scheme Fields
-  familyDependentCategory: z.enum(familyCategoryValues).optional(),
+  familyDependentCategory: z.enum(familyCategoryValues).optional(), // Ensure this enum is correctly populated
   familyPlanPackage: z.enum(["none", "option1", "option2"]).optional().default("none"),
+
+  // Prison Officer Fields
+  prisonOfficerMainMemberCount: z.coerce.number().int().min(0).optional().default(0),
+  prisonOfficerAdultDependantCount: z.coerce.number().int().min(0).optional().default(0),
+  prisonOfficerChildDependantCount: z.coerce.number().int().min(0).optional().default(0),
+  prisonOfficerSeniorMemberCount: z.coerce.number().int().min(0).optional().default(0),
+  prisonOfficerPlanOption: z.enum(prisonOfficerPlanOptionValues).optional(),
+  prisonOfficerCatastropheCover: z.enum(prisonOfficerCatastropheCoverValues).optional().default("None"),
+}).refine(data => {
+  if (data.premiumSummaryType === "prison_officer" && data.prisonOfficerPlanOption) {
+    return (data.prisonOfficerMainMemberCount ?? 0) > 0 ||
+           (data.prisonOfficerAdultDependantCount ?? 0) > 0 ||
+           (data.prisonOfficerChildDependantCount ?? 0) > 0 ||
+           (data.prisonOfficerSeniorMemberCount ?? 0) > 0;
+  }
+  return true;
+}, {
+  message: "At least one member count must be greater than 0 if a Prison Officer plan option is selected.",
+  path: ["prisonOfficerMainMemberCount"], // Path to show error, can be adjusted
 });
+
 
 export type RenewalFormValues = z.infer<typeof renewalFormSchema>;
