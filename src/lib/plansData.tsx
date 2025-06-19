@@ -78,7 +78,7 @@ export const plans: Plan[] = [
         'Wellness programs and health check-ups.',
     ],
     icon: OfficeBuildingEmojiIcon,
-    learnMoreLink: '/renew/corporate-health-insurance'
+    learnMoreLink: '/renew/corporate-health-insurance' // Assuming generic renewal, or could be specific page
   },
   {
     id: 'educators-health-insurance',
@@ -111,6 +111,6 @@ export const plans: Plan[] = [
       'Emergency Medical Assistance – Full coverage for emergency medical care.',
     ],
     icon: FireEmojiIcon,
-    learnMoreLink: '/renew/firefighters-health-insurance'
+    learnMoreLink: '/firefighters-benefits' // Updated link
   },
 ];
