@@ -109,14 +109,12 @@ export default function HealthRenewalPage() {
         if (individualPlanOption === "option1") currentTotal = individualOption1Total;
         else if (individualPlanOption === "option2") currentTotal = individualOption2Total;
         
-        // Ensure a plan option must be selected before adding catastrophe costs
         if (individualPlanOption) {
             if (catastropheLevel2Selected) currentTotal += PREMIUMS_INDIVIDUAL.catastropheLevel2;
             if (catastropheLevel3Selected) currentTotal += PREMIUMS_INDIVIDUAL.catastropheLevel3;
         } else {
-            // If no main individual plan option is selected, ensure catastrophe selections don't add to a zero base
              if (!catastropheLevel2Selected && !catastropheLevel3Selected) {
-                currentTotal = 0; // Explicitly zero if no options are chosen
+                currentTotal = 0; 
             }
         }
         setCalculatedIndividualTotal(currentTotal);
@@ -137,7 +135,6 @@ export default function HealthRenewalPage() {
         }
         setCalculatedFamilyTotal(currentFamTotal);
     } else {
-        // Reset all if no type is selected or type is undefined
         form.setValue("individualPlanOption", undefined);
         form.setValue("catastropheLevel2Selected", false);
         form.setValue("catastropheLevel3Selected", false);
@@ -180,7 +177,6 @@ export default function HealthRenewalPage() {
       calculatedTotal: calculatedIndividualTotal,
     };
     console.log("Individual Selections:", selections);
-    // Validate that a plan option is chosen if submitting selections
     if (!form.getValues("individualPlanOption")) {
         toast({
             title: "Selection Incomplete",
@@ -309,8 +305,6 @@ export default function HealthRenewalPage() {
                   )}
                 />
 
-                {/* Premium Summary Type Select is removed as its value is derived from planSelection */}
-
                 {selectedPremiumSummaryType === "individual" && (
                   <div className="space-y-6">
                     <Card className="bg-gray-800 border-gray-700 mt-4">
@@ -380,7 +374,7 @@ export default function HealthRenewalPage() {
                       </CardContent>
                     </Card>
 
-                    {(individualPlanOption || calculatedIndividualTotal > 0) && (
+                    {selectedPremiumSummaryType === "individual" && (
                       <div className="mt-6 p-4 bg-gray-850 border border-gray-700 rounded-lg shadow-md">
                         <div className="flex justify-between items-center">
                           <span className="text-lg font-semibold text-gray-200">Estimated Total Monthly Premium:</span>
@@ -465,7 +459,7 @@ export default function HealthRenewalPage() {
                         </CardContent>
                     </Card>
                     
-                    {(familyDependentCategory || calculatedFamilyTotal > 0) && (
+                    {selectedPremiumSummaryType === "family" && (
                       <div className="mt-6 p-4 bg-gray-850 border border-gray-700 rounded-lg shadow-md">
                         <div className="flex justify-between items-center">
                           <span className="text-lg font-semibold text-gray-200">Estimated Total Monthly Premium:</span>
