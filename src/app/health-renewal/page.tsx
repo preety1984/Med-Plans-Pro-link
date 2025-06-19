@@ -19,7 +19,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
@@ -51,6 +50,10 @@ const monthlyPremiumFamily = [
 ];
 const familyCategoryLabels = monthlyPremiumFamily.map(item => item.category);
 
+// Plan IDs for easier checking
+const INDIVIDUAL_PLAN_ID = "individual-medical-health-insurance";
+const FAMILY_PLAN_ID = "family-floater-health-insurance";
+
 
 export default function HealthRenewalPage() {
   const router = useRouter();
@@ -76,6 +79,7 @@ export default function HealthRenewalPage() {
     },
   });
 
+  const planSelection = form.watch("planSelection");
   const selectedPremiumSummaryType = form.watch("premiumSummaryType");
   const individualPlanOption = form.watch("individualPlanOption");
   const catastropheLevel2Selected = form.watch("catastropheLevel2Selected");
@@ -83,9 +87,20 @@ export default function HealthRenewalPage() {
   const familyDependentCategory = form.watch("familyDependentCategory");
   const familyPlanPackage = form.watch("familyPlanPackage");
 
+  // Effect to derive premiumSummaryType from planSelection
+  useEffect(() => {
+    if (planSelection === INDIVIDUAL_PLAN_ID) {
+      form.setValue("premiumSummaryType", "individual", { shouldValidate: true });
+    } else if (planSelection === FAMILY_PLAN_ID) {
+      form.setValue("premiumSummaryType", "family", { shouldValidate: true });
+    } else {
+      form.setValue("premiumSummaryType", undefined, { shouldValidate: true });
+    }
+  }, [planSelection, form]);
+
+  // Effect to manage detailed premium options based on derived premiumSummaryType
   useEffect(() => {
     if (selectedPremiumSummaryType === "individual") {
-        // Reset family fields to their initial defaults or undefined
         form.setValue("familyDependentCategory", undefined);
         form.setValue("familyPlanPackage", "none");
         setCalculatedFamilyTotal(0);
@@ -93,12 +108,20 @@ export default function HealthRenewalPage() {
         let currentTotal = 0;
         if (individualPlanOption === "option1") currentTotal = individualOption1Total;
         else if (individualPlanOption === "option2") currentTotal = individualOption2Total;
-        if (catastropheLevel2Selected) currentTotal += PREMIUMS_INDIVIDUAL.catastropheLevel2;
-        if (catastropheLevel3Selected) currentTotal += PREMIUMS_INDIVIDUAL.catastropheLevel3;
+        
+        // Ensure a plan option must be selected before adding catastrophe costs
+        if (individualPlanOption) {
+            if (catastropheLevel2Selected) currentTotal += PREMIUMS_INDIVIDUAL.catastropheLevel2;
+            if (catastropheLevel3Selected) currentTotal += PREMIUMS_INDIVIDUAL.catastropheLevel3;
+        } else {
+            // If no main individual plan option is selected, ensure catastrophe selections don't add to a zero base
+             if (!catastropheLevel2Selected && !catastropheLevel3Selected) {
+                currentTotal = 0; // Explicitly zero if no options are chosen
+            }
+        }
         setCalculatedIndividualTotal(currentTotal);
 
     } else if (selectedPremiumSummaryType === "family") {
-        // Reset individual fields to their initial defaults or undefined
         form.setValue("individualPlanOption", undefined);
         form.setValue("catastropheLevel2Selected", false);
         form.setValue("catastropheLevel3Selected", false);
@@ -114,12 +137,12 @@ export default function HealthRenewalPage() {
         }
         setCalculatedFamilyTotal(currentFamTotal);
     } else {
-        // Reset all if no type is selected
-        form.setValue("familyDependentCategory", undefined);
-        form.setValue("familyPlanPackage", "none");
+        // Reset all if no type is selected or type is undefined
         form.setValue("individualPlanOption", undefined);
         form.setValue("catastropheLevel2Selected", false);
         form.setValue("catastropheLevel3Selected", false);
+        form.setValue("familyDependentCategory", undefined);
+        form.setValue("familyPlanPackage", "none");
         setCalculatedIndividualTotal(0);
         setCalculatedFamilyTotal(0);
     }
@@ -130,7 +153,7 @@ export default function HealthRenewalPage() {
     catastropheLevel3Selected, 
     familyDependentCategory, 
     familyPlanPackage,
-    form // form is a dependency for setValue
+    form
   ]);
 
 
@@ -138,7 +161,6 @@ export default function HealthRenewalPage() {
     setIsSubmitting(true);
     console.log("General Health Renewal Form Values:", values);
 
-    // Simulate submission as backend is removed
     await new Promise(resolve => setTimeout(resolve, 1000));
 
     toast({
@@ -146,9 +168,8 @@ export default function HealthRenewalPage() {
       description: "Your health insurance renewal application has been received. This is a demonstration and no data was saved.",
       variant: "default",
     });
-    form.reset(); // This will reset all fields to defaultValues specified in useForm
+    form.reset(); 
     setIsSubmitting(false);
-    // Totals will be reset by useEffect reacting to form.reset()
   }
 
   function handleIndividualSelectionsSubmit() {
@@ -159,6 +180,15 @@ export default function HealthRenewalPage() {
       calculatedTotal: calculatedIndividualTotal,
     };
     console.log("Individual Selections:", selections);
+    // Validate that a plan option is chosen if submitting selections
+    if (!form.getValues("individualPlanOption")) {
+        toast({
+            title: "Selection Incomplete",
+            description: "Please select an Individual Membership Premium option (Option 1 or Option 2).",
+            variant: "destructive",
+        });
+        return;
+    }
     toast({
       title: "Selections Submitted",
       description: "Your individual health insurance option selections have been noted.",
@@ -173,6 +203,14 @@ export default function HealthRenewalPage() {
       calculatedTotal: calculatedFamilyTotal,
     };
     console.log("Family Selections:", selections);
+    if (!form.getValues("familyDependentCategory") || form.getValues("familyPlanPackage") === 'none') {
+        toast({
+            title: "Selection Incomplete",
+            description: "Please select a Family Category and a Plan Package.",
+            variant: "destructive",
+        });
+        return;
+    }
     toast({
       title: "Family Selections Submitted",
       description: "Your family health insurance option selections have been noted.",
@@ -271,27 +309,7 @@ export default function HealthRenewalPage() {
                   )}
                 />
 
-                <FormField
-                  control={form.control}
-                  name="premiumSummaryType"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Premium Summary Type</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value} value={field.value || undefined}>
-                        <FormControl>
-                          <SelectTrigger className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary">
-                            <SelectValue placeholder="Select summary type to view" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent className="bg-gray-800 text-white border-gray-700">
-                          <SelectItem value="individual" className="hover:bg-gray-700 focus:bg-gray-700">Individual Membership</SelectItem>
-                          <SelectItem value="family" className="hover:bg-gray-700 focus:bg-gray-700">Family Scheme</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                {/* Premium Summary Type Select is removed as its value is derived from planSelection */}
 
                 {selectedPremiumSummaryType === "individual" && (
                   <div className="space-y-6">
@@ -485,3 +503,4 @@ export default function HealthRenewalPage() {
     </div>
   );
 }
+
