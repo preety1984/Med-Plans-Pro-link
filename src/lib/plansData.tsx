@@ -100,7 +100,7 @@ export const plans: Plan[] = [
       '24/7 Access to Care – Healthcare whenever needed, including urgent care.',
     ],
     icon: ShieldEmojiIcon,
-    learnMoreLink: '/renew/prison-officers-health-insurance'
+    learnMoreLink: '/prison-officers-benefits'
   },
   {
     id: 'firefighters-health-insurance',
