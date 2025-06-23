@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -137,7 +136,7 @@ export default function RegisterPage() {
                   )}
                 />
                 <Button type="submit" className="w-full bg-gradient-to-r from-[hsl(var(--btn-gradient-start))] to-[hsl(var(--btn-gradient-end))] text-primary-foreground hover:from-[hsl(var(--btn-gradient-start-hover))] hover:to-[hsl(var(--btn-gradient-end-hover))] shadow-md hover:shadow-lg rounded-md" size="lg" disabled={isSubmitting}>
-                  {isSubmitting ? "Creating Account..." : "Create Account"}
+                  {isSubmitting ? "Registering..." : "Register"}
                 </Button>
               </form>
             </Form>
