@@ -1,4 +1,3 @@
-
 import { z } from "zod";
 import { plans } from '@/lib/plansData.tsx';
 
@@ -14,6 +13,16 @@ const planIds = plans.map(plan => plan.id) as [string, ...string[]];
 // For Prison Officer schema parts
 export const prisonOfficerPlanOptionValues = ["Option 1", "Option 2", "Option 3"] as const;
 export const prisonOfficerCatastropheCoverValues = ["None", "Level 1", "Level 2", "Level 3", "Level 4"] as const;
+
+// For Educator schema parts
+export const educatorCategoryValues = [
+  "Educator Only",
+  "Educator + 1 Dependent",
+  "Educator + 2 Dependents",
+  "Educator + 3 Dependents",
+  "Educator + 4 Dependents",
+  "Educator + 5 Dependents"
+] as const;
 
 
 export const renewalFormSchema = z.object({
@@ -32,7 +41,7 @@ export const renewalFormSchema = z.object({
   planSelection: z.enum(planIds, { // Ensure planSelection is an enum of valid plan IDs
     errorMap: () => ({ message: "Please select a valid plan." }),
   }),
-  premiumSummaryType: z.enum(["individual", "family", "prison_officer"]).optional(),
+  premiumSummaryType: z.enum(["individual", "family", "prison_officer", "educators"]).optional(),
   
   // Individual Membership Fields
   individualPlanOption: z.enum(["option1", "option2"]).optional(),
@@ -50,6 +59,11 @@ export const renewalFormSchema = z.object({
   prisonOfficerSeniorMemberCount: z.coerce.number().int().min(0).optional().default(0),
   prisonOfficerPlanOption: z.enum(prisonOfficerPlanOptionValues).optional(),
   prisonOfficerCatastropheCover: z.enum(prisonOfficerCatastropheCoverValues).optional().default("None"),
+
+  // Educators Scheme Fields
+  educatorCategory: z.enum(educatorCategoryValues).optional(),
+  educatorPlanPackage: z.enum(["none", "option1", "option2"]).optional().default("none"),
+  
 }).refine(data => {
   if (data.premiumSummaryType === "prison_officer" && data.prisonOfficerPlanOption) {
     return (data.prisonOfficerMainMemberCount ?? 0) > 0 ||

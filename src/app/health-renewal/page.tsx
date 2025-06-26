@@ -1,4 +1,3 @@
-
 'use client';
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -22,7 +21,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
-import { renewalFormSchema, type RenewalFormValues, prisonOfficerPlanOptionValues, prisonOfficerCatastropheCoverValues } from "@/schemas/renewalFormSchema";
+import { renewalFormSchema, type RenewalFormValues, prisonOfficerPlanOptionValues, prisonOfficerCatastropheCoverValues, educatorCategoryValues } from "@/schemas/renewalFormSchema";
 import { plans } from '@/lib/plansData';
 import { ArrowLeft } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
@@ -45,6 +44,17 @@ const monthlyPremiumFamily = [
   { category: "Main Member", option1: "Rs 1,875", option2: "Rs 2,625" },
 ];
 const familyCategoryLabels = monthlyPremiumFamily.map(item => item.category) as [string, ...string[]];
+
+// Educator Premiums
+const monthlyPremiumEducatorsData = [
+  { category: "Educator Only", option1: 1750, option2: 2500 },
+  { category: "Educator + 1 Dependent", option1: 2500, option2: 3500 },
+  { category: "Educator + 2 Dependents", option1: 2800, option2: 4000 },
+  { category: "Educator + 3 Dependents", option1: 3500, option2: 5000 },
+  { category: "Educator + 4 Dependents", option1: 3800, option2: 5400 },
+  { category: "Educator + 5 Dependents", option1: 3900, option2: 5550 },
+];
+const educatorCategoryLabels = monthlyPremiumEducatorsData.map(item => item.category) as [string, ...string[]];
 
 
 // Prison Officer Premiums
@@ -75,6 +85,7 @@ const prisonOfficerMemberCategoryFields = [
 const INDIVIDUAL_PLAN_ID = "individual-medical-health-insurance";
 const FAMILY_PLAN_ID = "family-floater-health-insurance";
 const PRISON_OFFICER_PLAN_ID = "prison-officers-health-insurance";
+const EDUCATORS_PLAN_ID = "educators-health-insurance";
 
 
 export default function HealthRenewalPage() {
@@ -84,6 +95,7 @@ export default function HealthRenewalPage() {
   const [calculatedIndividualTotal, setCalculatedIndividualTotal] = useState(0);
   const [calculatedFamilyTotal, setCalculatedFamilyTotal] = useState(0);
   const [calculatedPrisonOfficerTotal, setCalculatedPrisonOfficerTotal] = useState(0);
+  const [calculatedEducatorTotal, setCalculatedEducatorTotal] = useState(0);
 
   const form = useForm<RenewalFormValues>({
     resolver: zodResolver(renewalFormSchema),
@@ -105,6 +117,8 @@ export default function HealthRenewalPage() {
       prisonOfficerSeniorMemberCount: 0,
       prisonOfficerPlanOption: undefined,
       prisonOfficerCatastropheCover: "None",
+      educatorCategory: undefined,
+      educatorPlanPackage: "none",
     },
   });
 
@@ -128,6 +142,10 @@ export default function HealthRenewalPage() {
   const prisonOfficerPlanOption = form.watch("prisonOfficerPlanOption");
   const prisonOfficerCatastropheCover = form.watch("prisonOfficerCatastropheCover");
 
+  // Educator plan watchers
+  const educatorCategory = form.watch("educatorCategory");
+  const educatorPlanPackage = form.watch("educatorPlanPackage");
+
 
   // Effect to derive premiumSummaryType from planSelection
   useEffect(() => {
@@ -137,6 +155,8 @@ export default function HealthRenewalPage() {
       form.setValue("premiumSummaryType", "family", { shouldValidate: true });
     } else if (planSelection === PRISON_OFFICER_PLAN_ID) {
       form.setValue("premiumSummaryType", "prison_officer", { shouldValidate: true });
+    } else if (planSelection === EDUCATORS_PLAN_ID) {
+        form.setValue("premiumSummaryType", "educators", { shouldValidate: true });
     }
      else {
       form.setValue("premiumSummaryType", undefined, { shouldValidate: true });
@@ -162,6 +182,10 @@ export default function HealthRenewalPage() {
     form.setValue("prisonOfficerPlanOption", undefined);
     form.setValue("prisonOfficerCatastropheCover", "None");
     setCalculatedPrisonOfficerTotal(0);
+
+    form.setValue("educatorCategory", undefined);
+    form.setValue("educatorPlanPackage", "none");
+    setCalculatedEducatorTotal(0);
 
 
     if (selectedPremiumSummaryType === "individual") {
@@ -209,6 +233,14 @@ export default function HealthRenewalPage() {
             currentPOTotal += PREMIUMS_PRISON_OFFICER.catastrophe[prisonOfficerCatastropheCover] || 0;
         }
         setCalculatedPrisonOfficerTotal(currentPOTotal);
+    } else if (selectedPremiumSummaryType === "educators") {
+        const selectedData = monthlyPremiumEducatorsData.find(p => p.category === educatorCategory);
+        let currentEduTotal = 0;
+        if (selectedData && educatorPlanPackage && educatorPlanPackage !== 'none') {
+            if (educatorPlanPackage === "option1") currentEduTotal = selectedData.option1;
+            else if (educatorPlanPackage === "option2") currentEduTotal = selectedData.option2;
+        }
+        setCalculatedEducatorTotal(currentEduTotal);
     }
   }, [
     selectedPremiumSummaryType, 
@@ -223,6 +255,8 @@ export default function HealthRenewalPage() {
     prisonOfficerSeniorMemberCount,
     prisonOfficerPlanOption,
     prisonOfficerCatastropheCover,
+    educatorCategory,
+    educatorPlanPackage,
     form // form instance itself
   ]);
 
@@ -283,6 +317,28 @@ export default function HealthRenewalPage() {
     toast({
       title: "Family Selections Submitted",
       description: "Your family health insurance option selections have been noted.",
+      variant: "default",
+    });
+  }
+  
+  function handleEducatorSelectionsSubmit() {
+    const selections = {
+      educatorCategory: form.getValues("educatorCategory"),
+      educatorPlanPackage: form.getValues("educatorPlanPackage"),
+      calculatedTotal: calculatedEducatorTotal,
+    };
+    console.log("Educator Selections:", selections);
+    if (!form.getValues("educatorCategory") || form.getValues("educatorPlanPackage") === 'none') {
+        toast({
+            title: "Selection Incomplete",
+            description: "Please select an Educator Category and a Plan Package.",
+            variant: "destructive",
+        });
+        return;
+    }
+    toast({
+      title: "Educator Selections Submitted",
+      description: "Your educator health insurance option selections have been noted.",
       variant: "default",
     });
   }
@@ -683,6 +739,91 @@ export default function HealthRenewalPage() {
                             Submit Prison Officer Selections
                         </Button>
                     </div>
+                )}
+
+                {selectedPremiumSummaryType === "educators" && (
+                  <div className="space-y-6">
+                    <Card className="bg-gray-800 border-gray-700 mt-4">
+                        <CardHeader>
+                            <CardTitle className="text-xl text-primary">Educators Scheme Premium Options</CardTitle>
+                            <CardDescription className="text-gray-400">Select your member category and plan package.</CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            <FormField
+                                control={form.control}
+                                name="educatorCategory"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Educator/Dependent Category</FormLabel>
+                                        <Select onValueChange={field.onChange} value={field.value || undefined}>
+                                            <FormControl>
+                                                <SelectTrigger className="bg-gray-700 border-gray-600 placeholder-gray-400">
+                                                    <SelectValue placeholder="Select category" />
+                                                </SelectTrigger>
+                                            </FormControl>
+                                            <SelectContent className="bg-gray-800 text-white border-gray-700">
+                                                {educatorCategoryLabels.map((category) => (
+                                                    <SelectItem key={category} value={category} className="hover:bg-gray-700 focus:bg-gray-700">
+                                                        {category}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={form.control}
+                                name="educatorPlanPackage"
+                                render={({ field }) => (
+                                    <FormItem className="space-y-2">
+                                        <FormLabel>Plan Package</FormLabel>
+                                        <FormControl>
+                                            <RadioGroup
+                                                onValueChange={field.onChange}
+                                                value={field.value}
+                                                className="flex flex-col space-y-1"
+                                            >
+                                                <FormItem className="flex items-center space-x-3">
+                                                    <FormControl><RadioGroupItem value="none" id="edu-pkg-none-form" className="border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground" /></FormControl>
+                                                    <FormLabel htmlFor="edu-pkg-none-form" className="font-normal text-gray-300 cursor-pointer">None</FormLabel>
+                                                </FormItem>
+                                                <FormItem className="flex items-center space-x-3">
+                                                    <FormControl><RadioGroupItem value="option1" id="edu-pkg-opt1-form" className="border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground" /></FormControl>
+                                                    <FormLabel htmlFor="edu-pkg-opt1-form" className="font-normal text-gray-300 cursor-pointer">Option 1</FormLabel>
+                                                </FormItem>
+                                                <FormItem className="flex items-center space-x-3">
+                                                    <FormControl><RadioGroupItem value="option2" id="edu-pkg-opt2-form" className="border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground" /></FormControl>
+                                                    <FormLabel htmlFor="edu-pkg-opt2-form" className="font-normal text-gray-300 cursor-pointer">Option 2</FormLabel>
+                                                </FormItem>
+                                            </RadioGroup>
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                        </CardContent>
+                    </Card>
+                    
+                    {selectedPremiumSummaryType === "educators" && (
+                      <div className="mt-6 p-4 bg-gray-850 border border-gray-700 rounded-lg shadow-md">
+                        <div className="flex justify-between items-center">
+                          <span className="text-lg font-semibold text-gray-200">Estimated Total Monthly Premium:</span>
+                          <span className="text-xl font-bold text-accent">
+                            Rs {calculatedEducatorTotal.toLocaleString()}
+                          </span>
+                        </div>
+                         <p className="text-xs text-gray-400 mt-1">
+                            Annual policy fee of Rs 200 is not included.
+                        </p>
+                      </div>
+                    )}
+
+                     <Button type="button" onClick={handleEducatorSelectionsSubmit} className="w-full bg-accent hover:bg-accent/90 text-accent-foreground shadow-md hover:shadow-lg rounded-md mt-4">
+                      Submit Educator Selections
+                    </Button>
+                  </div>
                 )}
                 
                 <Separator className="my-8 bg-gray-700" />
