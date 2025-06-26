@@ -1,10 +1,10 @@
+
 import { z } from "zod";
 import { plans } from '@/lib/plansData.tsx';
 
 // Data for family categories
 const monthlyPremiumFamilyDataForSchema = [
   { category: "Main Member", option1: "Rs 1,875", option2: "Rs 2,625" },
-  // Other family categories removed as per previous request
 ];
 const familyCategoryValues = monthlyPremiumFamilyDataForSchema.map(p => p.category) as [string, ...string[]];
 
@@ -24,24 +24,24 @@ export const educatorCategoryValues = [
   "Educator + 5 Dependents"
 ] as const;
 
+// For Firefighter schema parts
+export const firefighterFamilyCategoryValues = [
+  "Family Only",
+  "Family + 1 Dependent",
+  "Family + 2 Dependents",
+  "Family + 3 Dependents",
+  "Family + 4 Dependents",
+  "Family + 5 Dependents"
+] as const;
+
 
 export const renewalFormSchema = z.object({
-  fullName: z.string().min(2, {
-    message: "Full name must be at least 2 characters.",
-  }),
-  address: z.string().min(5, {
-    message: "Address must be at least 5 characters.",
-  }),
-  email: z.string().email({
-    message: "Please enter a valid email address.",
-  }),
-  phoneNumber: z.string().min(10, {
-    message: "Phone number must be at least 10 digits.",
-  }).regex(/^\+?[1-9]\d{1,14}$/, { message: "Please enter a valid phone number."}),
-  planSelection: z.enum(planIds, { // Ensure planSelection is an enum of valid plan IDs
-    errorMap: () => ({ message: "Please select a valid plan." }),
-  }),
-  premiumSummaryType: z.enum(["individual", "family", "prison_officer", "educators"]).optional(),
+  fullName: z.string().min(2, "Full name must be at least 2 characters."),
+  address: z.string().min(5, "Address must be at least 5 characters."),
+  email: z.string().email("Please enter a valid email address."),
+  phoneNumber: z.string().min(10, "Phone number must be at least 10 digits.").regex(/^\+?[1-9]\d{1,14}$/, "Please enter a valid phone number."),
+  planSelection: z.enum(planIds, { errorMap: () => ({ message: "Please select a valid plan." }) }),
+  premiumSummaryType: z.enum(["individual", "family", "prison_officer", "educators", "firefighters", "corporate"]).optional(),
   
   // Individual Membership Fields
   individualPlanOption: z.enum(["option1", "option2"]).optional(),
@@ -49,7 +49,7 @@ export const renewalFormSchema = z.object({
   catastropheLevel3Selected: z.boolean().optional().default(false),
 
   // Family Scheme Fields
-  familyDependentCategory: z.enum(familyCategoryValues).optional(), // Ensure this enum is correctly populated
+  familyDependentCategory: z.enum(familyCategoryValues).optional(),
   familyPlanPackage: z.enum(["none", "option1", "option2"]).optional().default("none"),
 
   // Prison Officer Fields
@@ -63,6 +63,17 @@ export const renewalFormSchema = z.object({
   // Educators Scheme Fields
   educatorCategory: z.enum(educatorCategoryValues).optional(),
   educatorPlanPackage: z.enum(["none", "option1", "option2"]).optional().default("none"),
+
+  // Firefighters Scheme Fields
+  firefighterMembershipType: z.enum(["individual", "family"]).optional(),
+  // -> Individual Firefighter
+  firefighterIndividualPersons: z.coerce.number().int().min(0).optional().default(1),
+  firefighterIndividualOutpatient: z.enum(["none", "option1", "option2"]).optional().default("none"),
+  firefighterIndividualCatastrophe2: z.boolean().optional().default(false),
+  firefighterIndividualCatastrophe3: z.boolean().optional().default(false),
+  // -> Family Firefighter
+  firefighterFamilyCategory: z.enum(firefighterFamilyCategoryValues).optional(),
+  firefighterFamilyPackage: z.enum(["option1", "option2"]).optional(),
   
 }).refine(data => {
   if (data.premiumSummaryType === "prison_officer" && data.prisonOfficerPlanOption) {
@@ -74,8 +85,10 @@ export const renewalFormSchema = z.object({
   return true;
 }, {
   message: "At least one member count must be greater than 0 if a Prison Officer plan option is selected.",
-  path: ["prisonOfficerMainMemberCount"], // Path to show error, can be adjusted
+  path: ["prisonOfficerMainMemberCount"],
 });
 
 
 export type RenewalFormValues = z.infer<typeof renewalFormSchema>;
+
+    
