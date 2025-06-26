@@ -7,7 +7,6 @@ import React, { useState } from 'react';
 import { 
     prisonOfficersPremiumCalculatorSchema, 
     type PrisonOfficersPremiumCalculatorFormValues,
-    prisonOfficerMemberCategoryValues,
     prisonOfficerPlanOptionValues,
     prisonOfficerCatastropheCoverValues
 } from "@/schemas/prisonOfficersPremiumCalculatorSchema";
@@ -27,6 +26,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 
@@ -46,6 +46,13 @@ const premiumData = {
   }
 };
 
+const memberCategoryFields = [
+    { name: "mainMemberCount", label: "Main Members (up to 65)" },
+    { name: "adultDependantCount", label: "Adult Dependants (Spouse)" },
+    { name: "childDependantCount", label: "Child Dependants (below 18)" },
+    { name: "seniorMemberCount", label: "Senior Members (above 65)" },
+] as const;
+
 export default function PrisonOfficersPremiumCalculator() {
   const [calculatedTotal, setCalculatedTotal] = useState<number | null>(null);
   const [showSummary, setShowSummary] = useState(false);
@@ -53,18 +60,36 @@ export default function PrisonOfficersPremiumCalculator() {
   const form = useForm<PrisonOfficersPremiumCalculatorFormValues>({
     resolver: zodResolver(prisonOfficersPremiumCalculatorSchema),
     defaultValues: {
-      memberCategory: undefined,
+      mainMemberCount: 0,
+      adultDependantCount: 0,
+      childDependantCount: 0,
+      seniorMemberCount: 0,
       planOption: undefined,
       catastropheCoverLevel: "None",
     },
   });
 
   function onSubmit(values: PrisonOfficersPremiumCalculatorFormValues) {
-    const categoryPremiums = premiumData.categories[values.memberCategory];
-    const planPremium = categoryPremiums ? categoryPremiums[values.planOption] : 0;
-    const catastrophePremium = premiumData.catastrophe[values.catastropheCoverLevel];
+    let totalPlanPremium = 0;
     
-    const totalPremium = (planPremium || 0) + (catastrophePremium || 0);
+    if (values.planOption) {
+      const counts = [
+        { count: values.mainMemberCount ?? 0, category: "Main Member (up to age 65)" as keyof typeof premiumData.categories },
+        { count: values.adultDependantCount ?? 0, category: "Adult Dependant (Spouse)" as keyof typeof premiumData.categories },
+        { count: values.childDependantCount ?? 0, category: "Child Dependant (below 18)" as keyof typeof premiumData.categories },
+        { count: values.seniorMemberCount ?? 0, category: "Members above 65 years old" as keyof typeof premiumData.categories },
+      ];
+
+      counts.forEach(item => {
+        if (item.count > 0) {
+            const categoryPremiums = premiumData.categories[item.category];
+            totalPlanPremium += item.count * (categoryPremiums[values.planOption!] || 0);
+        }
+      });
+    }
+
+    const catastrophePremium = premiumData.catastrophe[values.catastropheCoverLevel];
+    const totalPremium = totalPlanPremium + catastrophePremium;
     
     setCalculatedTotal(totalPremium);
     setShowSummary(true);
@@ -82,30 +107,31 @@ export default function PrisonOfficersPremiumCalculator() {
         <CardContent className="p-6">
             <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-                    <FormField
-                        control={form.control}
-                        name="memberCategory"
-                        render={({ field }) => (
-                            <FormItem>
-                            <FormLabel>Member Category</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                <FormControl>
-                                <SelectTrigger className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary">
-                                    <SelectValue placeholder="Select member category" />
-                                </SelectTrigger>
-                                </FormControl>
-                                <SelectContent className="bg-gray-800 text-white border-gray-700">
-                                {prisonOfficerMemberCategoryValues.map((category) => (
-                                    <SelectItem key={category} value={category} className="hover:bg-gray-700 focus:bg-gray-700">
-                                    {category}
-                                    </SelectItem>
-                                ))}
-                                </SelectContent>
-                            </Select>
-                            <FormMessage />
-                            </FormItem>
-                        )}
-                    />
+                    <div className="space-y-4">
+                        <FormLabel>Member Counts</FormLabel>
+                        {memberCategoryFields.map(memberField => (
+                            <FormField
+                                key={memberField.name}
+                                control={form.control}
+                                name={memberField.name}
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel className="font-normal text-gray-300">{memberField.label}</FormLabel>
+                                        <FormControl>
+                                            <Input 
+                                                type="number" 
+                                                placeholder="0" 
+                                                {...field}
+                                                onChange={e => field.onChange(parseInt(e.target.value, 10) || 0)}
+                                                className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" 
+                                            />
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                        ))}
+                    </div>
 
                     <FormField
                         control={form.control}
@@ -164,15 +190,11 @@ export default function PrisonOfficersPremiumCalculator() {
                     {showSummary && calculatedTotal !== null && (
                         <div className="bg-gray-800 p-6 rounded-lg border border-gray-700 mt-6">
                             <h3 className="text-2xl font-semibold text-primary">Premium Estimate</h3>
-                            <div className="flex justify-between items-center mt-2">
-                                <span className="text-gray-300">Selected Member Category:</span>
-                                <span className="font-medium">{form.getValues("memberCategory")}</span>
-                            </div>
                             <div className="flex justify-between items-center mt-1">
                                 <span className="text-gray-300">Selected Plan Option:</span>
                                 <span className="font-medium">{form.getValues("planOption")}</span>
                             </div>
-                            <div className="flex justify-between items-center mt-1">
+                             <div className="flex justify-between items-center mt-1">
                                 <span className="text-gray-300">Selected Catastrophe Cover:</span>
                                 <span className="font-medium">{form.getValues("catastropheCoverLevel")}</span>
                             </div>
