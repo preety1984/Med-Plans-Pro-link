@@ -295,7 +295,7 @@ export default function HomePage() {
                   <Image
                     src={planImages[item.title] || item.src}
                     alt={item.title}
-                    layout="fill"
+                    fill
                     objectFit="cover"
                     className="rounded-t-lg"
                     data-ai-hint={item.hint} 

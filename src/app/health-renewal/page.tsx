@@ -368,12 +368,12 @@ export default function HealthRenewalPage() {
                 {selectedPremiumSummaryType === "individual" && (
                   <Card className="bg-gray-800 border-gray-700 mt-4"><CardHeader><CardTitle className="text-xl text-primary">Individual Membership Premiums</CardTitle></CardHeader><CardContent className="space-y-4">
                     <FormField control={form.control} name="individualPlanOption" render={({ field }) => (<FormItem><FormControl><RadioGroup onValueChange={field.onChange} value={field.value} className="flex flex-col space-y-2">
-                        <div className="flex items-center space-x-3"><RadioGroupItem value="option1" id="ind-opt1" /><Label htmlFor="ind-opt1" className="font-normal cursor-pointer">Option 1 – Rs {individualOption1Total.toLocaleString()}</Label></div>
-                        <div className="flex items-center space-x-3"><RadioGroupItem value="option2" id="ind-opt2" /><Label htmlFor="ind-opt2" className="font-normal cursor-pointer">Option 2 – Rs {individualOption2Total.toLocaleString()}</Label></div>
+                        <div className="flex items-center space-x-3"><RadioGroupItem value="option1" id="ind-opt1" /><Label htmlFor="ind-opt1" className="font-normal cursor-pointer text-gray-200">Option 1 – Rs {individualOption1Total.toLocaleString()}</Label></div>
+                        <div className="flex items-center space-x-3"><RadioGroupItem value="option2" id="ind-opt2" /><Label htmlFor="ind-opt2" className="font-normal cursor-pointer text-gray-200">Option 2 – Rs {individualOption2Total.toLocaleString()}</Label></div>
                     </RadioGroup></FormControl><FormMessage /></FormItem>)}/>
-                    <FormField control={form.control} name="catastropheLevel2Selected" render={({ field }) => (<FormItem className="flex items-center space-x-3"><Checkbox checked={field.value} onCheckedChange={field.onChange} id="cat-level2" /><Label htmlFor="cat-level2" className="font-normal cursor-pointer">Level 2 – Additional Rs {PREMIUMS_INDIVIDUAL.catastropheLevel2.toLocaleString()} / person</Label></FormItem>)}/>
-                    <FormField control={form.control} name="catastropheLevel3Selected" render={({ field }) => (<FormItem className="flex items-center space-x-3"><Checkbox checked={field.value} onCheckedChange={field.onChange} id="cat-level3" /><Label htmlFor="cat-level3" className="font-normal cursor-pointer">Level 3 – Additional Rs {PREMIUMS_INDIVIDUAL.catastropheLevel3.toLocaleString()} / person</Label></FormItem>)}/>
-                    <div className="mt-6 p-4 bg-gray-850 border border-gray-700 rounded-lg"><div className="flex justify-between items-center"><span className="text-lg font-semibold">Total Monthly Premium:</span><span className="text-xl font-bold text-accent">Rs {calculatedIndividualTotal.toLocaleString()}</span></div><p className="text-xs text-gray-400 mt-1">Annual policy fee of Rs 200 is not included.</p></div>
+                    <FormField control={form.control} name="catastropheLevel2Selected" render={({ field }) => (<FormItem className="flex items-center space-x-3"><Checkbox checked={field.value} onCheckedChange={field.onChange} id="cat-level2" /><Label htmlFor="cat-level2" className="font-normal cursor-pointer text-gray-200">Level 2 – Additional Rs {PREMIUMS_INDIVIDUAL.catastropheLevel2.toLocaleString()} / person</Label></FormItem>)}/>
+                    <FormField control={form.control} name="catastropheLevel3Selected" render={({ field }) => (<FormItem className="flex items-center space-x-3"><Checkbox checked={field.value} onCheckedChange={field.onChange} id="cat-level3" /><Label htmlFor="cat-level3" className="font-normal cursor-pointer text-gray-200">Level 3 – Additional Rs {PREMIUMS_INDIVIDUAL.catastropheLevel3.toLocaleString()} / person</Label></FormItem>)}/>
+                    <div className="mt-6 p-4 bg-gray-850 border border-gray-700 rounded-lg"><div className="flex justify-between items-center"><span className="text-lg font-semibold text-gray-100">Total Monthly Premium:</span><span className="text-xl font-bold text-accent">Rs {calculatedIndividualTotal.toLocaleString()}</span></div><p className="text-xs text-gray-300 mt-1">Annual policy fee of Rs 200 is not included.</p></div>
                     <Button type="button" onClick={() => handleGenericSelectionsSubmit("Individual", form.getValues())} className="w-full">Submit Individual Selections</Button>
                   </CardContent></Card>
                 )}
@@ -488,5 +488,7 @@ export default function HealthRenewalPage() {
     </div>
   );
 }
+
+    
 
     
