@@ -61,13 +61,8 @@ export default function LoginPage() {
   async function onLoginSubmit(values: LoginValues) {
     setIsLoginSubmitting(true);
     try {
-        const user = await auth.login(values);
-        // Explicitly redirect based on admin status
-        if (user.isAdmin) {
-            router.push('/dashboard');
-        } else {
-            router.push('/plans');
-        }
+        await auth.login(values);
+        // Redirection is now handled by the useEffect in AuthContext
     } catch (error) {
         // Error is handled and toasted in auth.login, so just log it here
         console.error("Login submission failed", error);
