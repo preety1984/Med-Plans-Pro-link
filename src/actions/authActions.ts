@@ -17,6 +17,11 @@ export async function registerUser(values: z.infer<typeof modalRegisterFormSchem
     const { email, password, username, firstName, lastName, age, gender, address, city, country } = validatedFields.data;
 
     try {
+        // Check if this will be the first user
+        const usersCollection = adminDb.collection('users');
+        const snapshot = await usersCollection.limit(1).get();
+        const isFirstUser = snapshot.empty;
+
         const userRecord = await adminAuth.createUser({
             email,
             password,
@@ -34,7 +39,7 @@ export async function registerUser(values: z.infer<typeof modalRegisterFormSchem
             address,
             city,
             country,
-            isAdmin: false, // Default to not admin
+            isAdmin: isFirstUser, // Make the first user an admin
             createdAt: new Date().toISOString(),
         };
 
