@@ -1,3 +1,4 @@
+
 'use client';
 
 import Image from 'next/image';
@@ -20,13 +21,15 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-
+import { useAuth } from '@/context/AuthContext';
 import { loginSchema, type LoginValues } from "@/schemas/loginSchema";
 import { modalRegisterFormSchema, type ModalRegisterFormValues } from "@/schemas/modalRegisterFormSchema";
+import { registerUser } from '@/actions/authActions';
 
 export default function LoginPage() {
   const { toast } = useToast();
   const router = useRouter();
+  const auth = useAuth();
   const [isLoginSubmitting, setIsLoginSubmitting] = useState(false);
   const [isRegisterSubmitting, setIsRegisterSubmitting] = useState(false);
 
@@ -57,23 +60,40 @@ export default function LoginPage() {
 
   async function onLoginSubmit(values: LoginValues) {
     setIsLoginSubmitting(true);
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    if (values.email === "admin@example.com" && values.password === "password") {
-        toast({ title: "Login Successful", description: "Redirecting to the dashboard.", variant: "default", });
-        router.push('/dashboard');
-    } else {
-        toast({ title: "Login Failed", description: "Invalid credentials. Try admin@example.com and password.", variant: "destructive", });
+    try {
+        const user = await auth.login(values);
+        // Explicitly redirect based on admin status
+        if (user.isAdmin) {
+            router.push('/dashboard');
+        } else {
+            router.push('/plans');
+        }
+    } catch (error) {
+        // Error is handled and toasted in auth.login, so just log it here
+        console.error("Login submission failed", error);
+    } finally {
+        setIsLoginSubmitting(false);
     }
-    setIsLoginSubmitting(false);
   }
 
   async function onRegisterSubmit(values: ModalRegisterFormValues) {
     setIsRegisterSubmitting(true);
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    console.log("Simulated registration data:", values);
-    toast({ title: "Registration Successful", description: "Your account has been created. You can now log in.", variant: "default" });
-    registerForm.reset();
-    setIsRegisterSubmitting(false);
+    try {
+      const result = await registerUser(values);
+      if (result.success && result.user) {
+        toast({ title: "Registration Successful", description: "You can now log in.", variant: "default" });
+        // Log the new user in automatically
+        await auth.login({ email: values.email, password: values.password });
+        // The AuthContext will handle redirection after login
+      } else {
+        toast({ title: "Registration Failed", description: result.error || "An unknown error occurred.", variant: "destructive" });
+      }
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "An unknown error occurred.";
+        toast({ title: "Registration Failed", description: message, variant: "destructive" });
+    } finally {
+        setIsRegisterSubmitting(false);
+    }
   }
 
   return (
