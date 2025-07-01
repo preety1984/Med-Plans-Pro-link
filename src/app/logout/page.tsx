@@ -2,21 +2,15 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useAuth } from '@/context/AuthContext';
 
 export default function LogoutPage() {
-  const router = useRouter();
+  const { logout } = useAuth();
 
   useEffect(() => {
-    // Simulate logout logic (e.g., clear session, tokens)
-    // For now, just redirect to login page after a delay
-    const timer = setTimeout(() => {
-      router.push('/login');
-    }, 2000);
-
-    return () => clearTimeout(timer);
-  }, [router]);
+    logout();
+  }, [logout]);
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-background">
