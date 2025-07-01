@@ -46,14 +46,14 @@ import {
 import { Menu, LogOut } from 'lucide-react';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import React from 'react'; // Removed useState, useEffect for local logo
+import React from 'react';
 import { useRouter } from 'next/navigation';
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from '@/context/AuthContext';
 
-import { loginSchema, type LoginValues } from "@/schemas/loginSchema"; // Assuming this is for the modal
+import { loginSchema, type LoginValues } from "@/schemas/loginSchema";
 import { modalRegisterFormSchema, type ModalRegisterFormValues } from "@/schemas/modalRegisterFormSchema";
-// Removed local import for generateLogo as it's now in AuthContext
+import { registerUser } from '@/actions/authActions';
 
 const navLinks = [
   { href: '/plans', label: 'Plans' },
@@ -64,18 +64,16 @@ const navLinks = [
 export default function Header() {
   const router = useRouter();
   const { toast } = useToast();
-  const auth = useAuth(); // Consumes AuthContext, including logoSrc and isLogoLoading
+  const auth = useAuth();
 
   const [isLoginSubmitting, setIsLoginSubmitting] = React.useState(false);
   const [isRegisterSubmitting, setIsRegisterSubmitting] = React.useState(false);
-  // Local logoSrc and useEffect for logo generation removed
 
   const loginForm = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
       email: "",
       password: "",
-      // rememberMe: false, // Assuming loginSchema might not have rememberMe for modal
     },
   });
 
@@ -99,61 +97,32 @@ export default function Header() {
   async function onLoginSubmit(values: LoginValues) {
     setIsLoginSubmitting(true);
     try {
-      await new Promise(resolve => setTimeout(resolve, 1000)); 
-      // Simulate login based on email; can be expanded
-      const isAdmin = values.email === "admin@example.com";
-      const simulatedUser = { 
-        id: String(Date.now()), 
-        email: values.email, 
-        name: values.email.split('@')[0],
-        isAdmin: isAdmin
-      };
-      auth.login(simulatedUser, auth.isLoginModalOpen ? router.pathname : '/plans'); // Pass current path or default
-      
-      toast({
-        title: "Login Successful (Simulated)",
-        description: "Redirecting...",
-        variant: "default",
-      });
-      // Modal closure and redirection handled by auth.login
+      await auth.login(values);
+      auth.closeLoginModal();
     } catch (error) {
-      toast({
-        title: "Login Failed (Simulated)",
-        description: "Invalid email or password.",
-        variant: "destructive",
-      });
+      console.error("Login submission failed", error);
+    } finally {
+      setIsLoginSubmitting(false);
     }
-    setIsLoginSubmitting(false);
   }
 
   async function onRegisterSubmit(values: ModalRegisterFormValues) {
     setIsRegisterSubmitting(true);
     try {
-      await new Promise(resolve => setTimeout(resolve, 1000)); 
-      console.log("Simulated registration data:", values);
-      const simulatedUser = {
-        id: String(Date.now()),
-        email: values.email,
-        name: `${values.firstName} ${values.lastName}`,
-        isAdmin: false
-      };
-      auth.login(simulatedUser, auth.isLoginModalOpen ? router.pathname : '/plans'); // Pass current path or default
-      
-      toast({
-        title: "Registration Successful (Simulated)",
-        description: "Your account has been created. Redirecting...",
-        variant: "default",
-      });
-      registerForm.reset();
-      // Modal closure and redirection handled by auth.login
+      const result = await registerUser(values);
+      if (result.success && result.user) {
+        toast({ title: "Registration Successful", description: "You can now log in.", variant: "default" });
+        await auth.login({ email: values.email, password: values.password });
+        auth.closeLoginModal();
+      } else {
+        toast({ title: "Registration Failed", description: result.error || "An unknown error occurred.", variant: "destructive" });
+      }
     } catch (error) {
-       toast({
-        title: "Registration Failed",
-        description: "Could not create your account. Please try again.",
-        variant: "destructive",
-      });
+        const message = error instanceof Error ? error.message : "An unknown error occurred.";
+        toast({ title: "Registration Failed", description: message, variant: "destructive" });
+    } finally {
+        setIsRegisterSubmitting(false);
     }
-    setIsRegisterSubmitting(false);
   }
   
   const handlePlansClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
@@ -164,7 +133,7 @@ export default function Header() {
         description: "Please log in or register to view available insurance plans.",
         variant: "destructive"
       });
-      auth.openLoginModal('/plans'); // Request /plans after login
+      auth.openLoginModal('/plans');
     }
   };
 
@@ -179,8 +148,8 @@ export default function Header() {
             width={30}
             height={30}
             className="mr-2 rounded-sm"
-            data-ai-hint="company logo health" // data-ai-hint remains useful for initial placeholder or if generation fails
-            unoptimized={!!auth.logoSrc && auth.logoSrc.startsWith('data:')} // Use unoptimized for data URIs
+            data-ai-hint="company logo health"
+            unoptimized={!!auth.logoSrc && auth.logoSrc.startsWith('data:')}
           />
            <span className="font-bold sm:inline-block text-white transition-colors group-hover:text-accent hover:drop-shadow-[0_0_8px_hsl(var(--accent))] text-xl">
               MediCare Finder
