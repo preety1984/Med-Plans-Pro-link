@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { Eye, EyeOff } from 'lucide-react';
 
 import { Button } from "@/components/ui/button";
 import {
@@ -32,6 +33,9 @@ export default function LoginPage() {
   const auth = useAuth();
   const [isLoginSubmitting, setIsLoginSubmitting] = useState(false);
   const [isRegisterSubmitting, setIsRegisterSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
 
   const loginForm = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
@@ -139,18 +143,76 @@ export default function LoginPage() {
                         <FormField control={registerForm.control} name="lastName" render={({ field }) => ( <FormItem><FormLabel>Last Name</FormLabel><FormControl><Input placeholder="Doe" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" /></FormControl><FormMessage /></FormItem>)} />
                     </div>
                     <FormField control={registerForm.control} name="email" render={({ field }) => ( <FormItem><FormLabel>Email</FormLabel><FormControl><Input type="email" placeholder="your@email.com" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" /></FormControl><FormMessage /></FormItem>)} />
-                    <FormField control={registerForm.control} name="password" render={({ field }) => ( <FormItem><FormLabel>Password</FormLabel><FormControl><Input type="password" placeholder="Create a password" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" /></FormControl><FormMessage /></FormItem>)} />
-                    <FormField control={registerForm.control} name="confirmPassword" render={({ field }) => ( <FormItem><FormLabel>Confirm Password</FormLabel><FormControl><Input type="password" placeholder="Confirm your password" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" /></FormControl><FormMessage /></FormItem>)} />
+                    
+                    <FormField
+                      control={registerForm.control}
+                      name="password"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Password</FormLabel>
+                          <FormControl>
+                            <div className="relative">
+                              <Input
+                                type={showPassword ? "text" : "password"}
+                                placeholder="Create a password"
+                                {...field}
+                                className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary pr-10"
+                              />
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className="absolute inset-y-0 right-0 h-full px-3 py-2 hover:bg-transparent"
+                                onClick={() => setShowPassword(!showPassword)}
+                              >
+                                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                              </Button>
+                            </div>
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={registerForm.control}
+                      name="confirmPassword"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Confirm Password</FormLabel>
+                          <FormControl>
+                             <div className="relative">
+                              <Input
+                                type={showConfirmPassword ? "text" : "password"}
+                                placeholder="Confirm your password"
+                                {...field}
+                                className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary pr-10"
+                              />
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className="absolute inset-y-0 right-0 h-full px-3 py-2 hover:bg-transparent"
+                                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                              >
+                                {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                              </Button>
+                            </div>
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    
                     <div className="grid grid-cols-2 gap-4">
                       <FormField control={registerForm.control} name="age" render={({ field }) => ( <FormItem><FormLabel>Age</FormLabel><FormControl><Input type="number" placeholder="Your age" {...field} value={field.value ?? ''} onChange={e => field.onChange(e.target.valueAsNumber)} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" /></FormControl><FormMessage /></FormItem>)} />
-                      <FormField control={registerForm.control} name="gender" render={({ field }) => ( <FormItem><FormLabel>Gender</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary"><SelectValue placeholder="Select gender" /></SelectTrigger></FormControl><SelectContent className="bg-gray-800 text-white border-gray-700"><SelectItem value="male">Male</SelectItem><SelectItem value="female">Female</SelectItem><SelectItem value="other">Other</SelectItem><SelectItem value="prefer_not_to_say">Prefer not to say</SelectItem></SelectContent></Select><FormMessage /></FormItem>)} />
+                      <FormField control={registerForm.control} name="gender" render={({ field }) => ( <FormItem><FormLabel>Gender</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary"><SelectValue placeholder="Select gender" /></SelectTrigger></FormControl><SelectContent className="bg-gray-800 text-white border-gray-700"><SelectItem value="male">Male</SelectItem><SelectItem value="female">Female</SelectItem><SelectItem value="other">Other</SelectItem></SelectContent></Select><FormMessage /></FormItem>)} />
                     </div>
                     <FormField control={registerForm.control} name="address" render={({ field }) => ( <FormItem><FormLabel>Address</FormLabel><FormControl><Input placeholder="123 Main St" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" /></FormControl><FormMessage /></FormItem>)} />
                     <div className="grid grid-cols-2 gap-4">
                       <FormField control={registerForm.control} name="city" render={({ field }) => ( <FormItem><FormLabel>City</FormLabel><FormControl><Input placeholder="Anytown" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" /></FormControl><FormMessage /></FormItem>)} />
                       <FormField control={registerForm.control} name="country" render={({ field }) => ( <FormItem><FormLabel>Country</FormLabel><FormControl><Input placeholder="Your Country" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" /></FormControl><FormMessage /></FormItem>)} />
                     </div>
-                    <Button type="submit" className="w-full bg-gradient-to-r from-emerald-500 to-green-600 text-white hover:from-emerald-600 hover:to-green-700 shadow-md hover:shadow-lg rounded-md" size="lg" disabled={isRegisterSubmitting}>
+                    <Button type="submit" className="w-full bg-gradient-to-r from-[hsl(var(--btn-gradient-start))] to-[hsl(var(--btn-gradient-end))] text-primary-foreground hover:from-[hsl(var(--btn-gradient-start-hover))] hover:to-[hsl(var(--btn-gradient-end-hover))] shadow-md hover:shadow-lg rounded-md" size="lg" disabled={isRegisterSubmitting}>
                       {isRegisterSubmitting ? "Registering..." : "Register"}
                     </Button>
                   </form>

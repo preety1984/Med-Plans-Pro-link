@@ -9,8 +9,8 @@ export const modalRegisterFormSchema = z.object({
   lastName: z.string().min(2, {
     message: "Last name must be at least 2 characters.",
   }),
-  age: z.coerce.number().min(18, { message: "You must be at least 18 years old."}).max(120, { message: "Age seems unlikely."}),
-  gender: z.enum(["male", "female", "other", "prefer_not_to_say"], {
+  age: z.coerce.number().min(0, { message: "Age cannot be negative."}).max(120, { message: "Age seems unlikely."}),
+  gender: z.enum(["male", "female", "other"], {
     required_error: "Please select a gender.",
   }),
   address: z.string().min(5, {
