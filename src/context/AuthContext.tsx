@@ -68,8 +68,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setUser(null);
       router.push('/login'); 
       toast({ title: "Logged Out", description: "You have been successfully logged out." });
+    }).catch(error => {
+        console.error("Error signing out: ", error);
+        toast({ title: "Logout Failed", description: "An error occurred while logging out.", variant: "destructive" });
     });
-  }, [router, auth]);
+  }, [router]);
 
 
   // Auth State Management
@@ -106,21 +109,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
 
     return () => unsubscribe();
-  }, [isFirebaseConfigured, auth, db, logout]);
+  }, [logout]);
 
   const login = useCallback(async (values: LoginValues): Promise<User> => {
     if (!isFirebaseConfigured) {
-      // Simulate login for development without Firebase credentials
-      const loggedInUser: User = {
-        id: Date.now().toString(),
-        email: values.email,
-        name: values.email.split('@')[0],
-        isAdmin: values.email === 'admin@example.com',
-      };
-      localStorage.setItem('userSession', JSON.stringify(loggedInUser));
-      setUser(loggedInUser);
-      toast({ title: "Login Successful (Simulated)", description: "Redirecting..." });
-      return loggedInUser;
+      toast({
+        title: "Feature Unavailable",
+        description: "Login is currently disabled because Firebase is not configured.",
+        variant: "destructive",
+      });
+      throw new Error("Firebase is not configured.");
     }
 
     try {
@@ -168,12 +166,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
       throw error;
     }
-  }, [isFirebaseConfigured, auth, db]);
+  }, []);
 
 
   // Redirection after login
   useEffect(() => {
-    if (!isFirebaseConfigured || isLoading) return;
+    if (isLoading) return;
 
     if (user && (router.pathname === '/login' || router.pathname === '/register' || requestedPath)) {
         let finalRedirectPath: string;
@@ -187,7 +185,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         router.push(finalRedirectPath);
         setRequestedPath(null); // Clear the requested path after use
     }
-  }, [user, isLoading, isFirebaseConfigured, router, requestedPath]);
+  }, [user, isLoading, router, requestedPath]);
 
 
   const openLoginModal = useCallback((path?: string) => {
