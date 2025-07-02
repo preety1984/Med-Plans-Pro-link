@@ -45,6 +45,7 @@
     "genkit": "^1.6.2",
     "gsap": "^3.12.5",
     "lucide-react": "^0.475.0",
+    "mongoose": "^8.16.1",
     "next": "15.2.3",
     "nodemailer": "^6.9.14",
     "patch-package": "^8.0.0",

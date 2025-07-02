@@ -62,7 +62,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const logout = useCallback(() => {
-    if (!isFirebaseConfigured || !auth) return;
+    if (!isFirebaseConfigured) return;
     signOut(auth).then(() => {
       localStorage.removeItem('userSession');
       setUser(null);
@@ -74,7 +74,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Auth State Management
   useEffect(() => {
-    if (!isFirebaseConfigured || !auth) {
+    if (!isFirebaseConfigured) {
         setIsLoading(false);
         return;
     };
@@ -121,11 +121,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setUser(loggedInUser);
       toast({ title: "Login Successful (Simulated)", description: "Redirecting..." });
       return loggedInUser;
-    }
-
-    if (!auth || !db) {
-        toast({ title: "Authentication service not available.", variant: "destructive" });
-        throw new Error("Firebase not initialized");
     }
 
     try {
