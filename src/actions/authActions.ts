@@ -55,6 +55,8 @@ export async function registerUser(values: z.infer<typeof modalRegisterFormSchem
             return { error: "An account with this email address already exists." };
         }
         console.error("Error registering user:", error);
-        return { error: "Failed to register user. Please try again later." };
+        // Provide a more descriptive error for easier debugging
+        const errorMessage = error.message || "An unknown error occurred during registration.";
+        return { error: `Failed to register user: ${errorMessage}. Please ensure server environment is configured correctly.` };
     }
 }
