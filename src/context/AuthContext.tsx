@@ -20,7 +20,7 @@ interface AuthContextType {
   isLoginModalOpen: boolean;
   logoSrc: string | null; 
   isLogoLoading: boolean; 
-  login: (values: LoginValues) => Promise<User>;
+  login: (values: LoginValues) => Promise<void>;
   logout: () => void;
   openLoginModal: (path?: string) => void;
   closeLoginModal: () => void;
@@ -62,7 +62,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const logout = useCallback(() => {
-    if (!isFirebaseConfigured) return;
+    if (!isFirebaseConfigured) {
+        // Silently fail if firebase is not configured, as user is effectively logged out.
+        setUser(null);
+        router.push('/login');
+        return;
+    }
     signOut(auth).then(() => {
       localStorage.removeItem('userSession');
       setUser(null);
@@ -111,42 +116,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return () => unsubscribe();
   }, [logout]);
 
-  const login = useCallback(async (values: LoginValues): Promise<User> => {
+  const login = useCallback(async (values: LoginValues): Promise<void> => {
     if (!isFirebaseConfigured) {
       toast({
         title: "Feature Unavailable",
         description: "Login is currently disabled because Firebase is not configured.",
         variant: "destructive",
       });
-      throw new Error("Firebase is not configured.");
+      return;
     }
 
     try {
-      const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
-      const firebaseUser = userCredential.user;
-
-      // Fetch user profile from Firestore to check for admin status
-      const userDocRef = doc(db, "users", firebaseUser.uid);
-      const userDoc = await getDoc(userDocRef);
-
-      if (!userDoc.exists()) {
-        await signOut(auth);
-        throw new Error("User profile does not exist in the database.");
-      }
-      
-      const userData = userDoc.data() as User;
-      const userWithId = { ...userData, id: firebaseUser.uid };
-
-      setUser(userWithId);
-      localStorage.setItem('userSession', JSON.stringify(userWithId));
-      
+      await signInWithEmailAndPassword(auth, values.email, values.password);
+      // onAuthStateChanged will handle the rest.
       toast({
         title: "Login Successful",
         description: "Redirecting...",
         variant: "default",
       });
-
-      return userWithId;
       
     } catch (error: any) {
       const errorCode = error.code;
@@ -156,7 +143,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       } else if (errorCode === 'auth/too-many-requests') {
           errorMessage = "Access to this account has been temporarily disabled due to many failed login attempts. You can immediately restore it by resetting your password or you can try again later.";
       } else {
-          errorMessage = error.message;
+          errorMessage = "An unexpected error occurred. Please check the console for details.";
+          console.error("Login Error:", error)
       }
       
       toast({
@@ -164,7 +152,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         description: errorMessage,
         variant: "destructive",
       });
-      throw error;
     }
   }, []);
 
