@@ -73,7 +73,7 @@ export default function Header() {
   const loginForm = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      identifier: "",
+      email: "",
       password: "",
     },
   });
@@ -113,7 +113,7 @@ export default function Header() {
       const result = await registerUser(values);
       if (result.success && result.user) {
         toast({ title: "Registration Successful", description: "You can now log in.", variant: "default" });
-        await auth.login({ identifier: values.email, password: values.password });
+        await auth.login({ email: values.email, password: values.password });
         auth.closeLoginModal();
       } else {
         toast({ title: "Registration Failed", description: result.error || "An unknown error occurred.", variant: "destructive" });
@@ -209,12 +209,12 @@ export default function Header() {
                       <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="space-y-6">
                         <FormField
                           control={loginForm.control}
-                          name="identifier"
+                          name="email"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>Username or Email</FormLabel>
+                              <FormLabel>Email</FormLabel>
                               <FormControl>
-                                <Input placeholder="Enter your username or email" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" />
+                                <Input placeholder="Enter your email" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
@@ -421,7 +421,7 @@ export default function Header() {
                           <TabsContent value="signin" className="pt-6">
                           <Form {...loginForm}>
                               <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="space-y-6">
-                              <FormField control={loginForm.control} name="identifier" render={({ field }) => ( <FormItem><FormLabel>Username or Email</FormLabel><FormControl><Input placeholder="your username or email" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" /></FormControl><FormMessage /></FormItem>)} />
+                              <FormField control={loginForm.control} name="email" render={({ field }) => ( <FormItem><FormLabel>Email</FormLabel><FormControl><Input placeholder="your email" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" /></FormControl><FormMessage /></FormItem>)} />
                               <FormField control={loginForm.control} name="password" render={({ field }) => ( <FormItem><FormLabel>Password</FormLabel><FormControl><Input type="password" placeholder="Your password" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" /></FormControl><FormMessage /></FormItem>)} />
                               <Button type="submit" className="w-full bg-gradient-to-r from-[hsl(var(--btn-gradient-start))] to-[hsl(var(--btn-gradient-end))] text-primary-foreground hover:from-[hsl(var(--btn-gradient-start-hover))] hover:to-[hsl(var(--btn-gradient-end-hover))] shadow-md hover:shadow-lg rounded-md" disabled={isLoginSubmitting}>
                                   {isLoginSubmitting ? "Signing In..." : "Sign In"}
