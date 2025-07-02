@@ -1,4 +1,3 @@
-
 'use client';
 
 import type React from 'react';
@@ -11,7 +10,7 @@ import { generateLogo, type GenerateLogoOutput } from '@/ai/flows/generate-logo-
 
 import { auth, db, isFirebaseConfigured } from '@/lib/firebase';
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut, type User as FirebaseAuthUser } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
+import { collection, doc, getDoc, query, where, getDocs } from 'firebase/firestore';
 
 
 interface AuthContextType {
@@ -136,7 +135,30 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     try {
-      await signInWithEmailAndPassword(auth, values.email, values.password);
+      let userEmail = values.identifier;
+
+      // Check if identifier is likely an email or a username
+      if (!/^\S+@\S+\.\S+$/.test(values.identifier)) {
+          // Assume it's a username, query Firestore for the email
+          const usersRef = collection(db, 'users');
+          const q = query(usersRef, where('username', '==', values.identifier));
+          const querySnapshot = await getDocs(q);
+          
+          if (querySnapshot.empty) {
+              toast({ title: "Login Failed", description: "Invalid username or password.", variant: "destructive" });
+              return;
+          }
+          // Assuming username is unique, take the first result
+          const userDoc = querySnapshot.docs[0];
+          userEmail = userDoc.data().email;
+
+          if (!userEmail) {
+            toast({ title: "Login Failed", description: "Could not find email associated with username.", variant: "destructive" });
+            return;
+          }
+      }
+
+      await signInWithEmailAndPassword(auth, userEmail, values.password);
       // onAuthStateChanged will handle setting user state and redirection.
       toast({
         title: "Login Successful",
@@ -148,7 +170,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const errorCode = error.code;
       let errorMessage = "An unknown error occurred.";
       if (errorCode === 'auth/invalid-credential' || errorCode === 'auth/user-not-found' || errorCode === 'auth/wrong-password') {
-          errorMessage = "Invalid email or password. Please try again.";
+          errorMessage = "Invalid username/email or password. Please try again.";
       } else if (errorCode === 'auth/too-many-requests') {
           errorMessage = "Access to this account has been temporarily disabled due to many failed login attempts. You can immediately restore it by resetting your password or you can try again later.";
       } else {
