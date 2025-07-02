@@ -43,7 +43,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Menu, LogOut, Eye, EyeOff } from 'lucide-react';
+import { Menu, LogOut, Eye, EyeOff, LayoutDashboard } from 'lucide-react';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React from 'react';
@@ -169,6 +169,12 @@ export default function Header() {
               {link.label}
             </Link>
           ))}
+          {auth.user?.isAdmin && (
+            <Link href="/dashboard" className="transition-colors text-gray-300 hover:text-accent hover:drop-shadow-[0_0_8px_hsl(var(--accent))] flex items-center">
+              <LayoutDashboard className="mr-2 h-4 w-4" />
+              Dashboard
+            </Link>
+          )}
           {auth.user ? (
             <Button 
               onClick={auth.logout} 
@@ -374,6 +380,15 @@ export default function Header() {
                     {link.label}
                   </Link>
                 ))}
+                {auth.user?.isAdmin && (
+                  <Link
+                    href="/dashboard"
+                    className="text-lg transition-colors text-gray-300 hover:text-accent hover:drop-shadow-[0_0_8px_hsl(var(--accent))] flex items-center"
+                  >
+                    <LayoutDashboard className="mr-2 h-5 w-5" />
+                    Dashboard
+                  </Link>
+                )}
                 {auth.user ? (
                   <Button 
                     onClick={auth.logout} 
@@ -491,3 +506,5 @@ export default function Header() {
     </header>
   );
 }
+
+    
