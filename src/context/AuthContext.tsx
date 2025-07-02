@@ -3,7 +3,7 @@
 
 import type React from 'react';
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import type { User } from '@/types/user';
 import type { LoginValues } from '@/schemas/loginSchema';
 import { toast } from '@/hooks/use-toast';
@@ -36,6 +36,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [requestedPath, setRequestedPath] = useState<string | null>(null);
   const router = useRouter();
+  const pathname = usePathname();
 
   const [logoSrc, setLogoSrc] = useState<string | null>(null);
   const [isLogoLoading, setIsLogoLoading] = useState<boolean>(true);
@@ -63,8 +64,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const logout = useCallback(() => {
     if (!isFirebaseConfigured) {
-        // Silently fail if firebase is not configured, as user is effectively logged out.
         setUser(null);
+        localStorage.removeItem('userSession');
         router.push('/login');
         return;
     }
@@ -90,14 +91,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser: FirebaseAuthUser | null) => {
       setIsLoading(true);
       if (firebaseUser) {
-        // User is logged in, fetch their profile from Firestore
         try {
           const userDocRef = doc(db, "users", firebaseUser.uid);
           const userDoc = await getDoc(userDocRef);
           if (userDoc.exists()) {
             const userData = userDoc.data() as User;
-            setUser({ ...userData, id: firebaseUser.uid }); // Ensure UID is set
-            localStorage.setItem('userSession', JSON.stringify({ ...userData, id: firebaseUser.uid }));
+            const fullUser = { ...userData, id: firebaseUser.uid };
+            setUser(fullUser);
+            localStorage.setItem('userSession', JSON.stringify(fullUser));
+            
+            // Handle redirection immediately after user state is set
+            const redirectPath = requestedPath || (fullUser.isAdmin ? '/dashboard' : '/plans');
+            if(pathname === '/login' || pathname === '/register' || requestedPath) {
+                router.push(redirectPath);
+                setRequestedPath(null); // Clear path after redirect
+            }
+
           } else {
             console.warn(`No Firestore document found for user ${firebaseUser.uid}. Logging out.`);
             logout();
@@ -114,7 +123,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
 
     return () => unsubscribe();
-  }, [logout]);
+  }, [logout, router, requestedPath, pathname]);
 
   const login = useCallback(async (values: LoginValues): Promise<void> => {
     if (!isFirebaseConfigured) {
@@ -128,7 +137,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     try {
       await signInWithEmailAndPassword(auth, values.email, values.password);
-      // onAuthStateChanged will handle the rest.
+      // onAuthStateChanged will handle setting user state and redirection.
       toast({
         title: "Login Successful",
         description: "Redirecting...",
@@ -154,26 +163,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
     }
   }, []);
-
-
-  // Redirection after login
-  useEffect(() => {
-    if (isLoading) return;
-
-    if (user && (router.pathname === '/login' || router.pathname === '/register' || requestedPath)) {
-        let finalRedirectPath: string;
-
-        if (user.isAdmin) {
-          finalRedirectPath = requestedPath || '/dashboard';
-        } else {
-          finalRedirectPath = requestedPath || '/plans';
-        }
-
-        router.push(finalRedirectPath);
-        setRequestedPath(null); // Clear the requested path after use
-    }
-  }, [user, isLoading, router, requestedPath]);
-
 
   const openLoginModal = useCallback((path?: string) => {
     if (path) {
