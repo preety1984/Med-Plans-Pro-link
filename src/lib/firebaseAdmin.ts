@@ -12,6 +12,13 @@ if (!admin.apps.length) {
     clientEmail: process.env.FIREBASE_ADMIN_CLIENT_EMAIL,
     privateKey: process.env.FIREBASE_ADMIN_PRIVATE_KEY?.replace(/\\n/g, '\n'),
   };
+  
+  // Diagnostic logging
+  console.log("--- Firebase Admin Initialization ---");
+  console.log(`- Project ID provided: ${!!serviceAccountCredentials.projectId}`);
+  console.log(`- Client Email provided: ${!!serviceAccountCredentials.clientEmail}`);
+  console.log(`- Private Key provided: ${!!serviceAccountCredentials.privateKey}`);
+
 
   const hasServiceAccount = 
     serviceAccountCredentials.projectId &&
@@ -19,7 +26,6 @@ if (!admin.apps.length) {
     serviceAccountCredentials.privateKey;
 
   if (hasServiceAccount) {
-    // If explicit credentials are provided, they MUST be correct. No fallback.
     console.log("Firebase Admin: Attempting initialization with explicit service account credentials from environment variables.");
     try {
       app = admin.initializeApp({
@@ -34,7 +40,6 @@ if (!admin.apps.length) {
       throw new Error(errorMessage);
     }
   } else {
-    // If no explicit credentials, fall back to Application Default Credentials (ADC).
     console.log(
       "Firebase Admin: Explicit service account environment variables not found. " +
       "Attempting to initialize with Application Default Credentials (ADC)."
