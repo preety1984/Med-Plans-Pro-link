@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import React, { useState, useEffect } from 'react';
 import { useRouter } from "next/navigation";
+import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -22,11 +23,58 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
-import { renewalFormSchema, type RenewalFormValues, prisonOfficerPlanOptionValues, prisonOfficerCatastropheCoverValues, educatorCategoryValues, firefighterFamilyCategoryValues } from "@/schemas/renewalFormSchema";
 import { plans } from '@/lib/plansData';
 import { ArrowLeft } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { Label } from "@/components/ui/label";
+
+// Corrected imports from specific schema files
+import { prisonOfficerPlanOptionValues, prisonOfficerCatastropheCoverValues } from "@/schemas/prisonOfficersPremiumCalculatorSchema";
+import { educatorCategoryValues } from "@/schemas/educatorsPremiumCalculatorSchema";
+import { firefighterFamilyCategoryValues } from "@/schemas/firefighterFamilyPremiumCalculatorSchema";
+
+
+// --- Define a comprehensive schema for this complex page ---
+const healthRenewalPageSchema = z.object({
+  fullName: z.string().min(1, "Full name is required."),
+  address: z.string().min(1, "Address is required."),
+  email: z.string().email(),
+  phoneNumber: z.string().min(1, "Phone number is required."),
+  planSelection: z.string().optional(),
+  premiumSummaryType: z.enum(["individual", "family", "prison_officer", "educators", "firefighters", "corporate"]).optional(),
+  
+  // Individual Plan Options
+  individualPlanOption: z.enum(["option1", "option2"]).optional(),
+  catastropheLevel2Selected: z.boolean().optional(),
+  catastropheLevel3Selected: z.boolean().optional(),
+  
+  // Family Plan Options
+  familyDependentCategory: z.string().optional(),
+  familyPlanPackage: z.enum(["none", "option1", "option2"]).optional(),
+
+  // Prison Officer Plan Options
+  prisonOfficerMainMemberCount: z.coerce.number().optional(),
+  prisonOfficerAdultDependantCount: z.coerce.number().optional(),
+  prisonOfficerChildDependantCount: z.coerce.number().optional(),
+  prisonOfficerSeniorMemberCount: z.coerce.number().optional(),
+  prisonOfficerPlanOption: z.enum(prisonOfficerPlanOptionValues).optional(),
+  prisonOfficerCatastropheCover: z.enum(prisonOfficerCatastropheCoverValues).optional(),
+
+  // Educators Plan Options
+  educatorCategory: z.enum(educatorCategoryValues).optional(),
+  educatorPlanPackage: z.enum(["none", "option1", "option2"]).optional(),
+
+  // Firefighters Plan Options
+  firefighterMembershipType: z.enum(["individual", "family"]).optional(),
+  firefighterIndividualPersons: z.coerce.number().optional(),
+  firefighterIndividualOutpatient: z.enum(["none", "option1", "option2"]).optional(),
+  firefighterIndividualCatastrophe2: z.boolean().optional(),
+  firefighterIndividualCatastrophe3: z.boolean().optional(),
+  firefighterFamilyCategory: z.enum(firefighterFamilyCategoryValues).optional(),
+  firefighterFamilyPackage: z.enum(["option1", "option2"]).optional(),
+});
+
+type HealthRenewalPageValues = z.infer<typeof healthRenewalPageSchema>;
 
 // --- Premium Data ---
 // Individual Premiums
@@ -119,8 +167,8 @@ export default function HealthRenewalPage() {
   const [calculatedFirefighterIndividualTotal, setCalculatedFirefighterIndividualTotal] = useState(0);
   const [calculatedFirefighterFamilyTotal, setCalculatedFirefighterFamilyTotal] = useState(0);
 
-  const form = useForm<RenewalFormValues>({
-    resolver: zodResolver(renewalFormSchema),
+  const form = useForm<HealthRenewalPageValues>({
+    resolver: zodResolver(healthRenewalPageSchema),
     defaultValues: {
       fullName: "",
       address: "",
@@ -299,7 +347,7 @@ export default function HealthRenewalPage() {
   ]);
 
 
-  async function onSubmit(values: RenewalFormValues) {
+  async function onSubmit(values: HealthRenewalPageValues) {
     setIsSubmitting(true);
     console.log("General Health Renewal Form Values:", values);
     await new Promise(resolve => setTimeout(resolve, 1000));
