@@ -1,3 +1,4 @@
+
 'use client';
 
 import type React from 'react';
@@ -100,7 +101,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             localStorage.setItem('userSession', JSON.stringify(fullUser));
             
             // Handle redirection immediately after user state is set
-            const redirectPath = requestedPath || (fullUser.isAdmin ? '/dashboard' : '/plans');
+            const redirectPath = requestedPath || (fullUser.role === 'admin' ? '/dashboard' : '/plans');
             if(pathname === '/login' || pathname === '/register' || requestedPath) {
                 router.push(redirectPath);
                 setRequestedPath(null); // Clear path after redirect
@@ -125,32 +126,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [logout, router, requestedPath, pathname]);
 
   const login = useCallback(async (values: LoginValues): Promise<void> => {
-    // --- TEMPORARY ADMIN FALLBACK ---
-    // This is an insecure fallback for development when Firebase is not configured.
-    // It allows access to the admin dashboard without a real user account.
-    // REMOVE THIS for production.
-    if (values.email === 'admin@example.com' && values.password === 'admin1234') {
-      const simulatedAdmin: User = {
-        id: 'dev-admin',
-        email: 'admin@example.com',
-        name: 'Dev Admin',
-        username: 'admin',
-        isAdmin: true,
-        createdAt: new Date().toISOString(),
-      };
-      setUser(simulatedAdmin);
-      setIsLoading(false);
-      toast({
-        title: "Developer Login Successful",
-        description: "Logged in as temporary administrator. This is an insecure development fallback.",
-        variant: "destructive",
-      });
-      router.push('/dashboard');
-      return;
-    }
-    // --- END TEMPORARY FALLBACK ---
-
-
     if (!isFirebaseConfigured) {
       toast({
         title: "Login Unavailable",
@@ -186,6 +161,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         description: errorMessage,
         variant: "destructive",
       });
+      throw new Error(errorMessage);
     }
   }, [router]);
 

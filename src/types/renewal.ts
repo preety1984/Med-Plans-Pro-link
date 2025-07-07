@@ -1,10 +1,27 @@
 
+import type { Timestamp } from 'firebase/firestore';
+
 export interface RenewalApplication {
   id: string;
   userId: string;
   fullName: string;
   email: string;
+  address: string;
+  phoneNumber: string;
   planSelection: string;
-  submissionDate: string; // This will be a formatted date string for display
-  submissionTimestamp?: any; // To hold the Firestore Timestamp for sorting
+  status: 'Pending' | 'Approved' | 'Rejected';
+  submittedAt: Timestamp;
+}
+
+// For client-side display where timestamp is converted
+export interface RenewalApplicationDisplay {
+    id: string;
+    userId: string;
+    fullName: string;
+    email: string;
+    address: string;
+    phoneNumber: string;
+    planSelection: string;
+    status: 'Pending' | 'Approved' | 'Rejected';
+    submissionDate: string;
 }

@@ -1,3 +1,4 @@
+
 export interface User {
   id: string;
   email: string;
@@ -10,6 +11,6 @@ export interface User {
   address?: string;
   city?: string;
   country?: string;
-  isAdmin: boolean;
+  role: 'admin' | 'user';
   createdAt?: string;
 }

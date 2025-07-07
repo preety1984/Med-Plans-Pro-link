@@ -61,7 +61,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!isLoading) {
-      if (!user || !user.isAdmin) {
+      if (!user || user.role !== 'admin') {
         toast({
           title: 'Access Denied',
           description: 'You do not have permission to view the dashboard.',
@@ -72,7 +72,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     }
   }, [user, isLoading, router, toast]);
 
-  if (isLoading || !user || !user.isAdmin) {
+  if (isLoading || !user || user.role !== 'admin') {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-black text-white">
         <div className="flex flex-col items-center gap-2">

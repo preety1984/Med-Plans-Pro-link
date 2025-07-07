@@ -5,7 +5,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { useParams, useRouter } from "next/navigation";
 import React, { useEffect, useState } from 'react';
-import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -22,14 +21,16 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { useToast } from "@/hooks/use-toast";
 import { renewalFormSchema, type RenewalFormValues } from "@/schemas/renewalFormSchema";
 import { plans } from '@/lib/plansData';
-// Removed import for submitRenewal as backend is being removed
 import { ArrowLeft } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
+import { submitRenewal } from "@/actions/renewalActions";
 
 
 export default function RenewalPage() {
   const router = useRouter();
   const params = useParams();
   const { toast } = useToast();
+  const { user } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const planId = typeof params.planId === 'string' ? decodeURIComponent(params.planId) : undefined;
@@ -37,11 +38,11 @@ export default function RenewalPage() {
   const form = useForm<RenewalFormValues>({
     resolver: zodResolver(renewalFormSchema),
     defaultValues: {
-      fullName: "",
-      address: "",
-      email: "",
+      fullName: user?.name || "",
+      address: user?.address || "",
+      email: user?.email || "",
       phoneNumber: "",
-      planSelection: planId || "",
+      planSelection: planId || undefined,
     },
   });
 
@@ -49,19 +50,37 @@ export default function RenewalPage() {
     if (planId) {
       form.setValue("planSelection", planId);
     }
-  }, [planId, form]);
+    if(user) {
+        form.setValue("fullName", user.name || "");
+        form.setValue("address", user.address || "");
+        form.setValue("email", user.email || "");
+    }
+  }, [planId, form, user]);
 
   async function onSubmit(values: RenewalFormValues) {
+    if (!user) {
+        toast({ title: "Not Authenticated", description: "You must be logged in to submit a renewal.", variant: "destructive" });
+        return;
+    }
     setIsSubmitting(true);
-    // Simulate submission as backend is removed
-    await new Promise(resolve => setTimeout(resolve, 1000)); 
+    
+    const result = await submitRenewal(user.id, values);
 
-    toast({
-      title: "Renewal Submitted (Simulated)!",
-      description: "Your renewal request has been processed for demonstration purposes. No data was saved.",
-      variant: "default",
-    });
-    form.reset();
+    if (result.success) {
+      toast({
+        title: "Renewal Submitted!",
+        description: result.success,
+        variant: "default",
+      });
+      form.reset();
+      router.push('/my-applications');
+    } else {
+      toast({
+        title: "Submission Failed",
+        description: result.error || "An unknown error occurred.",
+        variant: "destructive",
+      });
+    }
     setIsSubmitting(false);
   }
 
@@ -168,4 +187,3 @@ export default function RenewalPage() {
     </div>
   );
 }
-

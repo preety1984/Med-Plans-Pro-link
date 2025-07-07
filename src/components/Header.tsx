@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -42,7 +43,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Menu, LogOut, Eye, EyeOff, LayoutDashboard } from 'lucide-react';
+import { Menu, LogOut, Eye, EyeOff, LayoutDashboard, FileText } from 'lucide-react';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React from 'react';
@@ -127,15 +128,15 @@ export default function Header() {
     }
   }
   
-  const handlePlansClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
+  const handleProtectedLinkClick = (event: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     if (!auth.user) {
       event.preventDefault();
       toast({
         title: "Authentication Required",
-        description: "Please log in or register to view available insurance plans.",
+        description: "Please log in or register to view this page.",
         variant: "destructive"
       });
-      auth.openLoginModal('/plans');
+      auth.openLoginModal(href);
     }
   };
 
@@ -163,13 +164,19 @@ export default function Header() {
             <Link
               key={link.href}
               href={link.href}
-              onClick={link.href === '/plans' ? handlePlansClick : undefined}
+              onClick={(e) => handleProtectedLinkClick(e, link.href)}
               className="transition-colors text-gray-300 hover:text-accent hover:drop-shadow-[0_0_8px_hsl(var(--accent))]"
             >
               {link.label}
             </Link>
           ))}
-          {auth.user?.isAdmin && (
+          {auth.user && (
+            <Link href="/my-applications" className="transition-colors text-gray-300 hover:text-accent hover:drop-shadow-[0_0_8px_hsl(var(--accent))] flex items-center">
+              <FileText className="mr-2 h-4 w-4" />
+              My Applications
+            </Link>
+          )}
+          {auth.user?.role === 'admin' && (
             <Link href="/dashboard" className="transition-colors text-gray-300 hover:text-accent hover:drop-shadow-[0_0_8px_hsl(var(--accent))] flex items-center">
               <LayoutDashboard className="mr-2 h-4 w-4" />
               Dashboard
@@ -403,13 +410,19 @@ export default function Header() {
                   <Link
                     key={link.href}
                     href={link.href}
-                    onClick={link.href === '/plans' ? handlePlansClick : undefined}
+                    onClick={(e) => handleProtectedLinkClick(e, link.href)}
                     className="text-lg transition-colors text-gray-300 hover:text-accent hover:drop-shadow-[0_0_8px_hsl(var(--accent))]"
                   >
                     {link.label}
                   </Link>
                 ))}
-                {auth.user?.isAdmin && (
+                 {auth.user && (
+                  <Link href="/my-applications" className="text-lg transition-colors text-gray-300 hover:text-accent hover:drop-shadow-[0_0_8px_hsl(var(--accent))] flex items-center">
+                    <FileText className="mr-2 h-5 w-5" />
+                    My Applications
+                  </Link>
+                )}
+                {auth.user?.role === 'admin' && (
                   <Link
                     href="/dashboard"
                     className="text-lg transition-colors text-gray-300 hover:text-accent hover:drop-shadow-[0_0_8px_hsl(var(--accent))] flex items-center"

@@ -17,11 +17,6 @@ export async function registerUser(values: z.infer<typeof modalRegisterFormSchem
     const { email, password, username, firstName, lastName, age, gender, address, city, country } = validatedFields.data;
 
     try {
-        // Check if this will be the first user
-        const usersCollection = adminDb.collection('users');
-        const snapshot = await usersCollection.limit(1).get();
-        const isFirstUser = snapshot.empty;
-
         const userRecord = await adminAuth.createUser({
             email,
             password,
@@ -39,7 +34,7 @@ export async function registerUser(values: z.infer<typeof modalRegisterFormSchem
             address,
             city,
             country,
-            isAdmin: isFirstUser, // Make the first user an admin
+            role: 'user', // Default role for all new users
             createdAt: new Date().toISOString(),
         };
 
@@ -58,7 +53,6 @@ export async function registerUser(values: z.infer<typeof modalRegisterFormSchem
         }
         
         let detailedError = "An unknown error occurred during registration.";
-        // Check for specific error codes or messages related to credential issues
         if (error.code === 'auth/internal-error' || error.message?.includes('access token') || error.message?.includes('Credential')) {
             detailedError = "Could not connect to Firebase. This is likely due to incorrect Firebase Admin credentials in your .env file. Please verify your FIREBASE_ADMIN_* variables are correct and restart your server.";
         } else {
