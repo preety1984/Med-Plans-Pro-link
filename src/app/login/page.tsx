@@ -39,7 +39,6 @@ export default function LoginPage() {
   const loginForm = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      username: "",
       email: "",
       password: "",
     },
@@ -66,7 +65,7 @@ export default function LoginPage() {
     setIsLoginSubmitting(true);
     try {
         await auth.login(values);
-        // Redirection is now handled by the useEffect in AuthContext
+        // Redirection is now handled by the useEffect in AuthContext or the special admin login
     } catch (error) {
         // Error is handled and toasted in auth.login, so just log it here
         console.error("Login submission failed", error);
@@ -82,7 +81,7 @@ export default function LoginPage() {
       if (result.success && result.user) {
         toast({ title: "Registration Successful", description: "You can now log in.", variant: "default" });
         // Log the new user in automatically
-        await auth.login({ username: values.username, email: values.email, password: values.password });
+        await auth.login({ email: values.email, password: values.password });
         // The AuthContext will handle redirection after login
       } else {
         toast({ title: "Registration Failed", description: result.error || "An unknown error occurred.", variant: "destructive" });
@@ -126,7 +125,6 @@ export default function LoginPage() {
               <TabsContent value="signin">
                 <Form {...loginForm}>
                   <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="space-y-6">
-                    <FormField control={loginForm.control} name="username" render={({ field }) => ( <FormItem><FormLabel>Username</FormLabel><FormControl><Input placeholder="Enter your username" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" /></FormControl><FormMessage /></FormItem>)} />
                     <FormField control={loginForm.control} name="email" render={({ field }) => ( <FormItem><FormLabel>Email</FormLabel><FormControl><Input type="email" placeholder="Enter your email" {...field} className="bg-gray-800 border-gray-700 placeholder-gray-500 focus:ring-primary" /></FormControl><FormMessage /></FormItem>)} />
                      <FormField
                       control={loginForm.control}

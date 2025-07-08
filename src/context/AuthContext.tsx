@@ -63,15 +63,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const logout = useCallback(() => {
+    // Also clear the temporary admin user
+    setUser(null);
+    localStorage.removeItem('userSession');
+    
     if (!isFirebaseConfigured) {
-        setUser(null);
-        localStorage.removeItem('userSession');
         router.push('/login');
         return;
     }
     signOut(auth).then(() => {
-      localStorage.removeItem('userSession');
-      setUser(null);
       router.push('/login'); 
       toast({ title: "Logged Out", description: "You have been successfully logged out." });
     }).catch(error => {
@@ -83,6 +83,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Auth State Management
   useEffect(() => {
+    // If a temporary admin session exists, don't run the firebase listener
+    const session = localStorage.getItem('userSession');
+    if(session){
+        const potentialUser = JSON.parse(session);
+        if(potentialUser.id === 'offline-admin'){
+            setUser(potentialUser);
+            setIsLoading(false);
+            return;
+        }
+    }
+
+
     if (!isFirebaseConfigured) {
         setIsLoading(false);
         return;
@@ -95,16 +107,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           const userDocRef = doc(db, "users", firebaseUser.uid);
           const userDoc = await getDoc(userDocRef);
           if (userDoc.exists()) {
-            const userData = userDoc.data() as User;
-            const fullUser = { ...userData, id: firebaseUser.uid };
+            const userData = userDoc.data() as Omit<User, 'id'>;
+            const fullUser: User = { ...userData, id: firebaseUser.uid };
             setUser(fullUser);
             localStorage.setItem('userSession', JSON.stringify(fullUser));
             
-            // Handle redirection immediately after user state is set
             const redirectPath = requestedPath || (fullUser.role === 'admin' ? '/dashboard' : '/plans');
             if(pathname === '/login' || pathname === '/register' || requestedPath) {
                 router.push(redirectPath);
-                setRequestedPath(null); // Clear path after redirect
+                setRequestedPath(null);
             }
 
           } else {
@@ -126,6 +137,29 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [logout, router, requestedPath, pathname]);
 
   const login = useCallback(async (values: LoginValues): Promise<void> => {
+    // --- TEMPORARY OFFLINE ADMIN LOGIN ---
+    // This is an insecure backdoor for development when Firebase credentials are not working.
+    // It should be removed before deploying the application.
+    if (values.email === 'admin@example.com' && values.password === 'admin1234') {
+        const offlineAdmin: User = {
+            id: 'offline-admin',
+            email: 'admin@example.com',
+            name: 'Offline Admin',
+            role: 'admin',
+        };
+        setUser(offlineAdmin);
+        localStorage.setItem('userSession', JSON.stringify(offlineAdmin));
+        toast({
+            title: "Offline Admin Login",
+            description: "You have been logged in with temporary admin credentials.",
+            variant: "default",
+        });
+        router.push('/dashboard');
+        return;
+    }
+    // --- END OF TEMPORARY LOGIN ---
+
+
     if (!isFirebaseConfigured) {
       toast({
         title: "Login Unavailable",
