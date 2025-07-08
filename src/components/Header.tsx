@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -43,7 +42,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Menu, LogOut, Eye, EyeOff, LayoutDashboard, FileText } from 'lucide-react';
+import { Menu, LogOut, Eye, EyeOff, LayoutDashboard, FileText, Terminal } from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React from 'react';
@@ -206,10 +206,21 @@ export default function Header() {
                     Access your MediCare Finder account or create a new one.
                   </DialogDescription>
                 </DialogHeader>
+                
+                {!auth.isFirebaseConfigured && (
+                  <Alert variant="destructive" className="mt-4">
+                    <Terminal className="h-4 w-4" />
+                    <AlertTitle>Firebase Not Configured</AlertTitle>
+                    <AlertDescription>
+                      Registration is disabled. Use the temporary admin login below.
+                    </AlertDescription>
+                  </Alert>
+                )}
+
                 <Tabs defaultValue="signin" className="w-full">
                   <TabsList className="grid w-full grid-cols-2 bg-gray-800">
                     <TabsTrigger value="signin" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Sign In</TabsTrigger>
-                    <TabsTrigger value="register" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Register</TabsTrigger>
+                    <TabsTrigger value="register" disabled={!auth.isFirebaseConfigured} className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Register</TabsTrigger>
                   </TabsList>
                   <TabsContent value="signin" className="pt-6">
                     <Form {...loginForm}>

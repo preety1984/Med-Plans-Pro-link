@@ -19,7 +19,8 @@ interface AuthContextType {
   isLoading: boolean;
   isLoginModalOpen: boolean;
   logoSrc: string | null; 
-  isLogoLoading: boolean; 
+  isLogoLoading: boolean;
+  isFirebaseConfigured: boolean;
   login: (values: LoginValues) => Promise<void>;
   logout: () => void;
   openLoginModal: (path?: string) => void;
@@ -225,6 +226,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         closeLoginModal,
         logoSrc, 
         isLogoLoading,
+        isFirebaseConfigured,
         requestedPath,
         clearRequestedPath
     }}>
