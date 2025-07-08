@@ -34,8 +34,22 @@ if (isFirebaseConfigured) {
   // To avoid crashes when Firebase is not configured, we create dummy objects.
   // The isFirebaseConfigured flag should be used to guard features.
   if (typeof window !== 'undefined') {
-    console.warn(
-      'Firebase configuration is missing or incomplete. Firebase features will be disabled. Please check your .env file.'
+    console.error(
+`
+********************************************************************************
+[FIREBASE NOT CONFIGURED]
+Client-side Firebase configuration is missing or incomplete.
+Features like login, registration, and database access will not work.
+
+SOLUTION:
+1. Go to your Firebase project settings > General tab.
+2. Under "Your apps", find your web app and look for the SDK setup and configuration.
+3. Select the "Config" option to see your keys.
+4. Copy these keys into your .env file with the 'NEXT_PUBLIC_' prefix.
+   (e.g., NEXT_PUBLIC_FIREBASE_API_KEY="...")
+5. Restart your development server.
+********************************************************************************
+`
     );
   }
   app = {} as FirebaseApp;
