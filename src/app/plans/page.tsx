@@ -16,21 +16,7 @@ import { useToast } from '@/hooks/use-toast'; // Ensure useToast is imported
 export default function PlansPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const auth = useAuth();
-  const router = useRouter();
-  const { toast } = useToast(); // Initialize toast
-
-  useEffect(() => {
-    if (!auth.isLoading && !auth.user) {
-      toast({
-        title: "Authentication Required",
-        description: "Please log in or register to view available insurance plans.",
-        variant: "destructive",
-      });
-      auth.openLoginModal('/plans'); // Request /plans page after login
-      router.push('/'); // Redirect to home page
-    }
-  }, [auth.isLoading, auth.user, auth.openLoginModal, router, toast]);
-
+  
   const filteredPlans = useMemo(() => {
     if (!searchQuery) {
       return plans;
@@ -42,25 +28,8 @@ export default function PlansPage() {
     );
   }, [searchQuery]);
 
-  const handleBenefitLinkClick = (event: React.MouseEvent<HTMLButtonElement, MouseEvent>, learnMoreLink?: string) => {
-    if (!auth.user && learnMoreLink) {
-      event.preventDefault();
-      toast({
-        title: "Access Denied",
-        description: "You need to register or log in to view the Table of Benefits.",
-        variant: "destructive",
-      });
-      auth.openLoginModal(learnMoreLink); // Request specific benefit page after login
-    }
-    // If user is authenticated, the default Link behavior will proceed if event.preventDefault() was not called.
-    // Or, if we always preventDefault and handle navigation manually:
-    // else if (auth.user && learnMoreLink) {
-    //   router.push(learnMoreLink);
-    // }
-  };
-
-  if (auth.isLoading || (!auth.isLoading && !auth.user)) {
-    // Show a loading state or a minimal message while redirecting or loading
+  if (auth.isLoading) {
+    // Show a loading state or a minimal message while "authenticating"
     return (
         <div className="bg-black text-white min-h-[calc(100vh-var(--header-height)-var(--footer-height))] py-16 flex items-center justify-center" style={{'--header-height': '56px', '--footer-height': '180px'} as React.CSSProperties}>
             <p>Loading plans...</p>
@@ -126,15 +95,9 @@ export default function PlansPage() {
                           <CardFooter>
                             <Button 
                               className="w-full" 
-                              asChild={!!auth.user} // Only act as child (Link) if user is authenticated
-                              onClick={(e) => handleBenefitLinkClick(e, plan.learnMoreLink)}
+                              asChild
                             >
-                              {auth.user && plan.learnMoreLink ? (
-                                <Link href={plan.learnMoreLink}>Table of Benefits</Link>
-                              ) : (
-                                // If not authenticated, or no link, button handles click logic
-                                <span>Table of Benefits</span> 
-                              )}
+                              <Link href={plan.learnMoreLink || '#'}>Table of Benefits</Link>
                             </Button>
                           </CardFooter>
                       </Card>

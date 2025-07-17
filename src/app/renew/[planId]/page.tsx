@@ -23,14 +23,12 @@ import { renewalFormSchema, type RenewalFormValues } from "@/schemas/renewalForm
 import { plans } from '@/lib/plansData';
 import { ArrowLeft } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { submitRenewal } from "@/actions/renewalActions";
-
 
 export default function RenewalPage() {
   const router = useRouter();
   const params = useParams();
   const { toast } = useToast();
-  const { user } = useAuth();
+  const { user } = useAuth(); // Still use auth context for user info if available
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const planId = typeof params.planId === 'string' ? decodeURIComponent(params.planId) : undefined;
@@ -58,29 +56,19 @@ export default function RenewalPage() {
   }, [planId, form, user]);
 
   async function onSubmit(values: RenewalFormValues) {
-    if (!user) {
-        toast({ title: "Not Authenticated", description: "You must be logged in to submit a renewal.", variant: "destructive" });
-        return;
-    }
     setIsSubmitting(true);
-    
-    const result = await submitRenewal(user.id, values);
+    console.log("Simulating renewal submission:", values);
 
-    if (result.success) {
-      toast({
-        title: "Renewal Submitted!",
-        description: result.success,
+    await new Promise(resolve => setTimeout(resolve, 1000));
+
+    toast({
+        title: "Renewal Submitted (Simulated)!",
+        description: "Your renewal application has been received for review. This is a demo.",
         variant: "default",
-      });
-      form.reset();
-      router.push('/my-applications');
-    } else {
-      toast({
-        title: "Submission Failed",
-        description: result.error || "An unknown error occurred.",
-        variant: "destructive",
-      });
-    }
+    });
+    
+    form.reset();
+    router.push('/plans'); // Redirect to plans page after simulated submission
     setIsSubmitting(false);
   }
 

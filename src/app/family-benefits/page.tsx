@@ -43,22 +43,8 @@ const monthlyPremiumFamily = [
 
 export default function FamilyBenefitsPage() {
   const auth = useAuth();
-  const router = useRouter();
-  const { toast } = useToast();
-
-  useEffect(() => {
-    if (!auth.isLoading && !auth.user) {
-      toast({
-        title: "Authentication Required",
-        description: "Please log in or register to view this page.",
-        variant: "destructive",
-      });
-      auth.openLoginModal(router.pathname);
-      router.push('/');
-    }
-  }, [auth.isLoading, auth.user, auth.openLoginModal, router, toast]);
-
-  if (auth.isLoading || (!auth.isLoading && !auth.user)) {
+  
+  if (auth.isLoading) {
     return (
       <div className="bg-black text-white min-h-[calc(100vh-var(--header-height)-var(--footer-height))] py-12 flex items-center justify-center" style={{'--header-height': '56px', '--footer-height': '180px'} as React.CSSProperties}>
         <p>Loading family benefits information...</p>
