@@ -129,8 +129,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           <header className="sticky top-0 z-10 flex h-14 items-center gap-4 border-b border-border bg-background/80 backdrop-blur-sm px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6 py-4">
             <SidebarTrigger className="sm:hidden" />
             <div className="flex-1">
-              <h2 className="text-xl font-semibold text-foreground">Medical Insurance Database Management System</h2>
-              <p className="text-sm text-muted-foreground">Manage medical insurance policies, claims, and member records</p>
+              
             </div>
             <div className="flex items-center gap-4 ml-auto">
               <Button variant="ghost" size="icon" className="rounded-full">
