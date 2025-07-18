@@ -19,7 +19,7 @@ const initialNavLinks = [
   { href: '/plans', label: 'Plans' },
   { href: '/about', label: 'About Us' },
   { href: '/health-renewal', label: 'Renew' },
-  { href: '/dashboard/claims', label: 'Claims' },
+  { href: '/claim-initiation', label: 'Submit a Claim' },
   { href: '/contact', label: 'Contact Us' },
 ];
 
