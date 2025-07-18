@@ -22,13 +22,8 @@ import {
   LayoutDashboard,
   BookOpenCheck,
   FileText,
-  ShieldCheck,
-  Users,
-  Hospital,
-  CreditCard,
   BarChart3,
   Settings,
-  LogOut,
   Bell,
   FileBadge,
 } from 'lucide-react';
@@ -40,9 +35,7 @@ const sidebarNavItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/dashboard/renewals', label: 'Renewals', icon: FileBadge },
   { href: '/dashboard/cash-book', label: 'Cash Book', icon: BookOpenCheck },
-  { href: '/dashboard/policies', label: 'Policies', icon: ShieldCheck },
   { href: '/dashboard/claims', label: 'Claims', icon: FileText },
-  { href: '/dashboard/members', label: 'Members', icon: Users },
   { href: '/dashboard/reports', label: 'Reports', icon: BarChart3 },
 ];
 
