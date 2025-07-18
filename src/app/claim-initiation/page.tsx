@@ -36,7 +36,7 @@ const claimFormSchema = z.object({
 
 type ClaimFormValues = z.infer<typeof claimFormSchema>;
 
-const sidebarLinks = [
+const topNavLinks = [
     { href: "/claim-initiation", text: "Claim Initiation", icon: FilePlus },
     { href: "#", text: "Claim Upload", icon: UploadCloud },
     { href: "#", text: "Claim Process", icon: Hourglass },
@@ -100,28 +100,26 @@ export default function ClaimInitiationPage() {
           <p className="text-lg text-gray-300">Submit and manage your health insurance claims with ease.</p>
         </div>
 
-        <div className="grid md:grid-cols-12 gap-8">
-            {/* Sidebar Navigation */}
-            <aside className="md:col-span-3">
-                <Card className="bg-gray-900 border-gray-700 p-4 sticky top-24">
-                    <nav className="flex flex-col space-y-2">
-                        {sidebarLinks.map((link) => (
-                            <Link key={link.text} href={link.href} passHref>
-                                <Button
-                                    variant="ghost"
-                                    className={`justify-start w-full text-left text-gray-300 hover:bg-primary/10 hover:text-white ${link.href === "/claim-initiation" ? "bg-primary/20 text-white" : ""}`}
-                                >
-                                    <link.icon className="mr-3 h-5 w-5" />
-                                    {link.text}
-                                </Button>
-                            </Link>
-                        ))}
-                    </nav>
-                </Card>
-            </aside>
-
+        <div className="flex flex-col items-center gap-8">
+            {/* Top Navigation Bar */}
+            <nav className="w-full max-w-5xl bg-[#0c1a2b] p-2 rounded-lg shadow-lg">
+                <div className="flex items-center justify-around flex-wrap">
+                    {topNavLinks.map((link) => (
+                        <Link key={link.text} href={link.href} passHref>
+                            <Button
+                                variant="ghost"
+                                className={`flex flex-col sm:flex-row items-center gap-2 p-3 h-auto text-white hover:bg-primary/20 hover:text-white transition-colors duration-200 ${link.href === "/claim-initiation" ? "bg-primary/20 font-semibold" : "font-normal"}`}
+                            >
+                                <link.icon className="h-5 w-5" />
+                                <span>{link.text}</span>
+                            </Button>
+                        </Link>
+                    ))}
+                </div>
+            </nav>
+            
             {/* Main Content: Claim Form */}
-            <main className="md:col-span-9">
+            <main className="w-full max-w-5xl">
                 <Card className="bg-gray-900 border-gray-700 text-white">
                     <CardHeader>
                         <CardTitle className="text-2xl">Submit a New Claim</CardTitle>
