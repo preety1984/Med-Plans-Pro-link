@@ -28,7 +28,7 @@ export default function RenewalPage() {
   const router = useRouter();
   const params = useParams();
   const { toast } = useToast();
-  const { user } = useAuth(); // Still use auth context for user info if available
+  const { user, addRenewalApplication } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const planId = typeof params.planId === 'string' ? decodeURIComponent(params.planId) : undefined;
@@ -57,18 +57,19 @@ export default function RenewalPage() {
 
   async function onSubmit(values: RenewalFormValues) {
     setIsSubmitting(true);
-    console.log("Simulating renewal submission:", values);
+    
+    addRenewalApplication(values);
 
-    await new Promise(resolve => setTimeout(resolve, 1000));
+    await new Promise(resolve => setTimeout(resolve, 500));
 
     toast({
-        title: "Renewal Submitted (Simulated)!",
-        description: "Your renewal application has been received for review. This is a demo.",
+        title: "Renewal Submitted Successfully!",
+        description: "Your renewal application has been received for review. A new Policy ID has been generated.",
         variant: "default",
     });
     
     form.reset();
-    router.push('/plans'); // Redirect to plans page after simulated submission
+    router.push('/dashboard/renewals');
     setIsSubmitting(false);
   }
 

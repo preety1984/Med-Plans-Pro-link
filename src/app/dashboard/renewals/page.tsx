@@ -7,62 +7,35 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import type { RenewalApplicationDisplay } from '@/types/renewal';
-
-// Mock data since backend is removed
-const mockApplications: RenewalApplicationDisplay[] = [
-    {
-        id: "app123",
-        userId: "user1",
-        fullName: "John Doe",
-        email: "john.doe@example.com",
-        address: "123 Main St, Anytown",
-        phoneNumber: "555-1234",
-        planSelection: "Individual Medical Health Insurance",
-        status: "Pending",
-        submissionDate: new Date().toLocaleString(),
-    },
-    {
-        id: "app456",
-        userId: "user2",
-        fullName: "Jane Smith",
-        email: "jane.smith@example.com",
-        address: "456 Oak Ave, Otherville",
-        phoneNumber: "555-5678",
-        planSelection: "Family Floater Health Insurance",
-        status: "Approved",
-        submissionDate: new Date(Date.now() - 86400000).toLocaleString(), // 1 day ago
-    }
-];
+import { useAuth } from '@/context/AuthContext';
 
 export default function RenewalsPage() {
-  const [applications, setApplications] = useState<RenewalApplicationDisplay[]>([]);
+  const { renewalApplications, updateRenewalStatus, isLoading: isAuthLoading } = useAuth();
   const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
-    // Simulate fetching data
-    setTimeout(() => {
-        setApplications(mockApplications);
-        setIsLoading(false);
-    }, 500);
-  }, []);
+    // We use a local loading state to handle the initial render effect
+    // and avoid flashes of "Loading..." if data is already available in the context.
+    if (!isAuthLoading) {
+      setIsLoading(false);
+    }
+  }, [isAuthLoading]);
 
   const handleApprove = (id: string) => {
-    setApplications(apps => apps.map(app => app.id === id ? { ...app, status: 'Approved' } : app));
+    updateRenewalStatus(id, 'Approved');
     toast({ title: 'Success', description: `Application ${id} has been approved.` });
   };
 
   const handleReject = (id: string) => {
-    setApplications(apps => apps.map(app => app.id === id ? { ...app, status: 'Rejected' } : app));
+    updateRenewalStatus(id, 'Rejected');
     toast({ title: 'Success', description: `Application ${id} has been rejected.` });
   };
 
   const getBadgeVariant = (status: 'Pending' | 'Approved' | 'Rejected') => {
     switch (status) {
       case 'Approved':
-        return 'default'; // In dark mode, this will be the primary color
+        return 'default';
       case 'Rejected':
         return 'destructive';
       case 'Pending':
@@ -85,17 +58,13 @@ export default function RenewalsPage() {
             <div className="text-center p-8">
               <p>Loading applications...</p>
             </div>
-          ) : error ? (
-            <div className="text-center p-8 text-destructive">
-                <p>{error}</p>
-            </div>
           ) : (
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
+                    <TableHead>Policy ID</TableHead>
                     <TableHead>Full Name</TableHead>
-                    <TableHead>Email</TableHead>
                     <TableHead>Plan</TableHead>
                     <TableHead>Submitted</TableHead>
                     <TableHead>Status</TableHead>
@@ -103,11 +72,11 @@ export default function RenewalsPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {applications.length > 0 ? (
-                    applications.map((app) => (
+                  {renewalApplications.length > 0 ? (
+                    renewalApplications.map((app) => (
                       <TableRow key={app.id}>
-                        <TableCell className="font-medium">{app.fullName}</TableCell>
-                        <TableCell>{app.email}</TableCell>
+                        <TableCell className="font-medium">{app.policyId}</TableCell>
+                        <TableCell>{app.fullName}</TableCell>
                         <TableCell>{app.planSelection}</TableCell>
                         <TableCell>{app.submissionDate}</TableCell>
                         <TableCell>
