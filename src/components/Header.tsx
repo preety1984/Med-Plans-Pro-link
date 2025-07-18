@@ -12,10 +12,10 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 import { Menu, LayoutDashboard, FileText } from 'lucide-react';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 
-const navLinks = [
+const initialNavLinks = [
   { href: '/plans', label: 'Plans' },
   { href: '/about', label: 'About Us' },
   { href: '/health-renewal', label: 'Renew' },
@@ -24,6 +24,12 @@ const navLinks = [
 
 export default function Header() {
   const auth = useAuth();
+  const [navLinks, setNavLinks] = useState(initialNavLinks);
+
+  useEffect(() => {
+    // This ensures navLinks is stable after initial render
+    setNavLinks(initialNavLinks);
+  }, []);
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-black border-gray-800">
