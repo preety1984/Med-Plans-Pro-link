@@ -70,7 +70,7 @@ export default function Footer() {
             <ul className="space-y-2 text-sm">
               <li><Link href="#" className="hover:text-white">About Us</Link></li>
               <li><Link href="/login" className="hover:text-white">Login</Link></li>
-              <li><Link href="#" className="hover:text-white">FAQ</Link></li>
+              <li><Link href="/faq" className="hover:text-white">FAQ</Link></li>
                <li><Link href="#" className="hover:text-white">Terms of Service</Link></li>
                <li><Link href="#" className="hover:text-white">Privacy Policy</Link></li>
             </ul>
