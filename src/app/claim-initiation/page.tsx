@@ -38,10 +38,10 @@ type ClaimFormValues = z.infer<typeof claimFormSchema>;
 
 const topNavLinks = [
     { href: "/claim-initiation", text: "Claim Initiation", icon: FilePlus },
-    { href: "#", text: "Claim Upload", icon: UploadCloud },
-    { href: "#", text: "Claim Process", icon: Hourglass },
+    { href: "#receipt-upload", text: "Claim Upload", icon: UploadCloud },
+    { href: "/faq", text: "Claim Process", icon: Hourglass },
     { href: "#", text: "Claim Status", icon: CheckCircle },
-    { href: "#", text: "Claim Helpdesk", icon: HelpCircle },
+    { href: "/contact", text: "Claim Helpdesk", icon: HelpCircle },
 ];
 
 export default function ClaimInitiationPage() {
@@ -119,7 +119,7 @@ export default function ClaimInitiationPage() {
             </nav>
             
             {/* Main Content: Claim Form */}
-            <main className="w-full max-w-5xl">
+            <main id="claim-form" className="w-full max-w-5xl">
                 <Card className="bg-gray-900 border-gray-700 text-white">
                     <CardHeader>
                         <CardTitle className="text-2xl">Submit a New Claim</CardTitle>
@@ -174,7 +174,7 @@ export default function ClaimInitiationPage() {
                                     <FormItem><FormLabel>Diagnosis</FormLabel><FormControl><Textarea placeholder="Briefly describe the diagnosis or medical reason for the service..." {...field} className="bg-gray-800 border-gray-700" /></FormControl><FormMessage /></FormItem>
                                 )}/>
                                 
-                                <FormItem>
+                                <FormItem id="receipt-upload">
                                     <FormLabel>Receipt Image</FormLabel>
                                     <FormControl>
                                         <div className="relative">
