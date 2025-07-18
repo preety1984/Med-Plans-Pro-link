@@ -6,9 +6,9 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Users, Target, Handshake } from 'lucide-react';
 
 const teamMembers = [
-  { name: 'John Carter', role: 'CEO & Founder', image: 'https://placehold.co/100x100.png', hint: 'male professional' },
-  { name: 'Sophie Moore', role: 'Chief Medical Officer', image: 'https://placehold.co/100x100.png', hint: 'female professional' },
-  { name: 'Chris Lee', role: 'Head of Technology', image: 'https://placehold.co/100x100.png', hint: 'male developer' },
+  { name: 'John Carter', role: 'CEO & Founder', image: 'https://placehold.co/100x100.png', hint: 'male professional ceo' },
+  { name: 'Sophie Moore', role: 'Chief Medical Officer', image: 'https://placehold.co/100x100.png', hint: 'female doctor professional' },
+  { name: 'Chris Lee', role: 'Head of Technology', image: 'https://placehold.co/100x100.png', hint: 'male developer technology' },
 ];
 
 const values = [
