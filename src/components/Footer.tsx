@@ -5,10 +5,9 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Facebook, Linkedin, Instagram, Youtube } from 'lucide-react';
 import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
-import React from 'react'; // Removed useState, useEffect for local logo
-import { useAuth } from '@/context/AuthContext'; // Import useAuth
+import React, { useState, useEffect } from 'react';
+import { useAuth } from '@/context/AuthContext';
 
-// Inline SVG for WhatsApp as it's not directly in Lucide
 const WhatsAppIcon = ({ className }: { className?: string }) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -27,10 +26,29 @@ const WhatsAppIcon = ({ className }: { className?: string }) => (
   </svg>
 );
 
+const initialQuickLinks = [
+  { href: "/", label: "Home" },
+  { href: "/plans", label: "Plans" },
+  { href: "/health-renewal", label: "Renew" },
+];
+
+const initialResourceLinks = [
+  { href: "/about", label: "About Us" },
+  { href: "/login", label: "Login" },
+  { href: "/faq", label: "FAQ" },
+  { href: "#", label: "Terms of Service" },
+  { href: "#", label: "Privacy Policy" },
+];
 
 export default function Footer() {
-  const { logoSrc, isLogoLoading } = useAuth(); // Consume logo from AuthContext
-  // Local logoSrc state and useEffect for logo generation removed
+  const { logoSrc, isLogoLoading } = useAuth();
+  const [quickLinks, setQuickLinks] = useState(initialQuickLinks);
+  const [resourceLinks, setResourceLinks] = useState(initialResourceLinks);
+
+  useEffect(() => {
+    setQuickLinks(initialQuickLinks);
+    setResourceLinks(initialResourceLinks);
+  }, []);
 
   return (
     <footer className="border-t bg-black border-gray-800 text-gray-400">
@@ -60,19 +78,17 @@ export default function Footer() {
           <div>
             <h4 className="font-semibold mb-3 text-gray-200">Quick Links</h4>
             <ul className="space-y-2 text-sm">
-               <li><Link href="/" className="hover:text-white">Home</Link></li>
-              <li><Link href="/plans" className="hover:text-white">Plans</Link></li>
-              <li><Link href="/health-renewal" className="hover:text-white">Renew</Link></li>
+              {quickLinks.map(link => (
+                 <li key={link.href}><Link href={link.href} className="hover:text-white">{link.label}</Link></li>
+              ))}
             </ul>
           </div>
            <div>
             <h4 className="font-semibold mb-3 text-gray-200">Resources</h4>
             <ul className="space-y-2 text-sm">
-              <li><Link href="/about" className="hover:text-white">About Us</Link></li>
-              <li><Link href="/login" className="hover:text-white">Login</Link></li>
-              <li><Link href="/faq" className="hover:text-white">FAQ</Link></li>
-               <li><Link href="#" className="hover:text-white">Terms of Service</Link></li>
-               <li><Link href="#" className="hover:text-white">Privacy Policy</Link></li>
+              {resourceLinks.map(link => (
+                 <li key={`${link.href}-${link.label}`}><Link href={link.href} className="hover:text-white">{link.label}</Link></li>
+              ))}
             </ul>
           </div>
           <div>
