@@ -62,7 +62,7 @@ export default function RenewalsPage() {
   const getBadgeVariant = (status: 'Pending' | 'Approved' | 'Rejected') => {
     switch (status) {
       case 'Approved':
-        return 'default'; // primary color (green)
+        return 'default'; // In dark mode, this will be the primary color
       case 'Rejected':
         return 'destructive';
       case 'Pending':
@@ -116,7 +116,7 @@ export default function RenewalsPage() {
                         <TableCell className="text-right space-x-2">
                            {app.status === 'Pending' && (
                              <>
-                               <Button size="sm" onClick={() => handleApprove(app.id)} className="bg-green-600 hover:bg-green-700">Approve</Button>
+                               <Button size="sm" variant="secondary" onClick={() => handleApprove(app.id)} className="bg-green-600/20 text-green-400 hover:bg-green-600/30">Approve</Button>
                                <Button variant="destructive" size="sm" onClick={() => handleReject(app.id)}>Reject</Button>
                              </>
                            )}

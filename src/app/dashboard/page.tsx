@@ -16,7 +16,7 @@ export default function DashboardPage() {
   const members = [];
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 py-6">
       <div className="grid gap-4 md:grid-cols-3">
         {summaryStats.map((stat, index) => (
           <Card key={index} className="shadow-sm hover:shadow-md transition-shadow">
