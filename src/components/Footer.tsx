@@ -68,7 +68,7 @@ export default function Footer() {
            <div>
             <h4 className="font-semibold mb-3 text-gray-200">Resources</h4>
             <ul className="space-y-2 text-sm">
-              <li><Link href="#" className="hover:text-white">About Us</Link></li>
+              <li><Link href="/about" className="hover:text-white">About Us</Link></li>
               <li><Link href="/login" className="hover:text-white">Login</Link></li>
               <li><Link href="/faq" className="hover:text-white">FAQ</Link></li>
                <li><Link href="#" className="hover:text-white">Terms of Service</Link></li>
