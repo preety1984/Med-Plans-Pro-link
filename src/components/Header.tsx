@@ -17,6 +17,7 @@ import { useAuth } from '@/context/AuthContext';
 
 const navLinks = [
   { href: '/plans', label: 'Plans' },
+  { href: '/about', label: 'About Us' },
   { href: '/health-renewal', label: 'Renew' },
   { href: '/contact', label: 'Contact Us' },
 ];
