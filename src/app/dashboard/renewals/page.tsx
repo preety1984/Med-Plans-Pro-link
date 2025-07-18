@@ -1,35 +1,50 @@
 
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/context/AuthContext';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Search, Filter } from 'lucide-react';
 
 export default function RenewalsPage() {
   const { renewalApplications, updateRenewalStatus, isLoading: isAuthLoading } = useAuth();
   const [isLoading, setIsLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState('All');
   const { toast } = useToast();
 
   useEffect(() => {
-    // We use a local loading state to handle the initial render effect
-    // and avoid flashes of "Loading..." if data is already available in the context.
     if (!isAuthLoading) {
       setIsLoading(false);
     }
   }, [isAuthLoading]);
 
+  const filteredApplications = useMemo(() => {
+    return renewalApplications.filter(app => {
+      const matchesSearch = searchTerm === '' ||
+        app.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        app.policyId.toLowerCase().includes(searchTerm.toLowerCase());
+      
+      const matchesStatus = statusFilter === 'All' || app.status === statusFilter;
+
+      return matchesSearch && matchesStatus;
+    });
+  }, [renewalApplications, searchTerm, statusFilter]);
+
   const handleApprove = (id: string) => {
     updateRenewalStatus(id, 'Approved');
-    toast({ title: 'Success', description: `Application ${id} has been approved.` });
+    toast({ title: 'Success', description: `Application has been approved.` });
   };
 
   const handleReject = (id: string) => {
     updateRenewalStatus(id, 'Rejected');
-    toast({ title: 'Success', description: `Application ${id} has been rejected.` });
+    toast({ title: 'Success', description: `Application has been rejected.` });
   };
 
   const getBadgeVariant = (status: 'Pending' | 'Approved' | 'Rejected') => {
@@ -54,6 +69,31 @@ export default function RenewalsPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
+          <div className="flex flex-col sm:flex-row items-center gap-4 mb-6">
+            <div className="relative w-full sm:max-w-sm">
+              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Search by name or policy ID..."
+                className="pl-8"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+            <div className="flex items-center gap-2 ml-auto">
+              <Filter className="h-4 w-4 text-muted-foreground" />
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger className="w-[180px]">
+                  <SelectValue placeholder="Filter by status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="All">All Statuses</SelectItem>
+                  <SelectItem value="Pending">Pending</SelectItem>
+                  <SelectItem value="Approved">Approved</SelectItem>
+                  <SelectItem value="Rejected">Rejected</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
           {isLoading ? (
             <div className="text-center p-8">
               <p>Loading applications...</p>
@@ -72,8 +112,8 @@ export default function RenewalsPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {renewalApplications.length > 0 ? (
-                    renewalApplications.map((app) => (
+                  {filteredApplications.length > 0 ? (
+                    filteredApplications.map((app) => (
                       <TableRow key={app.id}>
                         <TableCell className="font-medium">{app.policyId}</TableCell>
                         <TableCell>{app.fullName}</TableCell>

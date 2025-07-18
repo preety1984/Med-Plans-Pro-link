@@ -2,7 +2,6 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { useEffect } from 'react';
 import Link from 'next/link';
 import {
   SidebarProvider,
@@ -28,6 +27,7 @@ import {
   FileBadge,
   CreditCard,
   Receipt,
+  Users,
 } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
