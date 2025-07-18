@@ -17,9 +17,9 @@ import { useAuth } from '@/context/AuthContext';
 
 const initialNavLinks = [
   { href: '/plans', label: 'Plans' },
-  { href: '/about', label: 'About Us' },
   { href: '/health-renewal', label: 'Renew' },
   { href: '/claim-initiation', label: 'Submit a Claim' },
+  { href: '/about', label: 'About Us' },
   { href: '/contact', label: 'Contact Us' },
 ];
 
