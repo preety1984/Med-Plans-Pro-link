@@ -38,7 +38,6 @@ const sidebarNavItems = [
   { href: '/dashboard/renewals', label: 'Renewals', icon: FileBadge },
   { href: '/dashboard/claims', label: 'Claims', icon: FileText },
   { href: '/dashboard/billing', label: 'Billing', icon: CreditCard },
-  { href: '/dashboard/payments', label: 'Payments', icon: Receipt },
   { href: '/dashboard/cash-book', label: 'Cash Book', icon: BookOpenCheck },
   { href: '/dashboard/reports', label: 'Reports', icon: BarChart3 },
 ];
