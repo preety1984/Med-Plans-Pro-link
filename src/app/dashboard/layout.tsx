@@ -26,6 +26,9 @@ import {
   Settings,
   Bell,
   FileBadge,
+  Hospital,
+  CreditCard,
+  Receipt,
 } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
@@ -34,8 +37,11 @@ import { useToast } from '@/hooks/use-toast';
 const sidebarNavItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/dashboard/renewals', label: 'Renewals', icon: FileBadge },
-  { href: '/dashboard/cash-book', label: 'Cash Book', icon: BookOpenCheck },
   { href: '/dashboard/claims', label: 'Claims', icon: FileText },
+  { href: '/dashboard/providers', label: 'Providers', icon: Hospital },
+  { href: '/dashboard/billing', label: 'Billing', icon: CreditCard },
+  { href: '/dashboard/payments', label: 'Payments', icon: Receipt },
+  { href: '/dashboard/cash-book', label: 'Cash Book', icon: BookOpenCheck },
   { href: '/dashboard/reports', label: 'Reports', icon: BarChart3 },
 ];
 
