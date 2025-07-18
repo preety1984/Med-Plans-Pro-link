@@ -23,6 +23,9 @@ import { useToast } from "@/hooks/use-toast";
 import { Textarea } from "@/components/ui/textarea";
 import Link from "next/link";
 import { HelpCircle, UploadCloud, Hourglass, CheckCircle, FilePlus } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+
 
 const claimFormSchema = z.object({
   claimType: z.string({ required_error: "Please select a claim type." }),
@@ -31,7 +34,7 @@ const claimFormSchema = z.object({
   dateOfService: z.string().regex(/^\d{2}\/\d{2}\/\d{4}$/, "Date must be in DD/MM/YYYY format."),
   diagnosis: z.string().min(5, "Please provide a brief diagnosis or reason for the claim."),
   totalAmount: z.coerce.number().min(0, "Amount must be a positive number."),
-  receiptImage: z.any().optional(), // File upload validation is complex with Zod alone
+  receiptImage: z.any().optional(),
 });
 
 type ClaimFormValues = z.infer<typeof claimFormSchema>;
@@ -40,9 +43,48 @@ const topNavLinks = [
     { href: "/claim-initiation", text: "Claim Initiation", icon: FilePlus },
     { href: "#receipt-upload", text: "Claim Upload", icon: UploadCloud },
     { href: "/faq", text: "Claim Process", icon: Hourglass },
-    { href: "#", text: "Claim Status", icon: CheckCircle },
+    { href: "#claim-status-table", text: "Claim Status", icon: CheckCircle },
     { href: "/contact", text: "Claim Helpdesk", icon: HelpCircle },
 ];
+
+const mockClaims = [
+  {
+    claimNumber: "CLM789012",
+    status: "Approved" as const,
+    amount: "Rs 12,500",
+    date: "2024-05-20",
+    policyHolder: "John Doe",
+    phoneNumber: "555-123-4567",
+    email: "john.doe@example.com",
+  },
+  {
+    claimNumber: "CLM345678",
+    status: "Pending" as const,
+    amount: "Rs 7,800",
+    date: "2024-06-02",
+    policyHolder: "Jane Smith",
+    phoneNumber: "555-987-6543",
+    email: "jane.smith@example.com",
+  },
+  {
+    claimNumber: "CLM901234",
+    status: "Rejected" as const,
+    amount: "Rs 21,000",
+    date: "2024-05-15",
+    policyHolder: "Chris Lee",
+    phoneNumber: "555-555-1212",
+    email: "chris.lee@example.com",
+  },
+];
+
+const getStatusBadgeVariant = (status: 'Approved' | 'Pending' | 'Rejected') => {
+  switch (status) {
+    case 'Approved': return 'default';
+    case 'Rejected': return 'destructive';
+    case 'Pending': default: return 'secondary';
+  }
+};
+
 
 export default function ClaimInitiationPage() {
   const { toast } = useToast();
@@ -65,7 +107,6 @@ export default function ClaimInitiationPage() {
     setIsSubmitting(true);
     console.log("Simulating claim submission:", values);
 
-    // Simulate submission
     await new Promise(resolve => setTimeout(resolve, 1500));
 
     toast({
@@ -83,7 +124,6 @@ export default function ClaimInitiationPage() {
     const file = event.target.files?.[0];
     if (file) {
       setFileName(file.name);
-      // Handle file in form state if needed
       form.setValue('receiptImage', file);
     } else {
       setFileName("");
@@ -101,7 +141,6 @@ export default function ClaimInitiationPage() {
         </div>
 
         <div className="flex flex-col items-center gap-8">
-            {/* Top Navigation Bar */}
             <nav className="w-full max-w-5xl bg-[#0c1a2b] p-2 rounded-lg shadow-lg">
                 <div className="flex items-center justify-around flex-wrap">
                     {topNavLinks.map((link) => (
@@ -118,8 +157,7 @@ export default function ClaimInitiationPage() {
                 </div>
             </nav>
             
-            {/* Main Content: Claim Form */}
-            <main id="claim-form" className="w-full max-w-5xl">
+            <main id="claim-form" className="w-full max-w-5xl space-y-8">
                 <Card className="bg-gray-900 border-gray-700 text-white">
                     <CardHeader>
                         <CardTitle className="text-2xl">Submit a New Claim</CardTitle>
@@ -211,9 +249,53 @@ export default function ClaimInitiationPage() {
                         </Form>
                     </CardContent>
                 </Card>
+
+                 {/* Claim Status Table */}
+                <Card id="claim-status-table" className="bg-gray-900 border-gray-700 text-white">
+                  <CardHeader>
+                    <CardTitle className="text-2xl">Claim Status</CardTitle>
+                    <CardDescription className="text-gray-400">
+                      Track the status of your submitted claims.
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="overflow-x-auto">
+                        <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Claim Number</TableHead>
+                                <TableHead>Status</TableHead>
+                                <TableHead>Amount</TableHead>
+                                <TableHead>Date</TableHead>
+                                <TableHead>Policy Holder</TableHead>
+                                <TableHead>Phone Number</TableHead>
+                                <TableHead>Email</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {mockClaims.map((claim) => (
+                            <TableRow key={claim.claimNumber}>
+                                <TableCell className="font-medium">{claim.claimNumber}</TableCell>
+                                <TableCell>
+                                <Badge variant={getStatusBadgeVariant(claim.status)}>{claim.status}</Badge>
+                                </TableCell>
+                                <TableCell>{claim.amount}</TableCell>
+                                <TableCell>{claim.date}</TableCell>
+                                <TableCell>{claim.policyHolder}</TableCell>
+                                <TableCell>{claim.phoneNumber}</TableCell>
+                                <TableCell>{claim.email}</TableCell>
+                            </TableRow>
+                            ))}
+                        </TableBody>
+                        </Table>
+                    </div>
+                  </CardContent>
+                </Card>
             </main>
         </div>
       </div>
     </div>
   );
 }
+
+    
