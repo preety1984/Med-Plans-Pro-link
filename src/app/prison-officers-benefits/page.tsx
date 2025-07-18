@@ -76,7 +76,7 @@ export default function PrisonOfficersBenefitsPage() {
       <div className="container mx-auto px-4">
         <header className="text-center mb-10">
           <h1 className="text-4xl font-bold text-primary mb-2">PRISON OFFICERS HEALTH INSURANCE</h1>
-          <p className="text-2xl font-semibold text-gray-300">TABLE OF BENEFITS 2025/2026</p>
+          <p className="text-2xl font-semibold text-gray-300">TABLE OF BENEFITS 2025-2026</p>
         </header>
 
         <Card className="mb-8 bg-gray-900 border-gray-700">

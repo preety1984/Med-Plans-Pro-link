@@ -62,7 +62,7 @@ export default function EducatorsBenefitsPage() {
     <div className="bg-black text-white min-h-[calc(100vh-var(--header-height)-var(--footer-height))] py-12" style={{'--header-height': '56px', '--footer-height': '180px'} as React.CSSProperties}>
       <div className="container mx-auto px-4">
         <header className="text-center mb-10">
-          <h1 className="text-4xl font-bold text-primary mb-2">TABLE OF BENEFITS 2024-2025</h1>
+          <h1 className="text-4xl font-bold text-primary mb-2">TABLE OF BENEFITS 2025-2026</h1>
           <p className="text-2xl font-semibold text-gray-300">EDUCATORS MEMBERSHIP</p>
         </header>
 
