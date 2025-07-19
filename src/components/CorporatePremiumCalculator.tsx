@@ -80,6 +80,8 @@ export default function CorporatePremiumCalculator() {
       setTotalMonthly(total);
   };
 
+  const totalEmployees = plans.reduce((acc, plan) => acc + plan.numberOfEmployees, 0);
+
   return (
     <Card className="bg-gray-900 border-gray-700 text-white shadow-2xl w-full">
       <CardHeader className="text-center">
@@ -182,12 +184,16 @@ export default function CorporatePremiumCalculator() {
                 <h3 className="text-xl font-bold text-center text-primary mb-4">Total Estimated Cost</h3>
                 <ul className="space-y-2 text-lg text-gray-200">
                     <li className="flex justify-between">
-                    <span>Total Monthly Premium:</span>
-                    <span className="font-bold text-accent">Rs {totalMonthly.toLocaleString()}</span>
+                        <span>Total Number of Employees:</span>
+                        <span className="font-bold text-accent">{totalEmployees.toLocaleString()}</span>
                     </li>
                     <li className="flex justify-between">
-                    <span>Total Annual Premium:</span>
-                    <span className="font-bold text-accent">Rs {(totalMonthly * 12).toLocaleString()}</span>
+                        <span>Total Monthly Premium:</span>
+                        <span className="font-bold text-accent">Rs {totalMonthly.toLocaleString()}</span>
+                    </li>
+                    <li className="flex justify-between">
+                        <span>Total Annual Premium:</span>
+                        <span className="font-bold text-accent">Rs {(totalMonthly * 12).toLocaleString()}</span>
                     </li>
                 </ul>
             </div>
