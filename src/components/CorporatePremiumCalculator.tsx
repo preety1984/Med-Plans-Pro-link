@@ -1,12 +1,12 @@
 
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useId } from 'react';
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Plus, Calculator } from 'lucide-react';
+import { Plus, X, Calculator } from 'lucide-react';
 
 const PREMIUMS = {
   inpatient: 513,
@@ -21,55 +21,59 @@ const PREMIUMS = {
   }
 };
 
-type Employee = {
-  id: number;
-  outpatientOption: keyof typeof PREMIUMS.outpatient;
-  catastropheOption: keyof typeof PREMIUMS.catastrophe;
+type OutpatientOption = keyof typeof PREMIUMS.outpatient;
+type CatastropheOption = keyof typeof PREMIUMS.catastrophe;
+
+type PlanConfiguration = {
+  id: string;
+  outpatientOption: OutpatientOption;
+  catastropheOption: CatastropheOption;
+  monthlyPremium: number;
 };
 
 export default function CorporatePremiumCalculator() {
-  const [employees, setEmployees] = useState<Employee[]>([
-    { id: 1, outpatientOption: 'Option 1', catastropheOption: 'Level 1' },
-  ]);
-  const [totalMonthly, setTotalMonthly] = useState<number | null>(null);
-  const [totalAnnual, setTotalAnnual] = useState<number | null>(null);
+  const [plans, setPlans] = useState<PlanConfiguration[]>([]);
+  const [totalMonthly, setTotalMonthly] = useState(0);
 
-  const calculateMonthlyPremium = (employee: Employee) => {
-    return PREMIUMS.inpatient + PREMIUMS.outpatient[employee.outpatientOption] + PREMIUMS.catastrophe[employee.catastropheOption];
+  const calculateMonthlyPremium = (outpatient: OutpatientOption, catastrophe: CatastropheOption) => {
+    return PREMIUMS.inpatient + PREMIUMS.outpatient[outpatient] + PREMIUMS.catastrophe[catastrophe];
+  };
+  
+  const addPlan = () => {
+    const defaultOutpatient: OutpatientOption = 'Option 1';
+    const defaultCatastrophe: CatastropheOption = 'Level 1';
+    const newPlan: PlanConfiguration = {
+      id: `plan-${Date.now()}`,
+      outpatientOption: defaultOutpatient,
+      catastropheOption: defaultCatastrophe,
+      monthlyPremium: calculateMonthlyPremium(defaultOutpatient, defaultCatastrophe),
+    };
+    setPlans(prev => [...prev, newPlan]);
   };
 
-  const handleCalculateClick = () => {
-    const newTotalMonthly = employees.reduce((acc, emp) => acc + calculateMonthlyPremium(emp), 0);
-    setTotalMonthly(newTotalMonthly);
-    setTotalAnnual(newTotalMonthly * 12);
+  const removePlan = (id: string) => {
+    setPlans(prev => prev.filter(plan => plan.id !== id));
   };
 
-  const addEmployee = () => {
-    setEmployees(prev => [...prev, {
-      id: prev.length + 1,
-      outpatientOption: 'Option 1',
-      catastropheOption: 'Level 1'
-    }]);
-    // Reset totals when a new employee is added to force recalculation
-    setTotalMonthly(null);
-    setTotalAnnual(null);
-  };
-
-  const handleOptionChange = (id: number, type: 'outpatient' | 'catastrophe', value: string) => {
-    setEmployees(prev => prev.map(emp => {
-      if (emp.id === id) {
+  const handleOptionChange = (id: string, type: 'outpatient' | 'catastrophe', value: string) => {
+    setPlans(prev => prev.map(plan => {
+      if (plan.id === id) {
+        const updatedPlan = { ...plan };
         if (type === 'outpatient') {
-          return { ...emp, outpatientOption: value as keyof typeof PREMIUMS.outpatient };
+          updatedPlan.outpatientOption = value as OutpatientOption;
+        } else {
+          updatedPlan.catastropheOption = value as CatastropheOption;
         }
-        if (type === 'catastrophe') {
-          return { ...emp, catastropheOption: value as keyof typeof PREMIUMS.catastrophe };
-        }
+        updatedPlan.monthlyPremium = calculateMonthlyPremium(updatedPlan.outpatientOption, updatedPlan.catastropheOption);
+        return updatedPlan;
       }
-      return emp;
+      return plan;
     }));
-    // Reset totals when options change to force recalculation
-    setTotalMonthly(null);
-    setTotalAnnual(null);
+  };
+  
+  const calculateTotal = () => {
+      const total = plans.reduce((acc, plan) => acc + plan.monthlyPremium, 0);
+      setTotalMonthly(total);
   };
 
   return (
@@ -82,66 +86,78 @@ export default function CorporatePremiumCalculator() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="text-gray-300">Employee</TableHead>
                 <TableHead className="text-gray-300">Outpatient Option</TableHead>
                 <TableHead className="text-gray-300">Catastrophic Cover</TableHead>
                 <TableHead className="text-right text-gray-300">Monthly Premium (Rs)</TableHead>
+                <TableHead className="text-right text-gray-300">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {employees.map(employee => (
-                <TableRow key={employee.id} className="border-gray-700">
-                  <TableCell className="font-medium text-gray-300">Employee {employee.id}</TableCell>
+              {plans.map(plan => (
+                <TableRow key={plan.id} className="border-gray-700">
                   <TableCell>
                     <Select
-                      value={employee.outpatientOption}
-                      onValueChange={(value) => handleOptionChange(employee.id, 'outpatient', value)}
+                      value={plan.outpatientOption}
+                      onValueChange={(value) => handleOptionChange(plan.id, 'outpatient', value)}
                     >
                       <SelectTrigger className="bg-gray-800 border-gray-600 w-[200px]">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent className="bg-gray-800 text-white border-gray-600">
                         {Object.keys(PREMIUMS.outpatient).map(opt => (
-                           <SelectItem key={opt} value={opt}>{`${opt} (Rs ${PREMIUMS.outpatient[opt as keyof typeof PREMIUMS.outpatient]})`}</SelectItem>
+                           <SelectItem key={opt} value={opt}>{`${opt} (Rs ${PREMIUMS.outpatient[opt as OutpatientOption]})`}</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
                   </TableCell>
                   <TableCell>
                     <Select
-                      value={employee.catastropheOption}
-                      onValueChange={(value) => handleOptionChange(employee.id, 'catastrophe', value)}
+                      value={plan.catastropheOption}
+                      onValueChange={(value) => handleOptionChange(plan.id, 'catastrophe', value)}
                     >
                       <SelectTrigger className="bg-gray-800 border-gray-600 w-[200px]">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent className="bg-gray-800 text-white border-gray-600">
                          {Object.keys(PREMIUMS.catastrophe).map(level => (
-                           <SelectItem key={level} value={level}>{`${level} (Rs ${PREMIUMS.catastrophe[level as keyof typeof PREMIUMS.catastrophe]})`}</SelectItem>
+                           <SelectItem key={level} value={level}>{`${level} (Rs ${PREMIUMS.catastrophe[level as CatastropheOption]})`}</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
                   </TableCell>
-                  <TableCell className="text-right font-mono text-gray-300">{calculateMonthlyPremium(employee).toLocaleString()}</TableCell>
+                  <TableCell className="text-right font-mono text-gray-300">{plan.monthlyPremium.toLocaleString()}</TableCell>
+                  <TableCell className="text-right">
+                    <Button variant="destructive" size="icon" onClick={() => removePlan(plan.id)}>
+                        <X className="h-4 w-4" />
+                        <span className="sr-only">Remove Plan</span>
+                    </Button>
+                  </TableCell>
                 </TableRow>
               ))}
+               {plans.length === 0 && (
+                <TableRow>
+                    <TableCell colSpan={4} className="text-center text-gray-500 py-8">
+                        Click "Add Plan" to start building a quote.
+                    </TableCell>
+                </TableRow>
+              )}
             </TableBody>
           </Table>
         </div>
 
         <div className="flex justify-center mt-6">
-          <Button onClick={addEmployee}>
-            <Plus className="mr-2 h-4 w-4" /> Add Employee
+          <Button onClick={addPlan}>
+            <Plus className="mr-2 h-4 w-4" /> Add Plan
           </Button>
         </div>
         
         <div className="flex justify-center mt-6">
-            <Button onClick={handleCalculateClick} size="lg">
+            <Button onClick={calculateTotal} size="lg" disabled={plans.length === 0}>
                 <Calculator className="mr-2 h-5 w-5" /> Calculate Total Premium
             </Button>
         </div>
 
-        {totalMonthly !== null && totalAnnual !== null && (
+        {totalMonthly > 0 && (
             <div className="mt-8 pt-6 border-t border-gray-700 bg-gray-800/50 p-6 rounded-lg">
                 <h3 className="text-xl font-bold text-center text-primary mb-4">Total Estimated Cost</h3>
                 <ul className="space-y-2 text-lg text-gray-200">
@@ -151,7 +167,7 @@ export default function CorporatePremiumCalculator() {
                     </li>
                     <li className="flex justify-between">
                     <span>Total Annual Premium:</span>
-                    <span className="font-bold text-accent">Rs {totalAnnual.toLocaleString()}</span>
+                    <span className="font-bold text-accent">Rs {(totalMonthly * 12).toLocaleString()}</span>
                     </li>
                 </ul>
             </div>
