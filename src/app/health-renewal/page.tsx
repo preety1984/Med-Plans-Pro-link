@@ -24,9 +24,11 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { plans } from '@/lib/plansData';
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Plus, X, Calculator } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { Label } from "@/components/ui/label";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+
 
 // Corrected imports from specific schema files
 import { prisonOfficerPlanOptionValues, prisonOfficerCatastropheCoverValues } from "@/schemas/prisonOfficersPremiumCalculatorSchema";
@@ -148,6 +150,32 @@ const PREMIUMS_FIREFIGHTER_FAMILY: Record<typeof firefighterFamilyCategoryValues
   "Family + 5 Dependents": { option1: 3900, option2: 5550 },
 };
 
+// Corporate Premiums
+const PREMIUMS_CORPORATE = {
+  inpatient: 513,
+  outpatient: {
+    "Option 1": 638,
+    "Option 2": 819,
+  },
+  catastrophe: {
+    "Level 1": 400,
+    "Level 2": 575,
+    "Level 3": 675,
+  }
+};
+
+type CorporateOutpatientOption = keyof typeof PREMIUMS_CORPORATE.outpatient;
+type CorporateCatastropheOption = keyof typeof PREMIUMS_CORPORATE.catastrophe;
+
+type CorporatePlanConfiguration = {
+  id: string;
+  outpatientOption: CorporateOutpatientOption;
+  catastropheOption: CorporateCatastropheOption;
+  monthlyPremium: number;
+  numberOfEmployees: number;
+};
+
+
 // --- Plan IDs for easier checking ---
 const INDIVIDUAL_PLAN_ID = "individual-medical-health-insurance";
 const FAMILY_PLAN_ID = "family-floater-health-insurance";
@@ -166,6 +194,12 @@ export default function HealthRenewalPage() {
   const [calculatedEducatorTotal, setCalculatedEducatorTotal] = useState(0);
   const [calculatedFirefighterIndividualTotal, setCalculatedFirefighterIndividualTotal] = useState(0);
   const [calculatedFirefighterFamilyTotal, setCalculatedFirefighterFamilyTotal] = useState(0);
+  
+  // State for Corporate Calculator
+  const [corporatePlans, setCorporatePlans] = useState<CorporatePlanConfiguration[]>([]);
+  const [totalCorporateMonthly, setTotalCorporateMonthly] = useState(0);
+  const [showCorporateSummary, setShowCorporateSummary] = useState(false);
+
 
   const form = useForm<HealthRenewalPageValues>({
     resolver: zodResolver(healthRenewalPageSchema),
@@ -224,6 +258,57 @@ export default function HealthRenewalPage() {
   const firefighterFamilyCategory = form.watch("firefighterFamilyCategory");
   const firefighterFamilyPackage = form.watch("firefighterFamilyPackage");
 
+    // Corporate Calculator Handlers
+    const calculateCorporateMonthlyPremium = (outpatient: CorporateOutpatientOption, catastrophe: CorporateCatastropheOption) => {
+        return PREMIUMS_CORPORATE.inpatient + PREMIUMS_CORPORATE.outpatient[outpatient] + PREMIUMS_CORPORATE.catastrophe[catastrophe];
+    };
+    
+    const addCorporatePlan = () => {
+        const defaultOutpatient: CorporateOutpatientOption = 'Option 1';
+        const defaultCatastrophe: CorporateCatastropheOption = 'Level 1';
+        const newPlan: CorporatePlanConfiguration = {
+            id: `plan-${Date.now()}`,
+            outpatientOption: defaultOutpatient,
+            catastropheOption: defaultCatastrophe,
+            monthlyPremium: calculateCorporateMonthlyPremium(defaultOutpatient, defaultCatastrophe),
+            numberOfEmployees: 1,
+        };
+        setCorporatePlans(prev => [...prev, newPlan]);
+        setShowCorporateSummary(false);
+    };
+
+    const removeCorporatePlan = (id: string) => {
+        setCorporatePlans(prev => prev.filter(plan => plan.id !== id));
+        setShowCorporateSummary(false);
+    };
+
+    const handleCorporateOptionChange = (id: string, type: 'outpatient' | 'catastrophe' | 'employees', value: string | number) => {
+        setCorporatePlans(prev => prev.map(plan => {
+            if (plan.id === id) {
+                const updatedPlan = { ...plan };
+                if (type === 'outpatient') {
+                    updatedPlan.outpatientOption = value as CorporateOutpatientOption;
+                } else if (type === 'catastrophe') {
+                    updatedPlan.catastropheOption = value as CorporateCatastropheOption;
+                } else if (type === 'employees') {
+                    updatedPlan.numberOfEmployees = Number(value);
+                }
+                updatedPlan.monthlyPremium = calculateCorporateMonthlyPremium(updatedPlan.outpatientOption, updatedPlan.catastropheOption);
+                return updatedPlan;
+            }
+            return plan;
+        }));
+        setShowCorporateSummary(false);
+    };
+    
+    const calculateCorporateTotal = () => {
+        const total = corporatePlans.reduce((acc, plan) => acc + (plan.monthlyPremium * plan.numberOfEmployees), 0);
+        setTotalCorporateMonthly(total);
+        setShowCorporateSummary(true);
+    };
+
+    const totalCorporateEmployees = corporatePlans.reduce((acc, plan) => acc + plan.numberOfEmployees, 0);
+
   // Effect to derive premiumSummaryType from planSelection
   useEffect(() => {
     if (planSelection === INDIVIDUAL_PLAN_ID) {
@@ -245,8 +330,6 @@ export default function HealthRenewalPage() {
 
   // Effect to manage detailed premium options & calculations
   useEffect(() => {
-    // This effect now handles calculations for ALL plans based on the derived summary type.
-    // It's a good practice to ensure only one plan's calculation runs at a time.
     let currentTotal = 0;
 
     switch (selectedPremiumSummaryType) {
@@ -327,13 +410,16 @@ export default function HealthRenewalPage() {
             break;
 
         default:
-            // Reset all totals if no plan is selected or it's a plan without a calculator
+            // Reset all totals if no plan is selected
             setCalculatedIndividualTotal(0);
             setCalculatedFamilyTotal(0);
             setCalculatedPrisonOfficerTotal(0);
             setCalculatedEducatorTotal(0);
             setCalculatedFirefighterIndividualTotal(0);
             setCalculatedFirefighterFamilyTotal(0);
+            setCorporatePlans([]);
+            setTotalCorporateMonthly(0);
+            setShowCorporateSummary(false);
             break;
     }
   }, [
@@ -504,16 +590,121 @@ export default function HealthRenewalPage() {
                     </Card>
                 )}
 
-                {/* --- Corporate Plan Message --- */}
+                {/* --- Corporate Plan Calculator --- */}
                 {selectedPremiumSummaryType === "corporate" && (
                     <Card className="bg-gray-800 border-gray-700 mt-4">
-                        <CardHeader>
-                            <CardTitle className="text-xl text-primary">Corporate Health Insurance</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <p className="text-gray-400">
-                                Corporate plans are customized based on company size and needs. Please contact us directly for a personalized quote.
-                            </p>
+                        <CardHeader><CardTitle className="text-xl text-primary">Corporate Health Insurance Premium Calculator</CardTitle></CardHeader>
+                        <CardContent className="space-y-4">
+                            <div className="overflow-x-auto">
+                                <Table>
+                                    <TableHeader>
+                                    <TableRow>
+                                        <TableHead className="text-gray-300">Outpatient Option</TableHead>
+                                        <TableHead className="text-gray-300">Catastrophic Cover</TableHead>
+                                        <TableHead className="text-gray-300">Employees</TableHead>
+                                        <TableHead className="text-right text-gray-300">Monthly Premium (Rs)</TableHead>
+                                        <TableHead className="text-right text-gray-300">Actions</TableHead>
+                                    </TableRow>
+                                    </TableHeader>
+                                    <TableBody>
+                                    {corporatePlans.map(plan => (
+                                        <TableRow key={plan.id} className="border-gray-700">
+                                        <TableCell>
+                                            <Select
+                                                value={plan.outpatientOption}
+                                                onValueChange={(value) => handleCorporateOptionChange(plan.id, 'outpatient', value)}
+                                            >
+                                            <SelectTrigger className="bg-gray-800 border-gray-600 w-[150px] sm:w-[200px]">
+                                                <SelectValue />
+                                            </SelectTrigger>
+                                            <SelectContent className="bg-gray-800 text-white border-gray-600">
+                                                {Object.keys(PREMIUMS_CORPORATE.outpatient).map(opt => (
+                                                <SelectItem key={opt} value={opt}>{`${opt} (Rs ${PREMIUMS_CORPORATE.outpatient[opt as CorporateOutpatientOption]})`}</SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                            </Select>
+                                        </TableCell>
+                                        <TableCell>
+                                            <Select
+                                            value={plan.catastropheOption}
+                                            onValueChange={(value) => handleCorporateOptionChange(plan.id, 'catastrophe', value)}
+                                            >
+                                            <SelectTrigger className="bg-gray-800 border-gray-600 w-[150px] sm:w-[200px]">
+                                                <SelectValue />
+                                            </SelectTrigger>
+                                            <SelectContent className="bg-gray-800 text-white border-gray-600">
+                                                {Object.keys(PREMIUMS_CORPORATE.catastrophe).map(level => (
+                                                <SelectItem key={level} value={level}>{`${level} (Rs ${PREMIUMS_CORPORATE.catastrophe[level as CorporateCatastropheOption]})`}</SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                            </Select>
+                                        </TableCell>
+                                        <TableCell>
+                                            <Select
+                                                value={String(plan.numberOfEmployees)}
+                                                onValueChange={(value) => handleCorporateOptionChange(plan.id, 'employees', Number(value))}
+                                                >
+                                                <SelectTrigger className="bg-gray-800 border-gray-600 w-[100px]">
+                                                    <SelectValue />
+                                                </SelectTrigger>
+                                                <SelectContent className="bg-gray-800 text-white border-gray-600 max-h-[20rem]">
+                                                    {Array.from({ length: 1001 }, (_, i) => (
+                                                    <SelectItem key={i} value={String(i)}>{i}</SelectItem>
+                                                    ))}
+                                                </SelectContent>
+                                            </Select>
+                                        </TableCell>
+                                        <TableCell className="text-right font-mono text-gray-300">{(plan.monthlyPremium * plan.numberOfEmployees).toLocaleString()}</TableCell>
+                                        <TableCell className="text-right">
+                                            <Button variant="destructive" size="icon" onClick={() => removeCorporatePlan(plan.id)}>
+                                                <X className="h-4 w-4" />
+                                                <span className="sr-only">Remove Plan</span>
+                                            </Button>
+                                        </TableCell>
+                                        </TableRow>
+                                    ))}
+                                    {corporatePlans.length === 0 && (
+                                        <TableRow>
+                                            <TableCell colSpan={5} className="text-center text-gray-500 py-8">
+                                                Click "Add Plan" to start building a quote.
+                                            </TableCell>
+                                        </TableRow>
+                                    )}
+                                    </TableBody>
+                                </Table>
+                            </div>
+
+                            <div className="flex justify-center mt-6">
+                            <Button type="button" onClick={addCorporatePlan}>
+                                <Plus className="mr-2 h-4 w-4" /> Add Plan
+                            </Button>
+                            </div>
+                            
+                            <div className="flex justify-center mt-6">
+                                <Button type="button" onClick={calculateCorporateTotal} size="lg" disabled={corporatePlans.length === 0}>
+                                    <Calculator className="mr-2 h-5 w-5" /> Calculate Total Premium
+                                </Button>
+                            </div>
+
+                            {showCorporateSummary && totalCorporateMonthly > 0 && (
+                                <div className="mt-8 pt-6 border-t border-gray-700 bg-gray-800/50 p-6 rounded-lg">
+                                    <h3 className="text-xl font-bold text-center text-primary mb-4">Total Estimated Cost</h3>
+                                    <ul className="space-y-2 text-lg text-gray-200">
+                                        <li className="flex justify-between">
+                                            <span>Total Number of Employees:</span>
+                                            <span className="font-bold text-accent">{totalCorporateEmployees.toLocaleString()}</span>
+                                        </li>
+                                        <li className="flex justify-between">
+                                            <span>Total Monthly Premium:</span>
+                                            <span className="font-bold text-accent">Rs {totalCorporateMonthly.toLocaleString()}</span>
+                                        </li>
+                                        <li className="flex justify-between">
+                                            <span>Total Annual Premium:</span>
+                                            <span className="font-bold text-accent">Rs {(totalCorporateMonthly * 12).toLocaleString()}</span>
+                                        </li>
+                                    </ul>
+                                </div>
+                            )}
                         </CardContent>
                     </Card>
                 )}
