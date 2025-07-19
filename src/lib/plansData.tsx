@@ -78,7 +78,7 @@ export const plans: Plan[] = [
         'Wellness programs and health check-ups.',
     ],
     icon: OfficeBuildingEmojiIcon,
-    learnMoreLink: '/renew/corporate-health-insurance' // Assuming generic renewal, or could be specific page
+    learnMoreLink: '/corporate-benefits'
   },
   {
     id: 'educators-health-insurance',
