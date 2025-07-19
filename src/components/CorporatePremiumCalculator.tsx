@@ -1,12 +1,12 @@
 
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Plus } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Plus, Calculator } from 'lucide-react';
 
 const PREMIUMS = {
   inpatient: 513,
@@ -31,18 +31,18 @@ export default function CorporatePremiumCalculator() {
   const [employees, setEmployees] = useState<Employee[]>([
     { id: 1, outpatientOption: 'Option 1', catastropheOption: 'Level 1' },
   ]);
-  const [totalMonthly, setTotalMonthly] = useState(0);
-  const [totalAnnual, setTotalAnnual] = useState(0);
+  const [totalMonthly, setTotalMonthly] = useState<number | null>(null);
+  const [totalAnnual, setTotalAnnual] = useState<number | null>(null);
 
   const calculateMonthlyPremium = (employee: Employee) => {
     return PREMIUMS.inpatient + PREMIUMS.outpatient[employee.outpatientOption] + PREMIUMS.catastrophe[employee.catastropheOption];
   };
 
-  useEffect(() => {
+  const handleCalculateClick = () => {
     const newTotalMonthly = employees.reduce((acc, emp) => acc + calculateMonthlyPremium(emp), 0);
     setTotalMonthly(newTotalMonthly);
     setTotalAnnual(newTotalMonthly * 12);
-  }, [employees]);
+  };
 
   const addEmployee = () => {
     setEmployees(prev => [...prev, {
@@ -50,6 +50,9 @@ export default function CorporatePremiumCalculator() {
       outpatientOption: 'Option 1',
       catastropheOption: 'Level 1'
     }]);
+    // Reset totals when a new employee is added to force recalculation
+    setTotalMonthly(null);
+    setTotalAnnual(null);
   };
 
   const handleOptionChange = (id: number, type: 'outpatient' | 'catastrophe', value: string) => {
@@ -64,6 +67,9 @@ export default function CorporatePremiumCalculator() {
       }
       return emp;
     }));
+    // Reset totals when options change to force recalculation
+    setTotalMonthly(null);
+    setTotalAnnual(null);
   };
 
   return (
@@ -128,19 +134,28 @@ export default function CorporatePremiumCalculator() {
             <Plus className="mr-2 h-4 w-4" /> Add Employee
           </Button>
         </div>
-
-        <div className="mt-8 pt-6 border-t border-gray-700 bg-gray-800/50 p-6 rounded-lg">
-          <ul className="space-y-2 text-lg text-gray-200">
-            <li className="flex justify-between">
-              <span>Total Monthly Premium:</span>
-              <span className="font-bold text-accent">Rs {totalMonthly.toLocaleString()}</span>
-            </li>
-            <li className="flex justify-between">
-              <span>Total Annual Premium:</span>
-              <span className="font-bold text-accent">Rs {totalAnnual.toLocaleString()}</span>
-            </li>
-          </ul>
+        
+        <div className="flex justify-center mt-6">
+            <Button onClick={handleCalculateClick} size="lg">
+                <Calculator className="mr-2 h-5 w-5" /> Calculate Total Premium
+            </Button>
         </div>
+
+        {totalMonthly !== null && totalAnnual !== null && (
+            <div className="mt-8 pt-6 border-t border-gray-700 bg-gray-800/50 p-6 rounded-lg">
+                <h3 className="text-xl font-bold text-center text-primary mb-4">Total Estimated Cost</h3>
+                <ul className="space-y-2 text-lg text-gray-200">
+                    <li className="flex justify-between">
+                    <span>Total Monthly Premium:</span>
+                    <span className="font-bold text-accent">Rs {totalMonthly.toLocaleString()}</span>
+                    </li>
+                    <li className="flex justify-between">
+                    <span>Total Annual Premium:</span>
+                    <span className="font-bold text-accent">Rs {totalAnnual.toLocaleString()}</span>
+                    </li>
+                </ul>
+            </div>
+        )}
       </CardContent>
     </Card>
   );
