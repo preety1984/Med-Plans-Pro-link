@@ -29,6 +29,7 @@ type PlanConfiguration = {
   outpatientOption: OutpatientOption;
   catastropheOption: CatastropheOption;
   monthlyPremium: number;
+  numberOfEmployees: number;
 };
 
 export default function CorporatePremiumCalculator() {
@@ -47,6 +48,7 @@ export default function CorporatePremiumCalculator() {
       outpatientOption: defaultOutpatient,
       catastropheOption: defaultCatastrophe,
       monthlyPremium: calculateMonthlyPremium(defaultOutpatient, defaultCatastrophe),
+      numberOfEmployees: 1,
     };
     setPlans(prev => [...prev, newPlan]);
   };
@@ -55,14 +57,16 @@ export default function CorporatePremiumCalculator() {
     setPlans(prev => prev.filter(plan => plan.id !== id));
   };
 
-  const handleOptionChange = (id: string, type: 'outpatient' | 'catastrophe', value: string) => {
+  const handleOptionChange = (id: string, type: 'outpatient' | 'catastrophe' | 'employees', value: string | number) => {
     setPlans(prev => prev.map(plan => {
       if (plan.id === id) {
         const updatedPlan = { ...plan };
         if (type === 'outpatient') {
           updatedPlan.outpatientOption = value as OutpatientOption;
-        } else {
+        } else if (type === 'catastrophe') {
           updatedPlan.catastropheOption = value as CatastropheOption;
+        } else if (type === 'employees') {
+            updatedPlan.numberOfEmployees = Number(value);
         }
         updatedPlan.monthlyPremium = calculateMonthlyPremium(updatedPlan.outpatientOption, updatedPlan.catastropheOption);
         return updatedPlan;
@@ -72,7 +76,7 @@ export default function CorporatePremiumCalculator() {
   };
   
   const calculateTotal = () => {
-      const total = plans.reduce((acc, plan) => acc + plan.monthlyPremium, 0);
+      const total = plans.reduce((acc, plan) => acc + (plan.monthlyPremium * plan.numberOfEmployees), 0);
       setTotalMonthly(total);
   };
 
@@ -88,6 +92,7 @@ export default function CorporatePremiumCalculator() {
               <TableRow>
                 <TableHead className="text-gray-300">Outpatient Option</TableHead>
                 <TableHead className="text-gray-300">Catastrophic Cover</TableHead>
+                <TableHead className="text-gray-300">Employees</TableHead>
                 <TableHead className="text-right text-gray-300">Monthly Premium (Rs)</TableHead>
                 <TableHead className="text-right text-gray-300">Actions</TableHead>
               </TableRow>
@@ -125,7 +130,22 @@ export default function CorporatePremiumCalculator() {
                       </SelectContent>
                     </Select>
                   </TableCell>
-                  <TableCell className="text-right font-mono text-gray-300">{plan.monthlyPremium.toLocaleString()}</TableCell>
+                  <TableCell>
+                     <Select
+                        value={String(plan.numberOfEmployees)}
+                        onValueChange={(value) => handleOptionChange(plan.id, 'employees', Number(value))}
+                        >
+                        <SelectTrigger className="bg-gray-800 border-gray-600 w-[100px]">
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="bg-gray-800 text-white border-gray-600 max-h-[20rem]">
+                            {Array.from({ length: 1001 }, (_, i) => (
+                            <SelectItem key={i} value={String(i)}>{i}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                  </TableCell>
+                  <TableCell className="text-right font-mono text-gray-300">{(plan.monthlyPremium * plan.numberOfEmployees).toLocaleString()}</TableCell>
                   <TableCell className="text-right">
                     <Button variant="destructive" size="icon" onClick={() => removePlan(plan.id)}>
                         <X className="h-4 w-4" />
@@ -136,7 +156,7 @@ export default function CorporatePremiumCalculator() {
               ))}
                {plans.length === 0 && (
                 <TableRow>
-                    <TableCell colSpan={4} className="text-center text-gray-500 py-8">
+                    <TableCell colSpan={5} className="text-center text-gray-500 py-8">
                         Click "Add Plan" to start building a quote.
                     </TableCell>
                 </TableRow>
