@@ -4,7 +4,7 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import CorporatePremiumCalculator from "@/components/CorporatePremiumCalculator";
-import { OfficeBuilding } from "lucide-react";
+import { Building } from "lucide-react";
 
 const corporateBenefits = [
   { category: "Inpatient Hospitalization", details: "Rs 200,000 per employee per year" },
@@ -35,7 +35,7 @@ export default function CorporateBenefitsPage() {
       <div className="container mx-auto px-4">
         <header className="text-center mb-10">
           <h1 className="text-4xl font-bold text-primary mb-2 flex items-center justify-center gap-3">
-            <OfficeBuilding className="h-10 w-10" />
+            <Building className="h-10 w-10" />
             Corporate Health Insurance
           </h1>
           <p className="text-2xl font-semibold text-gray-300">TABLE OF BENEFITS 2025-2026</p>
