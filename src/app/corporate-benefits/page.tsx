@@ -29,6 +29,15 @@ const corporateBenefits = [
   { category: "Excess / Co-payment", details: "10% on outpatient; Nil on inpatient" },
 ];
 
+const premiumComponents = [
+  { type: "Inpatient Cover", premium: 513 },
+  { type: "Outpatient Cover Option 1", premium: 638 },
+  { type: "Outpatient Cover Option 2", premium: 819 },
+  { type: "Catastrophic Cover - Level 1", premium: 400 },
+  { type: "Catastrophic Cover - Level 2", premium: 575 },
+  { type: "Catastrophic Cover - Level 3", premium: 675 },
+];
+
 export default function CorporateBenefitsPage() {
   return (
     <div className="bg-black text-white min-h-[calc(100vh-var(--header-height)-var(--footer-height))] py-12" style={{'--header-height': '56px', '--footer-height': '180px'} as React.CSSProperties}>
@@ -69,6 +78,32 @@ export default function CorporateBenefitsPage() {
         </Card>
         
         <div className="py-16">
+            <Card className="mb-8 bg-gray-800 border-gray-600">
+                <CardHeader>
+                    <CardTitle className="text-xl text-primary">Base Monthly Premiums</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead className="text-gray-300">Coverage Type</TableHead>
+                                <TableHead className="text-right text-gray-300">Base Monthly Premium (Rs)</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {premiumComponents.map(item => (
+                                <TableRow key={item.type} className="border-gray-700">
+                                    <TableCell className="text-gray-400">{item.type}</TableCell>
+                                    <TableCell className="text-right font-mono text-gray-400">{item.premium.toLocaleString()}</TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                    <p className="text-sm text-gray-500 mt-4">
+                        Note: Optional costs for dependents and the annual policy fee (Rs 200) are not included in this estimate.
+                    </p>
+                </CardContent>
+            </Card>
             <CorporatePremiumCalculator />
         </div>
 
