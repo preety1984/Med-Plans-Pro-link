@@ -11,7 +11,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
-import { Menu, LayoutDashboard, Mail } from 'lucide-react';
+import { Menu, LayoutDashboard } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
@@ -87,10 +87,6 @@ export default function Header() {
               Dashboard
             </Link>
           )}
-          <Link href="/contact" className="transition-colors text-gray-300 hover:text-accent hover:drop-shadow-[0_0_8px_hsl(var(--accent))]">
-              <Mail className="h-5 w-5" />
-              <span className="sr-only">Contact Us</span>
-          </Link>
           <div className="flex items-center space-x-2">
             {renderAuthButtons()}
           </div>
@@ -147,10 +143,6 @@ export default function Header() {
                       Dashboard
                     </Link>
                 )}
-                <Link href="/contact" className="text-lg transition-colors text-gray-300 hover:text-accent hover:drop-shadow-[0_0_8px_hsl(var(--accent))] flex items-center">
-                  <Mail className="mr-2 h-5 w-5" />
-                  Contact Us
-                </Link>
                 <div className="pt-4">
                   {renderAuthButtons()}
                 </div>
