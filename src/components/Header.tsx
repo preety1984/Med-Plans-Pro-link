@@ -43,11 +43,7 @@ export default function Header() {
     }
 
     if (user) {
-        return (
-            <Button onClick={logout} size="sm" variant="outline">
-              Logout
-            </Button>
-        );
+        return null;
     } else {
         return (
             <Button onClick={handleLoginClick} size="sm">
