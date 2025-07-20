@@ -11,11 +11,13 @@ import type React from 'react';
 import { useState, useMemo, useEffect } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
-import { useToast } from '@/hooks/use-toast'; // Ensure useToast is imported
+import { useToast } from '@/hooks/use-toast'; 
 
 export default function PlansPage() {
   const [searchQuery, setSearchQuery] = useState('');
-  const auth = useAuth();
+  const { user, isLoading } = useAuth();
+  const router = useRouter();
+  const { toast } = useToast();
   
   const filteredPlans = useMemo(() => {
     if (!searchQuery) {
@@ -28,14 +30,17 @@ export default function PlansPage() {
     );
   }, [searchQuery]);
 
-  if (auth.isLoading) {
-    // Show a loading state or a minimal message while "authenticating"
-    return (
-        <div className="bg-black text-white min-h-[calc(100vh-var(--header-height)-var(--footer-height))] py-16 flex items-center justify-center" style={{'--header-height': '56px', '--footer-height': '180px'} as React.CSSProperties}>
-            <p>Loading plans...</p>
-        </div>
-    );
-  }
+  const handleLearnMoreClick = (e: React.MouseEvent<HTMLAnchorElement>, plan: Plan) => {
+    if (!user) {
+      e.preventDefault();
+      toast({
+        title: "Authentication Required",
+        description: "Please log in to view the table of benefits.",
+        variant: "destructive",
+      });
+      router.push('/login');
+    }
+  };
 
   return (
     <>
@@ -97,7 +102,7 @@ export default function PlansPage() {
                               className="w-full" 
                               asChild
                             >
-                              <Link href={plan.learnMoreLink || '#'}>Table of Benefits</Link>
+                              <Link href={plan.learnMoreLink || '#'} onClick={(e) => handleLearnMoreClick(e, plan)}>Table of Benefits</Link>
                             </Button>
                           </CardFooter>
                       </Card>
