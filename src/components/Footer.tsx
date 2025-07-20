@@ -103,16 +103,16 @@ export default function Footer() {
 
         <div className="mt-8 pt-8 border-t border-gray-800 flex flex-col items-center">
           <div className="flex space-x-6 mb-4">
-            <Link href="#" aria-label="Facebook" className="text-gray-400 hover:text-accent transition-colors">
+            <Link href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="text-gray-400 hover:text-accent transition-colors">
               <Facebook className="h-6 w-6" />
             </Link>
-            <Link href="#" aria-label="LinkedIn" className="text-gray-400 hover:text-accent transition-colors">
+            <Link href="https://linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="text-gray-400 hover:text-accent transition-colors">
               <Linkedin className="h-6 w-6" />
             </Link>
-             <Link href="#" aria-label="GitHub" className="text-gray-400 hover:text-accent transition-colors">
+             <Link href="https://github.com" target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="text-gray-400 hover:text-accent transition-colors">
               <Github className="h-6 w-6" />
             </Link>
-            <Link href="#" aria-label="WhatsApp" className="text-gray-400 hover:text-accent transition-colors">
+            <Link href="https://whatsapp.com" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="text-gray-400 hover:text-accent transition-colors">
               <WhatsAppIcon className="h-6 w-6" />
             </Link>
           </div>
