@@ -1,4 +1,3 @@
-
 'use client';
 
 import type { ReactNode } from 'react';
@@ -36,6 +35,7 @@ import { useToast } from '@/hooks/use-toast';
 const sidebarNavItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/dashboard/renewals', label: 'Renewals', icon: FileBadge },
+  { href: '/dashboard/members', label: 'Members', icon: Users },
   { href: '/dashboard/claims', label: 'Claims', icon: FileText },
   { href: '/dashboard/billing', label: 'Billing', icon: CreditCard },
   { href: '/dashboard/cash-book', label: 'Cash Book', icon: BookOpenCheck },
