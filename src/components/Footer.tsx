@@ -94,7 +94,7 @@ export default function Footer() {
           <div id="contact-us">
             <h4 className="font-semibold mb-3 text-gray-200">Contact Us</h4>
             <ul className="space-y-2 text-sm">
-              <li>MEDICARE -230 52525063</li>
+              <li>MEDICARE +230 52525 063</li>
               <li>support@medicare-finder.com</li>
                <li>Ave Dr Ferriere Trefles Rose Hill, Mauritius</li>
             </ul>
