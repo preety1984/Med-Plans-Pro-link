@@ -41,6 +41,7 @@ const healthRenewalPageSchema = z.object({
   address: z.string().min(1, "Address is required."),
   email: z.string().email(),
   phoneNumber: z.string().min(1, "Phone number is required."),
+  idNumber: z.string().min(1, "ID number is required."),
   planSelection: z.string().optional(),
   premiumSummaryType: z.enum(["individual", "family", "prison_officer", "educators", "firefighters", "corporate"]).optional(),
   
@@ -207,6 +208,7 @@ export default function HealthRenewalPage() {
       address: "",
       email: "",
       phoneNumber: "",
+      idNumber: "",
       planSelection: undefined,
       premiumSummaryType: undefined,
       individualPlanOption: undefined,
@@ -486,6 +488,7 @@ export default function HealthRenewalPage() {
                 <FormField control={form.control} name="address" render={({ field }) => ( <FormItem><FormLabel>Full Address</FormLabel><FormControl><Input placeholder="Enter your full address" {...field} className="bg-gray-800 border-gray-700" /></FormControl><FormMessage /></FormItem>)} />
                 <FormField control={form.control} name="email" render={({ field }) => ( <FormItem><FormLabel>Email Address</FormLabel><FormControl><Input type="email" placeholder="Enter your email" {...field} className="bg-gray-800 border-gray-700" /></FormControl><FormMessage /></FormItem>)} />
                 <FormField control={form.control} name="phoneNumber" render={({ field }) => ( <FormItem><FormLabel>Phone Number</FormLabel><FormControl><Input type="tel" placeholder="Enter your phone number" {...field} className="bg-gray-800 border-gray-700" /></FormControl><FormMessage /></FormItem>)} />
+                <FormField control={form.control} name="idNumber" render={({ field }) => ( <FormItem><FormLabel>ID Number</FormLabel><FormControl><Input placeholder="Enter your ID number" {...field} className="bg-gray-800 border-gray-700" /></FormControl><FormMessage /></FormItem>)} />
                 
                 {/* --- Plan Selection Dropdown --- */}
                 <FormField
