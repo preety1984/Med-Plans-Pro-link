@@ -81,7 +81,7 @@ export default function Header() {
               {link.label}
             </Link>
           ))}
-          <Link href="/contact" className="transition-colors text-gray-300 hover:text-accent hover:drop-shadow-[0_0_8px_hsl(var(--accent))] flex items-center">
+          <Link href="#contact-us" className="transition-colors text-gray-300 hover:text-accent hover:drop-shadow-[0_0_8px_hsl(var(--accent))] flex items-center">
              <Phone className="mr-2 h-4 w-4" />
              Contact Us
           </Link>
@@ -139,7 +139,7 @@ export default function Header() {
                   </Link>
                 ))}
                  <Link
-                    href="/contact"
+                    href="#contact-us"
                     className="text-lg transition-colors text-gray-300 hover:text-accent hover:drop-shadow-[0_0_8px_hsl(var(--accent))] flex items-center"
                   >
                     <Phone className="mr-2 h-5 w-5" />

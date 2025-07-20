@@ -91,7 +91,7 @@ export default function Footer() {
               ))}
             </ul>
           </div>
-          <div>
+          <div id="contact-us">
             <h4 className="font-semibold mb-3 text-gray-200">Contact Us</h4>
             <ul className="space-y-2 text-sm">
               <li>1-800-MEDICARE</li>
