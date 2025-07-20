@@ -21,7 +21,6 @@ const initialNavLinks = [
   { href: '/health-renewal', label: 'Renew' },
   { href: '/claim-initiation', label: 'Claims' },
   { href: '/about', label: 'About Us' },
-  { href: '/contact', label: 'Contact Us' },
 ];
 
 export default function Header() {
