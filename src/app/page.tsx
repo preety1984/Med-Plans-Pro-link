@@ -235,9 +235,6 @@ export default function HomePage() {
              <Button size="lg" asChild>
                  <Link href="/plans">Explore Plans</Link>
              </Button>
-             <Button size="lg" variant="outline" className="ml-4 bg-transparent border-white text-white hover:bg-white/10 rounded-md" asChild>
-                <Link href="/contact">Contact Us</Link>
-             </Button>
           </div>
         </div>
       </section>
