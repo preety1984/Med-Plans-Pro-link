@@ -11,7 +11,6 @@ import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -359,7 +358,7 @@ export default function HealthRenewalPage() {
                 { count: prisonOfficerMainMemberCount ?? 0, category: "Main Member (up to age 65)" as const },
                 { count: prisonOfficerAdultDependantCount ?? 0, category: "Adult Dependant (Spouse)" as const },
                 { count: prisonOfficerChildDependantCount ?? 0, category: "Child Dependant (below 18)" as const },
-                { count: prisonOfficerSeniorMemberCount ?? 0, category: "Members above 65 years old" as const },
+                { count: prisonOfficerSeniorMemberCount ?? 0, category: "Senior Members (above 65)" as const },
             ];
             if (prisonOfficerPlanOption) {
                 counts.forEach(item => {
@@ -453,6 +452,20 @@ export default function HealthRenewalPage() {
           description: `Your ${planName} option selections have been noted.`,
           variant: "default",
       });
+  }
+
+  function handleCorporateSelectionsSubmit() {
+    console.log("Corporate Selections:", {
+        plans: corporatePlans,
+        totalMonthly: totalCorporateMonthly,
+        totalAnnual: totalCorporateMonthly * 12,
+        totalEmployees: totalCorporateEmployees,
+    });
+    toast({
+      title: "Corporate Selections Noted",
+      description: "Your corporate plan configurations have been noted.",
+      variant: "default",
+    });
   }
 
   return (
@@ -705,6 +718,10 @@ export default function HealthRenewalPage() {
                                     </ul>
                                 </div>
                             )}
+
+                            <Button type="button" onClick={handleCorporateSelectionsSubmit} className="w-full mt-4" disabled={corporatePlans.length === 0}>
+                              Submit Corporate Selections
+                            </Button>
                         </CardContent>
                     </Card>
                 )}
