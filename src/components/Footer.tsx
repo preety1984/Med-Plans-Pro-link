@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { Facebook, Linkedin } from 'lucide-react';
+import { Facebook, Linkedin, Github } from 'lucide-react';
 import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/context/AuthContext';
@@ -108,6 +108,9 @@ export default function Footer() {
             </Link>
             <Link href="#" aria-label="LinkedIn" className="text-gray-400 hover:text-accent transition-colors">
               <Linkedin className="h-6 w-6" />
+            </Link>
+             <Link href="#" aria-label="GitHub" className="text-gray-400 hover:text-accent transition-colors">
+              <Github className="h-6 w-6" />
             </Link>
             <Link href="#" aria-label="WhatsApp" className="text-gray-400 hover:text-accent transition-colors">
               <WhatsAppIcon className="h-6 w-6" />
