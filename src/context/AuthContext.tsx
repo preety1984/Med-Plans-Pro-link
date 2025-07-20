@@ -61,7 +61,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 // --- Provider Component ---
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<User | null>(mockAdminUser);
+  const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [logoSrc, setLogoSrc] = useState<string | null>(null);
   const [isLogoLoading, setIsLogoLoading] = useState<boolean>(true);
@@ -89,12 +89,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   
   const login = async (values: LoginValues) => {
     console.log("Simulated login with:", values);
+    // In a real app, you would validate credentials here.
+    // For this demo, we'll log in the mock admin user.
     setUser(mockAdminUser);
   };
   
   const logout = () => {
     console.log("Simulated logout.");
-    setUser(mockAdminUser); 
+    setUser(null); 
   };
   
   const addRenewalApplication = useCallback((applicationData: RenewalFormValues) => {
