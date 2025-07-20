@@ -11,7 +11,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
-import { Menu, LayoutDashboard } from 'lucide-react';
+import { Menu, LayoutDashboard, Phone } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
@@ -81,6 +81,10 @@ export default function Header() {
               {link.label}
             </Link>
           ))}
+          <Link href="/contact" className="transition-colors text-gray-300 hover:text-accent hover:drop-shadow-[0_0_8px_hsl(var(--accent))] flex items-center">
+             <Phone className="mr-2 h-4 w-4" />
+             Contact Us
+          </Link>
           {isClient && user?.role === 'admin' && (
             <Link href="/dashboard" className="transition-colors text-gray-300 hover:text-accent hover:drop-shadow-[0_0_8px_hsl(var(--accent))] flex items-center">
               <LayoutDashboard className="mr-2 h-4 w-4" />
@@ -134,6 +138,13 @@ export default function Header() {
                     {link.label}
                   </Link>
                 ))}
+                 <Link
+                    href="/contact"
+                    className="text-lg transition-colors text-gray-300 hover:text-accent hover:drop-shadow-[0_0_8px_hsl(var(--accent))] flex items-center"
+                  >
+                    <Phone className="mr-2 h-5 w-5" />
+                    Contact Us
+                  </Link>
                  {isClient && user?.role === 'admin' && (
                     <Link
                       href="/dashboard"
