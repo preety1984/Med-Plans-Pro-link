@@ -112,33 +112,67 @@ function LoginForm() {
     );
 }
 
+const registerSchema = z.object({
+  username: z.string().min(3, { message: "Username must be at least 3 characters." }),
+  email: z.string().email({ message: "Please enter a valid email address." }),
+  password: z.string().min(6, { message: "Password must be at least 6 characters." }),
+});
+
+type RegisterFormValues = z.infer<typeof registerSchema>;
+
+
 function RegisterForm() {
     const { toast } = useToast();
-    const form = useForm<ModalRegisterFormValues>({
-        resolver: zodResolver(modalRegisterFormSchema),
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    
+    const form = useForm<RegisterFormValues>({
+        resolver: zodResolver(registerSchema),
         defaultValues: {
             username: "",
-            firstName: "",
-            lastName: "",
             email: "",
             password: "",
-            confirmPassword: "",
         },
     });
 
-    function onSubmit(values: ModalRegisterFormValues) {
-        console.log("Registering user (simulated):", values);
-        toast({
-            title: "Registration Submitted",
-            description: "This is a demonstration. Your registration has been logged to the console.",
-        });
-        form.reset();
+    async function onSubmit(values: RegisterFormValues) {
+        setIsSubmitting(true);
+        try {
+            const response = await fetch('/api/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(values),
+            });
+            const data = await response.json();
+
+            if (response.ok) {
+                toast({
+                    title: "Registration Successful",
+                    description: "You can now sign in with your new account.",
+                    variant: "default",
+                });
+                form.reset();
+            } else {
+                toast({
+                    title: "Registration Failed",
+                    description: data.message || "An unexpected error occurred.",
+                    variant: "destructive",
+                });
+            }
+        } catch (error) {
+            console.error("Registration error:", error);
+            toast({
+                title: "Registration Failed",
+                description: "An error occurred while trying to register.",
+                variant: "destructive",
+            });
+        } finally {
+            setIsSubmitting(false);
+        }
     }
 
     return (
         <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                {/* Simplified for demonstration */}
                 <FormField control={form.control} name="username" render={({ field }) => (
                     <FormItem><FormLabel>Username</FormLabel><FormControl><Input placeholder="Choose a username" {...field} className="bg-gray-800 border-gray-700"/></FormControl><FormMessage/></FormItem>
                 )}/>
@@ -148,8 +182,8 @@ function RegisterForm() {
                  <FormField control={form.control} name="password" render={({ field }) => (
                     <FormItem><FormLabel>Password</FormLabel><FormControl><Input type="password" placeholder="Create a password" {...field} className="bg-gray-800 border-gray-700"/></FormControl><FormMessage/></FormItem>
                 )}/>
-                <Button type="submit" className="w-full bg-gradient-to-r from-[hsl(var(--btn-gradient-start))] to-[hsl(var(--btn-gradient-end))] text-primary-foreground hover:from-[hsl(var(--btn-gradient-start-hover))] hover:to-[hsl(var(--btn-gradient-end-hover))] shadow-md hover:shadow-lg rounded-md" size="lg">
-                    Register
+                <Button type="submit" className="w-full bg-gradient-to-r from-[hsl(var(--btn-gradient-start))] to-[hsl(var(--btn-gradient-end))] text-primary-foreground hover:from-[hsl(var(--btn-gradient-start-hover))] hover:to-[hsl(var(--btn-gradient-end-hover))] shadow-md hover:shadow-lg rounded-md" size="lg" disabled={isSubmitting}>
+                    {isSubmitting ? 'Registering...' : 'Register'}
                 </Button>
             </form>
         </Form>
