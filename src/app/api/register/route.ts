@@ -26,17 +26,22 @@ export async function POST(request: Request) {
       );
     }
 
+    // Check if this is the first user
+    const userCount = await UserModel.countDocuments();
+    const role = userCount === 0 ? 'admin' : 'user';
+
     const hashedPassword = await bcrypt.hash(password, 10);
     const newUser = new UserModel({
       username,
       email,
       password: hashedPassword,
+      role, // Assign role here
     });
 
     await newUser.save();
 
     return NextResponse.json(
-      { success: true, message: 'User registered successfully' },
+      { success: true, message: `User registered successfully as ${role}` },
       { status: 201 }
     );
   } catch (error) {
