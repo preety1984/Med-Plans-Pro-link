@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { Facebook, Linkedin, Github } from 'lucide-react';
+import { Instagram, Linkedin, Github } from 'lucide-react';
 import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/context/AuthContext';
@@ -103,8 +103,8 @@ export default function Footer() {
 
         <div className="mt-8 pt-8 border-t border-gray-800 flex flex-col items-center">
           <div className="flex space-x-6 mb-4">
-            <Link href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="text-gray-400 hover:text-accent transition-colors">
-              <Facebook className="h-6 w-6" />
+            <Link href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="text-gray-400 hover:text-accent transition-colors">
+              <Instagram className="h-6 w-6" />
             </Link>
             <Link href="https://linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="text-gray-400 hover:text-accent transition-colors">
               <Linkedin className="h-6 w-6" />
