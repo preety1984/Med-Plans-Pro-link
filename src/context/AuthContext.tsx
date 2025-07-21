@@ -167,4 +167,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 export const useAuth = (): AuthContextType => {
   const context = useContext(AuthContext);
   if (context === undefined) {
-    throw
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
+  return context;
+};
