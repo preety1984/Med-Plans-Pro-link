@@ -1,4 +1,3 @@
-
 'use client';
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -36,7 +35,6 @@ function LoginForm() {
     const form = useForm<LoginValues>({
         resolver: zodResolver(loginSchema),
         defaultValues: {
-            username: "",
             email: "",
             password: "",
         },
@@ -45,18 +43,24 @@ function LoginForm() {
     async function onSubmit(values: LoginValues) {
         setIsSubmitting(true);
         try {
-            await login(values);
+            const loggedInUser = await login(values);
             toast({
                 title: "Login Successful",
-                description: "Welcome back! Redirecting you to the dashboard...",
+                description: "Welcome back! Redirecting you...",
                 variant: "default",
             });
-            router.push('/dashboard');
+            // Redirect based on role
+            if (loggedInUser.role === 'admin') {
+                router.push('/dashboard');
+            } else {
+                router.push('/');
+            }
         } catch (error) {
             console.error("Login failed:", error);
+            const errorMessage = error instanceof Error ? error.message : "Invalid credentials. Please try again.";
             toast({
                 title: "Login Failed",
-                description: "Invalid credentials. Please try again.",
+                description: errorMessage,
                 variant: "destructive",
             });
         } finally {
@@ -67,13 +71,6 @@ function LoginForm() {
     return (
         <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                <FormField control={form.control} name="username" render={({ field }) => (
-                    <FormItem>
-                        <FormLabel>Username</FormLabel>
-                        <FormControl><Input placeholder="Enter your username" {...field} className="bg-gray-800 border-gray-700" /></FormControl>
-                        <FormMessage />
-                    </FormItem>
-                )}/>
                 <FormField control={form.control} name="email" render={({ field }) => (
                     <FormItem>
                         <FormLabel>Email</FormLabel>

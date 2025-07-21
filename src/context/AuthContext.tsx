@@ -10,13 +10,6 @@ import type { RenewalApplicationDisplay } from '@/types/renewal';
 import type { RenewalFormValues } from '@/schemas/renewalFormSchema';
 
 // --- Initial Mock Data ---
-const mockAdminUser: User = {
-  id: 'admin-user-id',
-  email: 'admin@medicare.com',
-  name: 'Admin User',
-  role: 'admin',
-};
-
 const mockApplications: RenewalApplicationDisplay[] = [
     {
         id: "app123",
@@ -53,8 +46,8 @@ interface AuthContextType {
   renewalApplications: RenewalApplicationDisplay[];
   addRenewalApplication: (applicationData: RenewalFormValues) => void;
   updateRenewalStatus: (id: string, status: 'Approved' | 'Rejected') => void;
-  login: (values: LoginValues) => Promise<void>;
-  logout: () => void;
+  login: (values: LoginValues) => Promise<User>;
+  logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -62,10 +55,32 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 // --- Provider Component ---
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [logoSrc, setLogoSrc] = useState<string | null>(null);
   const [isLogoLoading, setIsLogoLoading] = useState<boolean>(true);
   const [renewalApplications, setRenewalApplications] = useState<RenewalApplicationDisplay[]>(mockApplications);
+
+  const fetchUser = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const response = await fetch('/api/me');
+      if (response.ok) {
+        const data = await response.json();
+        setUser(data.user);
+      } else {
+        setUser(null);
+      }
+    } catch (error) {
+      setUser(null);
+      console.error("Failed to fetch user", error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchUser();
+  }, [fetchUser]);
 
   useEffect(() => {
     async function fetchLogo() {
@@ -87,16 +102,31 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, []);
   
-  const login = async (values: LoginValues) => {
-    console.log("Simulated login with:", values);
-    // In a real app, you would validate credentials here.
-    // For this demo, we'll log in the mock admin user.
-    setUser(mockAdminUser);
+  const login = async (values: LoginValues): Promise<User> => {
+    const response = await fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(values),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || 'Login failed');
+    }
+
+    setUser(data.user);
+    return data.user;
   };
   
-  const logout = () => {
-    console.log("Simulated logout.");
-    setUser(null); 
+  const logout = async () => {
+    try {
+      await fetch('/api/logout', { method: 'POST' });
+    } catch (error) {
+      console.error("Logout failed:", error);
+    } finally {
+      setUser(null);
+    }
   };
   
   const addRenewalApplication = useCallback((applicationData: RenewalFormValues) => {
@@ -137,7 +167,4 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 export const useAuth = (): AuthContextType => {
   const context = useContext(AuthContext);
   if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return context;
-};
+    throw
