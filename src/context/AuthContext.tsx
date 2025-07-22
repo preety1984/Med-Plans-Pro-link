@@ -109,12 +109,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       body: JSON.stringify(values),
     });
 
-    const data = await response.json();
-
     if (!response.ok) {
-      throw new Error(data.message || 'Login failed');
+      // Check if the response is JSON before trying to parse it
+      const contentType = response.headers.get('content-type');
+      if (contentType && contentType.indexOf('application/json') !== -1) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Login failed');
+      } else {
+        // Handle non-JSON responses (like HTML error pages)
+        throw new Error('An unexpected error occurred on the server.');
+      }
     }
 
+    const data = await response.json();
     setUser(data.user);
     return data.user;
   };
