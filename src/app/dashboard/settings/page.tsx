@@ -27,7 +27,7 @@ export default function SettingsPage() {
       const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred.';
       toast({
         title: 'Error',
-        description: `Could not fetch IP address: ${errorMessage}`,
+        description: Could not fetch IP address: ${errorMessage},
         variant: 'destructive',
       });
     } finally {
