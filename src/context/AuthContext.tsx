@@ -83,23 +83,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [fetchUser]);
 
   useEffect(() => {
-    async function fetchLogo() {
-      setIsLogoLoading(true);
-      try {
-        const result: GenerateLogoOutput = await generateLogo();
-        if (result.imageDataUri) {
-          setLogoSrc(result.imageDataUri);
-        } else if (result.error) {
-          console.warn(`AuthContext: Logo generation failed: ${result.error}`);
-        }
-      } catch (error) {
-        console.warn(`AuthContext: Error calling generateLogo:`, error);
-      }
-      setIsLogoLoading(false);
-    }
-    if (typeof window !== "undefined") {
-        fetchLogo();
-    }
+    // Temporarily disable AI logo generation to prevent API key errors.
+    setIsLogoLoading(false);
+    // async function fetchLogo() {
+    //   setIsLogoLoading(true);
+    //   try {
+    //     const result: GenerateLogoOutput = await generateLogo();
+    //     if (result.imageDataUri) {
+    //       setLogoSrc(result.imageDataUri);
+    //     } else if (result.error) {
+    //       console.warn(`AuthContext: Logo generation failed: ${result.error}`);
+    //     }
+    //   } catch (error) {
+    //     console.warn(`AuthContext: Error calling generateLogo:`, error);
+    //   }
+    //   setIsLogoLoading(false);
+    // }
+    // if (typeof window !== "undefined") {
+    //     fetchLogo();
+    // }
   }, []);
   
   const login = async (values: LoginValues): Promise<User> => {
