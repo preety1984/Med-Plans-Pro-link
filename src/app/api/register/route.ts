@@ -10,11 +10,19 @@ export async function POST(request: Request) {
   try {
     const { username, email, password } = await request.json();
 
+    // --- Input validation ---
+    if (!username || !email || !password) {
+      return NextResponse.json({ success: false, message: 'Username, email, and password are required.' }, { status: 400 });
+    }
+    if (password.length < 6) {
+        return NextResponse.json({ success: false, message: 'Password must be at least 6 characters.' }, { status: 400 });
+    }
+
     const existingUserByEmail = await UserModel.findOne({ email });
     if (existingUserByEmail) {
       return NextResponse.json(
         { success: false, message: 'Email already exists' },
-        { status: 400 }
+        { status: 409 } // Use 409 Conflict for existing resources
       );
     }
     
@@ -22,7 +30,7 @@ export async function POST(request: Request) {
     if (existingUserByUsername) {
       return NextResponse.json(
         { success: false, message: 'Username already exists' },
-        { status: 400 }
+        { status: 409 }
       );
     }
 
@@ -45,9 +53,20 @@ export async function POST(request: Request) {
       { status: 201 }
     );
   } catch (error) {
-    console.error('Error registering user:', error);
+    // --- Improved Error Logging ---
+    console.error('--- REGISTRATION ERROR ---');
+    console.error(`Timestamp: ${new Date().toISOString()}`);
+    if (error instanceof Error) {
+        console.error(`Error Name: ${error.name}`);
+        console.error(`Error Message: ${error.message}`);
+        console.error(`Stack Trace: ${error.stack}`);
+    } else {
+        console.error('An unknown error object was caught:', error);
+    }
+    console.error('--- END REGISTRATION ERROR ---');
+    
     return NextResponse.json(
-      { success: false, message: 'Error registering user' },
+      { success: false, message: 'An internal server error occurred during registration.' },
       { status: 500 }
     );
   }
