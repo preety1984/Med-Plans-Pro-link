@@ -48,8 +48,17 @@ export async function POST(request: Request) {
 
     await newUser.save();
 
+    // Exclude password from the returned user object
+    const userToReturn = {
+        id: newUser._id.toString(),
+        username: newUser.username,
+        email: newUser.email,
+        role: newUser.role,
+        createdAt: newUser.createdAt.toISOString(),
+    };
+
     return NextResponse.json(
-      { success: true, message: `User registered successfully as ${role}` },
+      { success: true, message: `User registered successfully as ${role}`, user: userToReturn },
       { status: 201 }
     );
   } catch (error) {
