@@ -1,3 +1,4 @@
+
 'use client';
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -140,27 +141,28 @@ function RegisterForm() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(values),
             });
+            
+            // Always expect a JSON response
             const data = await response.json();
 
-            if (response.ok) {
-                toast({
-                    title: "Registration Successful",
-                    description: "You can now sign in with your new account.",
-                    variant: "default",
-                });
-                form.reset();
-            } else {
-                toast({
-                    title: "Registration Failed",
-                    description: data.message || "An unexpected error occurred.",
-                    variant: "destructive",
-                });
+            if (!response.ok) {
+                // If response is not OK, throw an error with the message from the server
+                throw new Error(data.message || 'An unexpected error occurred.');
             }
+
+            toast({
+                title: "Registration Successful",
+                description: "You can now sign in with your new account.",
+                variant: "default",
+            });
+            form.reset();
+
         } catch (error) {
             console.error("Registration error:", error);
+            const errorMessage = error instanceof Error ? error.message : "An error occurred while trying to register.";
             toast({
                 title: "Registration Failed",
-                description: "An error occurred while trying to register.",
+                description: errorMessage,
                 variant: "destructive",
             });
         } finally {

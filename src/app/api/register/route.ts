@@ -10,7 +10,6 @@ export async function POST(request: Request) {
   try {
     const { username, email, password } = await request.json();
 
-    // --- Input validation ---
     if (!username || !email || !password) {
       return NextResponse.json({ success: false, message: 'Username, email, and password are required.' }, { status: 400 });
     }
@@ -22,7 +21,7 @@ export async function POST(request: Request) {
     if (existingUserByEmail) {
       return NextResponse.json(
         { success: false, message: 'Email already exists' },
-        { status: 409 } // Use 409 Conflict for existing resources
+        { status: 409 }
       );
     }
     
@@ -34,7 +33,6 @@ export async function POST(request: Request) {
       );
     }
 
-    // Check if this is the first user
     const userCount = await UserModel.countDocuments();
     const role = userCount === 0 ? 'admin' : 'user';
 
@@ -43,12 +41,11 @@ export async function POST(request: Request) {
       username,
       email,
       password: hashedPassword,
-      role, // Assign role here
+      role,
     });
 
     await newUser.save();
 
-    // Exclude password from the returned user object
     const userToReturn = {
         id: newUser._id.toString(),
         username: newUser.username,
@@ -62,7 +59,6 @@ export async function POST(request: Request) {
       { status: 201 }
     );
   } catch (error) {
-    // --- Improved Error Logging ---
     console.error('--- REGISTRATION ERROR ---');
     console.error(`Timestamp: ${new Date().toISOString()}`);
     if (error instanceof Error) {
