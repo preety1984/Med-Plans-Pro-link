@@ -52,7 +52,6 @@ export default function HomePage() {
   const whyChooseUsCardsRef = useRef<(HTMLDivElement | null)[]>([]);
 
   const [planImages, setPlanImages] = useState<Record<string, string>>({});
-  // Removed planShowcaseItems from state, as initialPlanShowcaseItems is static for this purpose.
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -181,19 +180,14 @@ export default function HomePage() {
               }));
             } else if (result.error) {
               console.warn(`Image generation failed for ${item.title}: ${result.error}`);
-              // Placeholder remains, error logged on client
             }
           } catch (error) {
-            // This catch block handles errors if generatePlanImage itself throws
-            // (which it shouldn't with the new implementation, but good for robustness)
             console.warn(`Error calling generatePlanImage for ${item.title}:`, error);
           }
         }
       });
     }
-  // Removed planImages from dependency array to prevent re-triggering image generation upon state update.
-  // Generation is one-shot per placeholder.
-  }, []); 
+  }, [planImages]); 
 
   const protectionFeatures = [
     {
